@@ -49,7 +49,7 @@ export class Engine {
     this.z = [new Biquad(), new Biquad()];                       // F1 and F2 filters
     this.n = 0; this.frame = new Float64Array(NF);
     this.noise = [new Biquad(), 0, 0]; this.test = null;
-    this.configure(cfg); this.setTrial(NO_SHIFT);
+    this.configure(cfg); this.setTrial(NO_SHIFT); this.noiseSample();     // the noise is scaled here, not in the audio callback
   }
   configure(cfg) {
     const c = this.c = { ...DEFAULTS, ...this.c, ...cfg };

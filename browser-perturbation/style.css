@@ -1,0 +1,33 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161a);--ink:light-dark(#16191d,#e9ebee);--soft:light-dark(#5a626c,#a2abb6);--line:light-dark(#d5dade,#343a42);--fill:light-dark(#f1f3f5,#1f2329);--act:light-dark(#0b5cad,#6db3ff);--on:light-dark(#fff,#0b1521);--warn:light-dark(#a33a00,#ffb088);--heard:light-dark(#c2410c,#ff9a62);--pitch:light-dark(#6b7280,#8d96a3)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}h2{font-size:19px;margin:28px 0 6px}section>h2:first-child{margin-top:8px}
+#line{margin:0;flex:1;color:var(--soft);font-variant-numeric:tabular-nums}
+nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 12px}
+nav button{border:0;background:none;color:var(--soft);padding:12px;border-bottom:3px solid transparent;border-radius:0}
+nav button[aria-current=true]{color:var(--ink);border-color:var(--act)}
+main{max-width:860px;margin:0 auto;padding:16px 20px 60px}
+p{max-width:68ch;margin:6px 0 12px}
+button,select,input:not([type=range],[type=checkbox]){font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--fill);padding:8px 14px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--act);border-color:var(--act);color:var(--on)}button.stop{border-color:var(--warn);color:var(--warn)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:12px 0;align-items:end}
+.fields label{display:grid;gap:4px;color:var(--soft);font-size:14px}.fields label>*{font-size:16px;color:var(--ink);width:100%}.fields label>output{font-size:15px}
+.tick{display:flex;gap:10px;align-items:flex-start;margin:12px 0;max-width:68ch}.tick input{width:20px;height:20px;flex:none;margin-top:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}.row .tick{margin:0}
+output{font-variant-numeric:tabular-nums}.out{font-variant-numeric:tabular-nums;white-space:pre-line}.note{color:var(--soft);font-size:14px}
+#msg{background:var(--fill);border:1px solid var(--warn);color:var(--warn);border-radius:6px;padding:10px 14px;white-space:pre-line;max-width:none}
+.facts{white-space:pre-line;color:var(--soft);margin:12px 0;font-size:14px}
+details{margin:14px 0}summary{cursor:pointer;padding:8px 0}
+input[type=range]{width:100%;height:32px;accent-color:var(--act)}
+canvas{width:100%;height:320px;display:block;border-block:1px solid var(--line);margin-top:16px}
+.key{font-size:14px;color:var(--soft)}.key span{margin-inline-end:16px}.key span::before{content:"";display:inline-block;width:18px;height:3px;margin-inline-end:6px;vertical-align:middle;background:var(--act)}.key .k2::before{background:var(--heard)}.key .k3::before{background:var(--pitch)}
+#stage{min-height:300px;display:grid;place-items:center;align-content:center;text-align:center;background:var(--fill);border-radius:8px;padding:20px}
+#stage p{margin:0;max-width:none}#phase,#hint{color:var(--soft);min-height:24px}
+.prompt{font-size:clamp(30px,7vw,56px);line-height:1.15;font-weight:600}.prompt.small{font-size:20px;font-weight:500}
+#bar{width:min(420px,90%);height:10px;border-radius:5px;background:var(--line);margin:20px 0 10px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--act)}
+#strip{display:flex;height:34px;align-items:center;margin:10px 0 18px}#strip i{flex:1;height:2px;background:var(--line)}#strip i.up{height:30px;background:linear-gradient(var(--heard) 50%,transparent 50%)}#strip i.dn{height:30px;background:linear-gradient(transparent 50%,var(--act) 50%)}#strip i.pr{height:14px;background:var(--soft)}
+.sess{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.sess div{flex:1 1 260px}
