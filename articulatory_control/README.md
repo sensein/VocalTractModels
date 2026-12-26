@@ -18,20 +18,20 @@ Everything under Results was run here on December 26, 2026. Values from papers a
 | Question | Result |
 |---|---|
 | Closure voicing against Westbury and Keating (1986) | 71 ms labial and 49 ms velar (read: about 60 ms, and 30% shorter); about 2 ms with rigid walls (read: under 10) |
-| Do traced shapes predict the sound? 27 vowels, constants from one half, tested on the other | Traced outline alone: median error F1 4.6%, F2 5.2%, F3 6.6%. Nearest shape the model can make: about 4%, 4 to 5%, and 8 to 9% |
-| Items, DIVA learning, taught posture and sound | rms 0.06 to 0.08 cm for the jaw and lips, 0.10 to 0.18 cm for the tongue and its tip; formants within 5 to 6%, feedforward alone |
+| Do traced shapes predict the sound? 27 vowels, constants from one half, tested on the other | Traced outline alone: median error F1 3.7%, F2 3.7%, F3 8.1% (before the tongue root was traced again: 4.6, 5.2, and 6.6%). Nearest shape the model can make: about 4%, 4 to 5%, and 8 to 9% |
+| Items, DIVA learning, taught posture and sound | rms 0.06 to 0.08 cm for the jaw and lips, 0.10 to 0.17 cm for the tongue and its tip; formants within 4 to 6%, feedforward alone |
 | Items, taught sound only | Formants within 4 to 5%; posture off by 0.14 to 0.67 cm, most at the tongue tip |
 | Sentences, trial-by-trial DIVA learning | Failed. Several closures were missed and F1 was off by 12 to 22%, because feedback arrives after the segment it concerns has ended |
-| Sentences, whole path optimized through the model | All closures made. F1 and F2 within 0.7 to 1.6%, F3 within 6 to 11%; jaw and lips within 0.02 to 0.05 cm, tongue body within 0.12 to 0.20 cm, tongue tip within 0.07 to 0.23 cm |
+| Sentences, whole path optimized through the model | All closures made. F1 and F2 within 1.0 to 1.9%, F3 within 6 to 12%; jaw and lips within 0.03 to 0.09 cm, tongue body within 0.14 to 0.21 cm, tongue tip within 0.06 to 0.24 cm. Lip protrusion is now held to the film as well |
 
 ### Outline of the vocal tract
 Each frame is first combined with its neighbors along their optical flow, with poor frames given less weight. Shadows of the skull and the jaw are estimated as two layers over the film and subtracted. What is left shows the tongue surface through the teeth, tip included. On 12 frames that an AI system marked beforehand, the outline lies 0.5 to 0.8 mm from the marks at the median, for every structure marked (`docs/film.md`).
 
-- **Tongue.** Traced from the root to the tip in every frame; 90% of the outline has a visible edge. During closures heard in the sound the trace is required to touch the palate.
+- **Tongue.** Traced from the vallecula to the tip in every frame; 87% of the outline has a visible edge. Below the jaw the earlier trace was 2.3 mm off at the median and over 9 mm in one tenth of the points: it stopped too high in high front vowels, /u/, /k/, and /g/, and followed the epiglottis in low back vowels. The new one is within 0.8 mm (30 frames marked by an AI system). The epiglottis has its own trace. During closures heard in the sound the trace is required to touch the palate.
 - **Lips.** A Kalman smoother over the whole film replaces frame-by-frame traces. The outlines meet in every /p/.
 - **Velum.** Traced as a shape that can rise, bend, and shorten. Its rear edge had been drawn 3.5 mm too far back, and is now within 0.5 mm of the marks. The port reads 0 in nearly every stop and fricative and 0.2 to 0.6 cm in /n/, so open and shut no longer overlap. One opening command per /n/, through a velum with a natural frequency of 30 rad/s, follows the opening to within 0.02 to 0.05 cm2 in the sentences. Opening starts 0.04 to 0.3 s before the tongue closure. In hə'nɛ the velum is open from before the word, and one command follows it less well (0.13 cm2). The upper surface of the velum is not visible in any frame.
 - **Rear pharyngeal wall.** Follows the spine, which moves up to 3 mm against the upper jaw. What is left over is 0.2 mm.
-- **Pharynx.** The tongue body and jaw explain most of the tongue root's position (left over: 0.10 to 0.20 cm of 0.47 to 0.59 cm). Adding what is left and lip protrusion improves the predicted F2 (5.0 to 3.7%) and not F1.
+- **Pharynx.** The tongue body and jaw explain most of the tongue root's position (left over: 0.09 to 0.19 cm of 0.44 to 0.59 cm). Lip protrusion improves the predicted F2 (6.4 to 4.5%) and F1 (3.9 to 3.1%). What is left of the tongue root adds nothing to that.
 - **Larynx.** Followed as a pattern around the arytenoids. It moves over about 1 cm: lowest in /u/, highest in /æ/. Its height hardly varies with F0 within the sentences (r = 0.17 and 0.19). In the average of all frames aligned on the larynx, the space above the vocal folds is visible and puts the glottis 7.3 cm below the reference point. Fits to the formants alone, on two halves of the vowels, gave 7.0 and 7.6 cm.
 - **Scale.** 28 pixels per cm assumes a 1 cm calibration grid. The height of the lower jaw at the incisors gives 26.2 (25.0 to 27.4 for one standard deviation of published adult male values), and the distance from C4 to C6 gives 27.7 (25.5 to 30.3). The formants do not settle it. 28 is kept, with an uncertainty of about 7% on all lengths.
 
@@ -55,9 +55,9 @@ Mean difference from the recording in 36 mel bands (dB). Settings were chosen on
 | Synthesizer | 18 other items | Sentences |
 |---|---|---|
 | First version | 8.1 | 8.1 |
-| New source and noise | 7.7 | 7.3 |
-| The same with the recorded loudness | 7.2 | 7.4 |
-| Vocal fold model, driven by its control signals | 8.0 | 7.8 |
+| New source and noise | 7.8 | 7.5 |
+| The same with the recorded loudness | 7.3 | 7.6 |
+| Vocal fold model, driven by its control signals | 8.0 | 7.9 |
 
 These values rose by 0.1 to 0.4 dB when the sound events were marked again and the model refitted, and the settings were not chosen again. Before the first retracing the three newer versions were at 7.0, 6.5, and 7.1 on the items.
 
@@ -100,7 +100,7 @@ At closure onset no visible articulator depended on the vowel (slopes -0.06 to 0
 ## Run
 Python 3.12 and `pip install -r requirements.txt`. The film is not in this repository. Film scripts read the folder named by `FILM_DATA` (default `data/film`), which needs `I.npy` (gray frames, 0 to 1) and `a.wav` (sound, mono), both made from the film with ffmpeg. The film and its annotations are the Hugging Face dataset `satrajit/ken-stevens-xray-film`, public; everything else in that folder is written by the scripts.
 
-1. Tracing: `film/track_rigid.py`, `film/track_soft.py`, `film/track_body.py`, `film/track_velum.py`, `film/track_lower_lip.py`, `film/steady.py`, `film/layers.py`, `film/track_airway.py`, `film/track_tongue.py`, `film/track_lip_outline.py`, `film/track_velum_shape.py rows`; `film/outline.py` joins them, `film/compare_marks.py` measures the distance to the marks in `film/marks/`, `film/overlay.py OUT.mp4` draws them on the film, and `film/export_dataset.py FOLDER` writes the annotation files
+1. Tracing: `film/track_rigid.py`, `film/track_soft.py`, `film/track_body.py`, `film/track_velum.py`, `film/track_lower_lip.py`, `film/steady.py`, `film/layers.py`, `film/track_airway.py`, `film/track_tongue.py`, `film/track_lip_outline.py`, `film/track_velum_shape.py rows`, `film/track_rear.py jawless`, then `hyoid`, `trace`, and `check`; `film/outline.py` joins them, `film/compare_marks.py` measures the distance to the marks in `film/marks/`, `film/overlay.py OUT.mp4` draws them on the film, and `film/export_dataset.py FOLDER` writes the annotation files
 2. Timing and checks: `film/events.py`, `film/mark_events.py FOLDER` (sound events, rerun after a change of rule in `film/landmark_rules.py`), `film/sync.py`, `film/formants_from_film.py`, `film/traced_shapes.py`, `film/scale_check.py`, `film/formant_check.py`, `film/pharynx_lips.py`, `film/velum_fit.py`, `film/coarticulation.py`
 3. Model without the film: `control/forward.py`, `experiments/validate.py`, `experiments/perturb.py E12|E34`, `experiments/aero_exp.py`, `experiments/voice_variation.py`, `experiments/closure_rule.py`, `pytest tests`
 4. Fits: `film/fit_controller.py film|audio`, `film/fit_sentences.py`, `film/optimize.py 0|1 film`, `film/optimize_items.py 0|1|2 3`

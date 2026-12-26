@@ -41,3 +41,20 @@ receive auditory feedback after 100 ms and somatosensory feedback after 40 ms.
 - TD, SFC: at closure, only the constricting articulator is invariant; the rest vary with the vowel.
 - Auditory targets: vowels are matched in formants better than in posture across consonant contexts.
 - Expected limit: unperturbed movements at 30 frames per second should not separate DIVA from SFC, since both can produce the same trajectories once learned.
+
+## Muscle commands (written December 26, 2026, before the controllers were run with muscles)
+The same four laws, sensory delays, and learned forward model, with ten muscle activations in place of the five position commands for the jaw and tongue. Lips, velum, and larynx height keep position commands.
+
+- **M1. Film.** DIVA learns the items with muscles about as closely as with positions (within 0.05 cm), but needs more trials, because one muscle moves several coordinates.
+- **M2. Unexpected F1 shift.** The response starts 20 to 40 ms later than with position commands, because activation and tissue add lag. Its direction is the same, and its size is similar at the same gains.
+- **M3. Sustained shift.** The change is stored in the activations. Applied to other vowels it transfers, but less evenly than a stored change of position, because the effect of a muscle depends on posture.
+- **M4. Jaw load.** With feedback off, the jaw moves less when muscles contract together. Muscle stiffness resists from the first millisecond, before any feedback could. Upper lip compensation for /p/ does not depend on it.
+- **M5. Effort.** Contracting muscles together buys stiffness at a cost that rises with the square of activation. Feedback resists the load more cheaply but later.
+
+## Facial muscles (written December 26, 2026, before the experiments below were run)
+Seven facial muscles were then added for the lips and their corners (`vt/face.py`). Before this was written, learning with muscles had been tried on three film items, so M1 is not a blind prediction.
+
+- **L1. Rounding.** The peripheral orbicularis oris is most active in /u/ and /ʊ/, and the risorius with the buccinator in /æ/ and /ɛ/, where the film shows the lips farthest back. This follows from the measured protrusion and is a check of the fit, not evidence for the model.
+- **L2. Spreading.** The side view does not show the lip corners. Formants alone will not fix them: spreading by 3 mm changes the formants by less than the error of the shape-to-sound model, except perhaps in F3 or F2 of front vowels.
+- **L3. Jaw load during /p/.** The marginal orbicularis oris is a ring, so a jaw pulled down also pulls the upper lip down, before any feedback (within 40 ms). The passive part is larger when the ring is active (/p/) than in an open vowel, as Gomi and colleagues (2002) found for a bilabial fricative against /a/.
+- **L4. Shifted F1.** Part of the response goes to the lips. Position commands leave it out only if the lips are cheap to move in both versions, so no difference in share is expected.

@@ -2,7 +2,7 @@
 import sys, pathlib, gzip, csv; sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 from film.paths import DATA
 import numpy as np, film.outline as OL; from film.track_lip_outline import opening; from film.overlay import raw, OPEN, S0, FPS
-NAME = {'Glottis, white (from average)': 'glottis', 'Tongue surface': 'tongue', 'Hard palate': 'hard_palate', 'Velum': 'velum', 'Rear pharyngeal wall': 'rear_pharyngeal_wall', 'Larynx': 'larynx', 'Lips and chin': 'lips_and_chin'}
+NAME = {'Glottis, white (from average)': 'glottis', 'Tongue surface': 'tongue', 'Hard palate': 'hard_palate', 'Velum': 'velum', 'Rear pharyngeal wall': 'rear_pharyngeal_wall', 'Epiglottis': 'epiglottis', 'Larynx': 'larynx', 'Lips and chin': 'lips_and_chin'}
 if __name__ == '__main__':
     out = pathlib.Path(sys.argv[1]); F = np.load(f'{DATA}/features.npz'); g, lo, up = opening(OL.Q['Z'], OL.Q['L']); O = np.array([223., 115.]); N = len(g); sd = OL.Q['sd']
     with open(out / 'tracks.csv', 'w', newline='') as f:

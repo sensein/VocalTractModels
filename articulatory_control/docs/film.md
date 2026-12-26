@@ -21,6 +21,7 @@
 4. **Velum** (`film/track_velum_shape.py`). The rear edge and the thickness are traced together, and the tip is a moving point, so the velum can rise, bend, and shorten. Its lower surface toward the hard palate is a separate curve. A Kalman smoother in eight shape modes gives less weight to faint edges and poor frames.
 5. **Port.** In the nasopharynx the airway behind the velum darkens in proportion to its width. The velum is drawn on the wall where nothing is dark there.
 6. **Tongue and lips.** Traced as before, now on the clearer frames, and smoothed with the frame weights.
+7. **Rear of the tongue and epiglottis** (`film/track_rear.py`). From the soft palate down, the tongue is traced again to the vallecula, along the normals of a reference curve that moves with the hyoid. The picture used has only the jaw's shadow removed. The earlier trace used the difference from the average picture, where an edge disappears whenever the tongue is near its average position. The epiglottis is a separate structure with its own trace. Where air lies on both sides of it, the airway in the model counts both passages.
 
 ### Check against marked points
 An AI system marked points in 36 frames before any trace was drawn on them: 24 for the velum (`film/marks/velum.json`) and then 12 for all structures (`film/marks/tract.json`). The end of the velum was shifted once to agree with the first set, and the wall settings were chosen on the second set, so for the velum the second set is the independent test. Distances in mm, median (90th percentile), second set:
@@ -31,9 +32,26 @@ An AI system marked points in 36 frames before any trace was drawn on them: 24 f
 | Velum, front edge | 0.7 (1.3) | 0.6 (1.7) |
 | Velum, tip to the nearest outline | 1.2 (1.7) | 0.8 (1.1) |
 | Rear pharyngeal wall | 0.7 (2.1) | 0.5 (1.4) |
-| Tongue dorsum | 0.5 (1.5) | 0.5 (1.1) |
-| Tongue root | 0.4 (2.4) | 0.5 (2.2) |
+| Tongue dorsum | 0.5 (1.5) | 0.4 (1.2) |
+| Tongue root | 0.4 (2.4) | 0.5 (1.7) |
 | Larynx height | 0.5 (1.0) | 0.5 (1.0) |
+
+Rear of the tongue: 30 further frames marked before any new trace was drawn (`film/marks/rear_tongue.json`), 15 for tuning and 15 for testing. The new trace of each frame was learned without that frame. Distances in mm, median (90th percentile):
+
+| Part | Frames | Earlier trace | New trace |
+|---|---|---|---|
+| Tongue root, below the jaw | Test | 2.2 (9.1) | 0.7 (2.2) |
+| Tongue root, below the jaw | Tuning | 2.7 (8.5) | 0.8 (2.1) |
+| Tongue between the jaw line and the soft palate | Test | 0.4 (1.0) | 0.5 (1.1) |
+| Epiglottis | Test | not traced | 1.1 (2.4) |
+| Epiglottis | Tuning | not traced | 0.5 (1.3) |
+
+The earlier trace was wrong in two groups of positions:
+
+- **High front vowels, /u/, and most /k/, /g/, and /d/ next to them.** It stopped near the lower edge of the jaw and left out the root down to the vallecula, 3 to 7 mm at the median below the jaw and up to 15 mm at the bottom.
+- **Low back vowels (/ɑ/, /ɔ/).** It followed the epiglottis instead of the tongue root, 5 to 7 mm too far back.
+
+The trace of /ɛ/ after /s/ also lay up to 7 mm behind the tongue at the bottom. The dorsum was not wrong and keeps its earlier trace. One setting was changed after a test frame had been seen: below the jaw the picture itself is used, because removing the jaw's shadow hid the edge in hə'tɪ (5.3 mm off, now 0.8). In /i/ the surface next to the soft palate is uncertain by up to 4.6 mm.
 
 The same AI system made all the marks, with about 0.5 mm of reading error, and no person has checked them, so the traces are now as close as the marks can show. Lips were not marked.
 
@@ -42,6 +60,7 @@ The same AI system made all the marks, with about 0.5 mm of reading error, and n
 - **Contact with the wall** when the port is shut. No edge is seen there, and the velum is placed on the wall because no air is seen between them.
 - **Tip in low vowels** (/ɑ ʌ ʊ/). It lies against the tongue and cannot be told from it.
 - **Lower surface when the tongue touches it**, as in /k/ and /g/.
+- **Epiglottis in high vowels.** It stands in the airway with little contrast and is mostly inferred there.
 - **Bulge near the tip.** In some frames a fainter shadow lies in front of the velum. The front edge follows the brighter one and can be 1 to 2 mm behind the fainter.
 
 ## Sound event marks

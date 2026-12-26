@@ -4,7 +4,7 @@ import sys, pathlib, json, subprocess; sys.path.insert(0, str(pathlib.Path(__fil
 from film.paths import DATA
 import numpy as np, cv2, soundfile as sf; from scipy import signal; from scipy.ndimage import median_filter; from film.audio import load
 S0 = 48; FPS = 30.00517; Z = 2; W, H = 960, 720; CW, CH = 1280, 960
-COL = {'Jaw': (0, 215, 255), 'Lips and chin': (203, 100, 255), 'Tongue surface': (90, 230, 90), 'Hard palate': (240, 240, 120), 'Velum': (255, 190, 60), 'Rear pharyngeal wall': (0, 140, 255), 'Larynx': (90, 90, 255), 'Glottis, white (from average)': (255, 255, 255), 'Hyoid': (170, 200, 120)}
+COL = {'Jaw': (0, 215, 255), 'Lips and chin': (203, 100, 255), 'Tongue surface': (90, 230, 90), 'Hard palate': (240, 240, 120), 'Velum': (255, 190, 60), 'Rear pharyngeal wall': (0, 140, 255), 'Epiglottis': (255, 140, 200), 'Larynx': (90, 90, 255), 'Glottis, white (from average)': (255, 255, 255), 'Hyoid': (170, 200, 120)}
 KEYC = {'Glottis, white (from average)': (0, 0, 0)}
 R = np.load(f'{DATA}/rigid.npz'); S = np.load(f'{DATA}/soft.npz'); BODY = np.load(f'{DATA}/body.npz'); FEAT = np.load(f'{DATA}/features.npz'); VEL = np.load(f'{DATA}/velum.npz'); LIP = np.load(f'{DATA}/lower_lip.npz'); N = len(BODY['c']); REF = np.array([335., 70.])
 Ui = median_filter(R['Uinc'][S0:S0 + N], (3, 1)); TH = np.radians(median_filter(R['hrot'][S0:S0 + N], 5))
@@ -68,7 +68,7 @@ def frame(I, SP, f):
                 j = i + 1
                 while j < len(P) - 1 and v[j] == v[i]: j += 1
                 dashed(im, z(resample(P[i:j + 1])) if not v[i] else z(P[i:j + 1]), COL[nm], th, bool(v[i])); i = j
-        h = z(raw(S['hy'][k][None, :2], k))[0]; g = S['hy'][k, 2] > .7; note['Hyoid'] = g; cv2.drawMarker(im, tuple(np.round(h).astype(int).tolist()), COL['Hyoid'], cv2.MARKER_CROSS, 18, 2, cv2.LINE_AA) if g else cv2.circle(im, tuple(np.round(h).astype(int).tolist()), 8, COL['Hyoid'], 1, cv2.LINE_AA)
+        h = z(raw(OUT.HYO['xy'][k][None].astype(float), k))[0]; g = OUT.HYO['score'][k] > .7; note['Hyoid'] = g; cv2.drawMarker(im, tuple(np.round(h).astype(int).tolist()), COL['Hyoid'], cv2.MARKER_CROSS, 18, 2, cv2.LINE_AA) if g else cv2.circle(im, tuple(np.round(h).astype(int).tolist()), 8, COL['Hyoid'], 1, cv2.LINE_AA)
         note['Velum'] = 'port open' if OPEN[k] >= .10 else 'port uncertain' if OPEN[k] >= .03 else 'port shut'          # most obstruents read 0
         tip = any(a <= t <= b for a, b in HID)
     full = np.full((CH, CW, 3), 250, 'u1'); full[:H, :W] = im; x0 = int(t * PXS) - 620; y0 = 728; seg = np.full((SH, 1240), 245, 'u1'); a, b = max(x0, 0), min(x0 + 1240, SP.shape[1]); seg[:, a - x0:b - x0] = SP[:, a:b]; full[y0:y0 + SH, 20:1260] = seg[..., None]; X = lambda s: int(20 + s * PXS - x0)
@@ -110,7 +110,7 @@ def stretch(y, r=2, n=1764, h=441):
     return o / np.maximum(g, .1)
 def make(frames, audio, fs, out, rep=1):
     from multiprocessing import get_context
-    d = pathlib.Path(f'{DATA}/ov'); d.mkdir(exist_ok=True); B = [(list(b), f'{d}/{i:02d}.avi', rep) for i, b in enumerate(np.array_split(frames, 12))]
+    d = pathlib.Path(f'{DATA}/ov_{pathlib.Path(out).stem}'); d.mkdir(exist_ok=True); B = [(list(b), f'{d}/{i:02d}.avi', rep) for i, b in enumerate(np.array_split(frames, 12))]
     with get_context('spawn').Pool(4) as p: L = p.map(block, B, chunksize=1)
     sf.write(d / 'a.wav', audio / np.abs(audio).max() * .9, fs); (d / 'l.txt').write_text(''.join(f"file '{pathlib.Path(x).name}'\n" for x in L)); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-r', '30', '-i', str(d / 'l.txt'), '-i', str(d / 'a.wav'), '-c:v', 'libx264', '-preset', 'fast', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', out], check=True)
 if __name__ == '__main__':

@@ -12,7 +12,7 @@ def cross_polar(P, th):
     a = np.unwrap(np.arctan2(P[:, 1], P[:, 0])); a = a + (2 * np.pi if a.mean() < -np.pi / 2 else 0); o = np.argsort(a); r = 1 / np.hypot(*P.T); v = np.interp(th, a[o], r[o]); return 1 / v
 def widths_of(k):
     n = OL.NT[k]; tg = cm(OL.TP[k][:n]); off = OL.LARX[k]; yg = -(GL + off[1] - O[1]) / PX; y0 = yg + KNS.epi_len; wall = cm(np.c_[OL.W['wall'][k], OL.W['wy']])
-    front = np.vstack([cm(OL.VES + off)[::-1], tg[:max(int(np.argmax(tg[:, 1] > .7)), 3)]]); front = front[np.argsort(front[:, 1])]; yp = y0 - y0 * (np.arange(N_PH) + .5) / N_PH; w_ph = np.interp(yp, front[:, 1], front[:, 0]) - np.interp(yp, wall[::-1, 1], wall[::-1, 0])
+    front = cm(OL.front(k)); front = front[np.argsort(front[:, 1])]; yp = y0 - y0 * (np.arange(N_PH) + .5) / N_PH; w_ph = np.interp(yp, front[:, 1], front[:, 0]) - np.interp(yp, wall[::-1, 1], wall[::-1, 0])
     th = np.pi - (np.arange(N_POL) + .5) / N_POL * np.pi / 2; v = OL.velum(k); roof = np.vstack([cm(v[1]), cm(v[2]), cm(OL.HARD)]); w_po = cross_polar(roof, th) - cross_polar(tg, th)
     side = np.maximum(cross_polar(np.vstack([wall[wall[:, 1] < 1.4][::-1], cm([(128, 40), (152, 38), (165, 35)]), cm(OL.HARD)]), th) - cross_polar(roof, th), 0)          # room beside the hanging velum
     xf = 4. * (np.arange(N_FR) + .5) / N_FR; hp = cm(OL.HARD); pal = np.interp(xf, hp[:, 0], hp[:, 1]); up = tg[np.argmax(tg[:, 1]):]; up = up[np.argsort(up[:, 0])]; top = np.interp(xf, up[:, 0], up[:, 1]); L = cm(OL.Q['L'][k]); fl = up[-1, 1] - .4 + (xf - up[-1, 0]) * 0; top = np.where(xf > up[-1, 0], np.minimum(fl, L[1] - .5), top); return np.r_[w_ph, w_po, pal - top], y0, side
@@ -24,7 +24,7 @@ def fit_tongue(jaw, larynx, an=KNS):
     W = np.array([widths_of(k)[0] for k in range(len(OL.TP))]); hp = cm(OL.HARD); xf = 4. * (np.arange(N_FR) + .5) / N_FR; dp = np.interp(xf, an.pal_x, an.pal_y) - np.interp(xf, hp[:, 0], hp[:, 1]); wl = np.array([[np.interp(v, OL.W['wy'], w) for v in O[1] - PX * np.linspace(-5, 0, N_PH)] for w in OL.W['wall']])
     th = np.pi - (np.arange(N_POL) + .5) / N_POL * np.pi / 2; outer = -an.phar_x + (an.pal_y[0] + an.phar_x) * (np.arange(N_POL) + .5) / N_POL; T = np.zeros_like(W); ok = np.zeros_like(W)
     for k in range(len(W)):                                            # position of the surface on each gridline, not the width, so that the walls do not matter
-        tg = cm(OL.TP[k][:OL.NT[k]]); y0 = an.glottis_y + larynx[k] + an.epi_len; yp = y0 - y0 * (np.arange(N_PH) + .5) / N_PH; r = tg[:max(int(np.argmax(tg[:, 1] > .7)), 3)]; r = r[np.argsort(r[:, 1])]; T[k, :N_PH] = np.interp(yp, r[:, 1], r[:, 0]) - an.phar_x; ok[k, :N_PH] = (yp > r[0, 1]) * .8
+        tg = cm(OL.TP[k][:OL.NT[k]]); y0 = an.glottis_y + larynx[k] + an.epi_len; yp = y0 - y0 * (np.arange(N_PH) + .5) / N_PH; r = cm(OL.front(k)); r = r[np.argsort(r[:, 1])]; T[k, :N_PH] = np.interp(yp, r[:, 1], r[:, 0]) - an.phar_x; ok[k, :N_PH] = (yp > tg[0, 1]) * .8
         T[k, N_PH:N_PH + N_POL] = outer - cross_polar(tg, th); ok[k, N_PH:N_PH + N_POL] = 1; up = tg[np.argmax(tg[:, 1]):]; up = up[np.argsort(up[:, 0])]; T[k, N_PH + N_POL:] = np.interp(xf, an.pal_x, an.pal_y) - np.interp(xf, up[:, 0], up[:, 1]); ok[k, N_PH + N_POL:] = (xf < up[-1, 0]) * 1.
     ends = np.stack([cm(OL.TP[k][:OL.NT[k]])[int(np.argmax(cm(OL.TP[k][:OL.NT[k]]) @ [1, .7]))] for k in range(len(W))]); X0 = jnp.array(np.tile(NEUTRAL, (len(W), 1))).at[:, 0].set(jaw).at[:, 9].set(larynx)
     lo, hi = jnp.array(LO[1:5]), jnp.array(HI[1:5]); put = lambda p, x: x.at[1:5].set(lo + (hi - lo) * jax.nn.sigmoid(p))

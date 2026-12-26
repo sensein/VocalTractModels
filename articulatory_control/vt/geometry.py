@@ -43,6 +43,7 @@ class Anatomy(NamedTuple):
     epi_area: float = 0.5
     epi_x: float = -2.3         # anterior wall just above the epilarynx
     epi_k: float = 0.10         # share of tongue-body advancement passed to the lower root
+    lip_sp: float = 0.0         # spreading of the lip corners (cm), set by the facial muscles; 0 in the position-command model
 
 GEN = Anatomy()
 # Film speaker: walls, palate, tongue radius, and lower root measured on the film at 28 px/cm (film/scale_check.py). In the average of
@@ -123,7 +124,7 @@ def areas(w, y0, p, an=GEN):
     g = jax.nn.sigmoid((xf - 2.7) / 0.2)
     a_fr = an.oral_b * ((1 - g) * hard + g * alv)
     sl = wp[i]
-    width = 0.6 + _sp(2 + 1.5 * (w[i] - p) - 0.6, 0.1)
+    width = 0.6 + _sp(2 + 1.5 * (w[i] - p + an.lip_sp) - 0.6, 0.1)
     a_li = jnp.pi / 4 * sl * width * jnp.ones(N_LIP)
     A = jnp.concatenate([jnp.full(3, an.epi_area), a_ph, a_po, a_fr, a_li])
     # mean-line lengths
@@ -131,7 +132,7 @@ def areas(w, y0, p, an=GEN):
     rad = 0.5 * (-an.phar_x + an.body_r) + 0.05
     l_po = rad * jnp.pi / 2 / N_POL
     L = jnp.concatenate([jnp.full(3, an.epi_len / 3), jnp.full(N_PH, l_ph), jnp.full(N_POL, l_po),
-                         jnp.full(N_FR, 4.0 / N_FR), jnp.full(N_LIP, (an.lip_len + p) / N_LIP)])
+                         jnp.full(N_FR, 4.0 / N_FR), jnp.full(N_LIP, (an.lip_len + p - 0.4 * an.lip_sp) / N_LIP)])
     return A, L
 
 # section ranges used for constriction ("tract variable") read-outs

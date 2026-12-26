@@ -91,7 +91,10 @@ def art_step(x, v, u, load=0., dt=DT, omega=None):
     return tgt + (e + k * dt) * ex, (v - w * k * dt) * ex
 
 def plant_step(st, u, load, an=GEN, ph=PH):
-    x, v = art_step(st["x"], st["v"], u, load)
+    x, v = art_step(st["x"], st["v"], u, load); return finish(st, x, v, an, ph)
+
+def finish(st, x, v, an=GEN, ph=PH):
+    """Airflow, voicing, and sound for articulators that have just moved to x with velocity v."""
     x_eff = x.at[10].set(jnp.maximum(x[10], 0.01))
     A, L, Ac, m, vol, surf = orifice_areas(x_eff, an)
     Vw, p, voi, ug, uc, un = aero_step(st["Vw"], st["p"], st["voi"], x_eff[10], x[12], Ac, x[8], surf, vol - st["vol"], ph)
