@@ -107,7 +107,7 @@ The page calls up to 25 ms typical of laboratory systems, up to 40 ms their uppe
 
 ## Safety
 
-- The output starts at −30 dB and rises in steps of 2 dB. A limiter holds the peak at −12 dB full scale. With a sound level meter the limit can be set in dB(A), 85 by default.
+- The output starts at −30 dB and rises in steps of 2 dB, or 4 dB while the voice at the earpiece is measured to be more than 12 dB softer than at the microphone. A limiter holds the peak at −12 dB full scale. With a sound level meter the limit can be set in dB(A), 85 by default.
 - The page mutes itself when the output stays at the limit, as when headphones feed back into the microphone. The sound returns only after a press, and at −30 dB.
 - Escape or Mute silences voice, noise, and test sweeps at any time. During a session it also pauses, and the trial is repeated.
 - Use with study participants needs approval by an ethics board.
