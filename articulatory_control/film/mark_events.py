@@ -1,9 +1,9 @@
-"""Sound event marks for the film: two readings by eye and one fixed rule per event (film/landmark_rules.py), combined into one table.
+"""Sound event marks for the film: two readings by an AI system and one fixed rule per event (film/landmark_rules.py), combined into one table.
 
 Reading 1 was made on whole items (events_first.json). Reading 2 was made on 105 ms windows in random order, without times or item names
 (events_second.json, events_sentences.json). The time is the mean of the readings; earliest and latest cover both readings and the interval read.
 Events that the MIT feature-cue labels name carry that label (V, G, Sc, Sr, Fc, Fr, Nc, Nr; -x predicted but absent, -? not measurable). V, G, and Fr
-were not read by eye: they come from the rule alone. fall_end_s is where 10% of the fall into a closure is left, which lies nearer the instant the
+were not read individually: they come from the rule alone. fall_end_s is where 10% of the fall into a closure is left, which lies nearer the instant the
 mouth seals than the halfway point does (experiments/closure_rule.py).
 Lip contact and velum opening are read from the picture, frame by frame, and carry one frame (33 ms) of uncertainty.
   mark_events.py FOLDER   writes events.csv, items.csv, and sentence_segments.csv there, and updates results/film_events.json"""

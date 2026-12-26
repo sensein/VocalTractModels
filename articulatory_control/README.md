@@ -25,7 +25,7 @@ Everything under Results was run here on December 26, 2026. Values from papers a
 | Sentences, whole path optimized through the model | All closures made. F1 and F2 within 0.7 to 1.6%, F3 within 6 to 11%; jaw and lips within 0.02 to 0.05 cm, tongue body within 0.12 to 0.20 cm, tongue tip within 0.07 to 0.23 cm |
 
 ### Outline of the vocal tract
-Each frame is first combined with its neighbors along their optical flow, with poor frames given less weight. Shadows of the skull and the jaw are estimated as two layers over the film and subtracted. What is left shows the tongue surface through the teeth, tip included. On 12 frames marked by eye beforehand, the outline lies 0.5 to 0.8 mm from the marks at the median, for every structure marked (`docs/film.md`).
+Each frame is first combined with its neighbors along their optical flow, with poor frames given less weight. Shadows of the skull and the jaw are estimated as two layers over the film and subtracted. What is left shows the tongue surface through the teeth, tip included. On 12 frames that an AI system marked beforehand, the outline lies 0.5 to 0.8 mm from the marks at the median, for every structure marked (`docs/film.md`).
 
 - **Tongue.** Traced from the root to the tip in every frame; 90% of the outline has a visible edge. During closures heard in the sound the trace is required to touch the palate.
 - **Lips.** A Kalman smoother over the whole film replaces frame-by-frame traces. The outlines meet in every /p/.
@@ -81,7 +81,7 @@ At closure onset no visible articulator depended on the vowel (slopes -0.06 to 0
 
 ## Limits
 - One talker, one token per item, 33 ms frames, 30 ms alignment uncertainty, and no perturbations. The film shows what a control model must produce, not how it was learned.
-- The glottis is placed from an average of aligned frames, not seen in single frames. Contact between tongue and palate during closures is imposed from the sound. The marks used to check the tracing and the sound events were made by one reader, not by a phonetician. The velar opening is in assumed units, because its width is not visible from the side.
+- The glottis is placed from an average of aligned frames, not seen in single frames. Contact between tongue and palate during closures is imposed from the sound. The marks used to check the tracing and the sound events were made by an AI system from images and spectrograms. No person has checked them. The velar opening is in assumed units, because its width is not visible from the side.
 - Lung pressure is relative: the recording level is unknown, and the median was set to 7 cm H2O. Whether the recording had automatic level control is not known.
 - The vocal fold rules follow Titze and Story (2002) as recalled, not checked against the paper. Tissue constants are from Alzamendi et al. (2022). Tissue stiffness was halved and length raised to 1.8 cm to reach this talker's F0, so those values are not measurements.
 - Recovery was tested with the model that generated the data. Real people may differ in ways the model lacks.

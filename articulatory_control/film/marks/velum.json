@@ -1,5 +1,5 @@
 {
-"note":"Velum edges marked by eye on the combined frames (film/steady.py), before any trace was drawn on them. Head coordinates in pixels, 28 pixels per cm. Rear faces the pharyngeal wall, front faces the tongue. tip null: not separable from the tongue. Same person's marks throughout, so they carry that reader's bias; about 1.5 pixels of reading error.",
+"note":"Velum edges marked by an AI system on the combined frames (film/steady.py), before any trace was drawn on them. Head coordinates in pixels, 28 pixels per cm. Rear faces the pharyngeal wall, front faces the tongue. tip null: not separable from the tongue. Same person's marks throughout, so they carry that reader's bias; about 1.5 pixels of reading error.",
 "395":{"state":"open, n","rear":[[119,40],[117,60],[117,80],[121,95],[125,108],[128,116]],"front":[[133,55],[131,70],[131,85],[134,100],[139,112]],"tip":[133,119]},
 "1438":{"state":"open, n","rear":[[121,30],[118,45],[116,60],[116,80],[117,95],[121,107],[124,112]],"front":[[133,60],[131,75],[130,90],[132,105]],"tip":[127,114]},
 "1605":{"state":"closing after n","rear":[[112,42],[113,60],[115,80],[117,95],[120,108],[123,112]],"front":[[127,45],[128,60],[128,80],[131,95],[134,108]],"tip":[127,114]},

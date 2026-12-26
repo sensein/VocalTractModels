@@ -22,8 +22,8 @@
 5. **Port.** In the nasopharynx the airway behind the velum darkens in proportion to its width. The velum is drawn on the wall where nothing is dark there.
 6. **Tongue and lips.** Traced as before, now on the clearer frames, and smoothed with the frame weights.
 
-### Check against marks made by eye
-36 frames were marked before any trace was drawn on them: 24 for the velum (`film/marks/velum.json`) and then 12 for all structures (`film/marks/tract.json`). The end of the velum was shifted once to agree with the first set, and the wall settings were chosen on the second set, so for the velum the second set is the independent test. Distances in mm, median (90th percentile), second set:
+### Check against marked points
+An AI system marked points in 36 frames before any trace was drawn on them: 24 for the velum (`film/marks/velum.json`) and then 12 for all structures (`film/marks/tract.json`). The end of the velum was shifted once to agree with the first set, and the wall settings were chosen on the second set, so for the velum the second set is the independent test. Distances in mm, median (90th percentile), second set:
 
 | Structure | Earlier trace | New trace |
 |---|---|---|
@@ -35,7 +35,7 @@
 | Tongue root | 0.4 (2.4) | 0.5 (2.2) |
 | Larynx height | 0.5 (1.0) | 0.5 (1.0) |
 
-One reader made all the marks, with about 0.5 mm of reading error, so the traces are now as close as the marks can show. Lips were not marked.
+The same AI system made all the marks, with about 0.5 mm of reading error, and no person has checked them, so the traces are now as close as the marks can show. Lips were not marked.
 
 ### Where the velum is not visible
 - **Upper surface**, in every frame. It is drawn as a guess between the wall and the hard palate.
@@ -45,7 +45,7 @@ One reader made all the marks, with about 0.5 mm of reading error, so the traces
 - **Bulge near the tip.** In some frames a fainter shadow lies in front of the velum. The front edge follows the brighter one and can be 1 to 2 mm behind the fainter.
 
 ## Sound event marks
-Every item and sentence was marked again with one rule per event, shared with the scene analysis work (`film/landmark_rules.py`, `film/mark_events.py`). Each event was read twice: on whole items, and then in short windows in random order without times or names. The same rule was also computed from the sound.
+Every item and sentence was marked again with one rule per event, shared with the scene analysis work (`film/landmark_rules.py`, `film/mark_events.py`). An AI system read each event twice from the waveform and spectrogram: on whole items, and then in short windows in random order without times or names. The same rule was also computed from the sound.
 
 | Event | Rule | Two readings, median (90% under) | Computed rule minus readings, median size |
 |---|---|---|---|
@@ -54,8 +54,8 @@ Every item and sentence was marked again with one rule per event, shared with th
 | Closure | Level at 0.9 to 4 kHz falls halfway | 2.5 ms (7.7) | 4.1 ms |
 | Constriction (fricatives) | Noise above 3 kHz rises halfway | 1.8 ms (3.8) | 2.8 ms |
 
-- Events carry the landmark labels of the MIT feature-cue scheme (Shattuck-Hufnagel, Choi, and others): V, G, Sc, Sr, Fc, Fr, Nc, and Nr, with `-x` for a predicted cue that is absent and `-?` for one that could not be measured. V, G, and Fr come from a rule alone and were not read by eye.
+- Events carry the landmark labels of the MIT feature-cue scheme (Shattuck-Hufnagel, Choi, and others): V, G, Sc, Sr, Fc, Fr, Nc, and Nr, with `-x` for a predicted cue that is absent and `-?` for one that could not be measured. V, G, and Fr come from a rule alone and were not read individually.
 - A closure mark is the middle of the fall in level (dB). `experiments/closure_rule.py` closes the lips of the simulated tract at the speeds seen in the film (6 to 16 cm/s): the mark precedes contact by 3, 7, and 14 ms (medians) with noise 35, 20, and 10 dB below the vowel. The point where 10% of the fall is left is within 4 ms of contact and moves less with noise. The table gives both. The film cannot decide between them, because traced lip contact and closure in the sound differ by more than this (last point below). The fits use the middle of the fall and were not repeated.
 - The first set of marks had closures 12 ms later at the median (up to 24 ms), because it used the end of strong voicing. That lies nearer the end of the fall. It gave voicing onsets where voicing never stopped (hə'dɛ, hi'di, hi'dɑ, hi'gi, hi'gɑ), and called the start of /s/ a closure. Releases were within 2 ms.
-- One reader made both readings, so they show repeatability, not agreement between people. A trained labeler has not checked them.
+- The same AI system made both readings, so they show repeatability, not agreement between people. No person has checked them.
 - Lip contact in the picture (gap under 1.5 mm) lasts 98 to 133 ms in the five labial closures of the items, against 123 to 167 ms in the sound. At 33 ms per frame, and with the lips traced to about 0.5 mm, the picture cannot settle this difference.

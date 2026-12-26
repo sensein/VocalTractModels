@@ -1,4 +1,4 @@
-"""Velum before and after the retracing, on the combined frames, with points marked by eye. figure_velum.py OUT.png OLD.pkl"""
+"""Velum before and after the retracing, on the combined frames, with the points marked by an AI system. figure_velum.py OUT.png OLD.pkl"""
 import sys, pathlib, json, pickle; sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 from film.paths import DATA
 import numpy as np, cv2; from film import outline as O; import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
@@ -18,5 +18,5 @@ for j, (q, t) in enumerate(SHOW):
     ax[0, j].set_title(t, fontsize=9.5)
 for i, t in enumerate(('Picture', 'Earlier trace', 'New trace')): ax[i, 0].set_ylabel(t, fontsize=11)
 ax[2, 0].plot([140, 168], [137, 137], color='white', lw=2.5); ax[2, 0].text(154, 134, '1 cm', color='white', ha='center', fontsize=8.5)
-h = [plt.Line2D([], [], color=c, lw=2, label=l) for c, l in (('#ffb000', 'Velum'), ('#ff7eb6', 'Rear pharyngeal wall'), ('#7fd4ff', 'Tongue surface'))] + [plt.Line2D([], [], color='#888888', lw=1.2, ls=(0, (2, 2)), label='Inferred, not seen'), plt.Line2D([], [], marker='o', ls='', mfc='white', mec='black', ms=5, label='Velum edge marked by eye')]
+h = [plt.Line2D([], [], color=c, lw=2, label=l) for c, l in (('#ffb000', 'Velum'), ('#ff7eb6', 'Rear pharyngeal wall'), ('#7fd4ff', 'Tongue surface'))] + [plt.Line2D([], [], color='#888888', lw=1.2, ls=(0, (2, 2)), label='Inferred, not seen'), plt.Line2D([], [], marker='o', ls='', mfc='white', mec='black', ms=5, label='Velum edge marked before tracing')]
 fig.legend(handles=h, loc='lower center', ncol=5, frameon=False, fontsize=10); fig.subplots_adjust(.035, .05, .995, .965, .03, .03); fig.savefig(sys.argv[1], dpi=150)

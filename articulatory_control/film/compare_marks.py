@@ -1,4 +1,4 @@
-"""Distance from the points marked by eye (film/marks/) to a trace. Reports median and 90th percentile in pixels, 28 pixels per cm."""
+"""Distance from the points marked by an AI system (film/marks/) to a trace. Reports median and 90th percentile in pixels, 28 pixels per cm."""
 import sys, pathlib, json; sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 import numpy as np
 M = pathlib.Path(__file__).parent / 'marks'
