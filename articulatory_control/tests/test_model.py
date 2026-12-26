@@ -31,3 +31,6 @@ def test_folds_rise_with_pressure_and_tension():
     from vt.folds import steady; f = lambda ct, ps: steady(ct, .2, .6, ps)['f0']; assert f(.1, 9) > f(.1, 5) > 0 and f(.3, 7) > f(.1, 7) * 1.2
 def test_lungs_follow_target():
     from vt.respiration import feedforward, simulate; t = np.full(400, 7.); U = np.full(400, 180.); P, V, _ = simulate(*feedforward(t, U, .005, 3.), U, .005, 3.); assert abs(P[50:] - 7).max() < .3 and .3 < V[0] - V[-1] < .4
+def test_muscles_pull_the_right_way():
+    from vt import muscles as M; q0 = M.REST; rest = np.array(M.run(jnp.full((200, 10), 0.), q0))[-1]; end = lambda **k: np.array(M.run(jnp.tile(jnp.array([k.get(s, 0.) for s in M.SH]), (200, 1)), q0))[-1] - rest
+    assert abs(rest - np.array(q0)).max() < .05 and end(GGp=.3)[1] > .1 and end(GGp=.3)[2] > .1 and end(HG=.3)[2] < -.1 and end(SG=.3)[1] < -.05 and end(SG=.3)[2] > .1 and end(SL=.3)[4] > .1 and end(JO=.3)[0] > .1 and end(JC=.3)[0] < -.1

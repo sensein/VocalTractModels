@@ -6,11 +6,11 @@ Everything under Results was run here on December 26, 2026. Values from papers a
 
 | Folder | Content |
 |---|---|
-| `vt/` | Tract geometry, acoustics, airflow, breathing, vocal folds, sound synthesis |
+| `vt/` | Tract geometry, acoustics, airflow, breathing, vocal folds, laryngeal motor units, jaw and tongue muscles, sound synthesis |
 | `control/` | DIVA, state feedback, task dynamics, and articulatory target control on the same tract |
 | `film/` | Tracing, timing, and fits to the film |
 | `people/` | Reduced talker model, fits to perturbation sessions, published data |
-| `docs/` | Film, synthesizer, voice, data format, and the plan for muscles |
+| `docs/` | Film, synthesizer, voice, data format, and muscles |
 
 ## Results
 
@@ -40,6 +40,13 @@ Shadows of the skull and the jaw are estimated as two layers over the film and s
 - Cricothyroid activation alone gives most of the F0 variation (median 95% in the items, 96 to 98% in the sentences). Pressure alone gives a third in the items and 17 to 28% in the sentences.
 - **Cycle-to-cycle variation.** Two sources were switched on one at a time in the vocal fold model. Irregular firing of motor units (scheme of Manríquez et al., 2019) gives 0.17% jitter and slow drift: neighboring cycles go together (correlation 0.74) and 79% of the variation is below 15 Hz. Airflow noise gives 0.2 to 0.5% jitter that alternates between cycles (correlation -0.5, 6% below 15 Hz). Jitter alone cannot tell the two apart, and the correlation between cycles can. Changes in the tissue and left-right asymmetry are not modeled.
 - With pressure held to slow changes, F0 is still matched, but loudness is off by 3.4 dB. The fast pressure changes in the fit therefore probably stand for adjustments of the larynx that the model does not yet separate from breathing.
+
+### Jaw and tongue muscles
+Ten muscles can move the jaw and tongue in place of position commands (`docs/muscles.md`).
+
+- They follow the film closely, which ten muscles for five coordinates would be expected to do. No muscle recordings entered the fit, and two of four published patterns come out of it: the posterior genioglossus is most active in high front vowels, and the hyoglossus in low back ones. The styloglossus and anterior genioglossus do not match (published: high back and high front vowels; here: /ɑ/).
+- The film fixes the pattern of tongue muscle activity across items (r = 0.92 to 0.99 between solutions) but not its overall level. Stiffness depends on that level, so it needs a load experiment.
+- One constant set of activations per phoneme follows the film to within 0.2 to 0.5 mm, and constant position targets do nearly as well (0.3 to 0.5 mm). Planning the path moment by moment is not needed to explain the film.
 
 ### Synthetic sound
 Mean difference from the recording in 36 mel bands (dB). Settings were chosen on 8 items.
@@ -78,7 +85,7 @@ At closure onset no visible articulator depended on the vowel (slopes -0.05 to 0
 - The vocal fold rules follow Titze and Story (2002) as recalled, not checked against the paper. Tissue constants are from Alzamendi et al. (2022). Tissue stiffness was halved and length raised to 1.8 cm to reach this talker's F0, so those values are not measurements.
 - Recovery was tested with the model that generated the data. Real people may differ in ways the model lacks.
 - Gains of the state-based schemes and the tactile gain were adjusted after the first runs of the load experiment. `PREDICTIONS.md` was written before and not changed.
-- Muscles are planned, not built (`docs/muscles.md`).
+- The tongue muscles act on a rigid tongue body, forces and stiffness are assumed, and the controllers do not yet run through the muscles.
 
 ## Run
 Python 3.12 and `pip install -r requirements.txt`. The film is not in this repository. Film scripts read the folder named by `FILM_DATA` (default `data/film`), which needs `I.npy` (gray frames, 0 to 1) and `a.wav` (sound, mono), both made from the film with ffmpeg. The film and its annotations are the Hugging Face dataset `satrajit/ken-stevens-xray-film`, currently private; everything else in that folder is written by the scripts.
@@ -88,4 +95,5 @@ Python 3.12 and `pip install -r requirements.txt`. The film is not in this repos
 3. Model without the film: `control/forward.py`, `experiments/validate.py`, `experiments/perturb.py E12|E34`, `experiments/aero_exp.py`, `experiments/voice_variation.py`, `pytest tests`
 4. Fits: `film/fit_controller.py film|audio`, `film/fit_sentences.py`, `film/optimize.py 0|1 film`, `film/optimize_items.py 0|1|2 3`
 5. Voice and sound: `film/voice_fit.py`, `film/tune_sound.py`, `film/eval_sound.py 0 1`, `film/transfer.py`, `film/render.py OUT.mp4`, `film/figure2.py OUT.png`
-6. Talkers: `people/check.py`, `people/recover.py`, `people/public_data.py` (needs `data/public/byTrial_4_23_21.csv` from [blab-lab/postMan](https://github.com/blab-lab/postMan)), `people/session.py FOLDER`
+6. Muscles: `film/muscle_fit.py fit|redundancy|steps`, `film/figure_muscles.py OUT.png`
+7. Talkers: `people/check.py`, `people/recover.py`, `people/public_data.py` (needs `data/public/byTrial_4_23_21.csv` from [blab-lab/postMan](https://github.com/blab-lab/postMan)), `people/session.py FOLDER`
