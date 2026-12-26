@@ -48,7 +48,7 @@ export class Engine {
     this.lb = new Float64Array(32768); this.ld = 32767;          // look-ahead and added delay
     this.z = [new Biquad(), new Biquad()];                       // F1 and F2 filters
     this.n = 0; this.frame = new Float64Array(NF);
-    this.noise = [new Biquad(), 0, 0]; this.test = null;
+    this.noise = [new Biquad(), 0, 0]; this.test = null; this.silent = false; this.open = 1;
     this.configure(cfg); this.setTrial(NO_SHIFT); this.noiseSample();     // the noise is scaled here, not in the audio callback
   }
   configure(cfg) {
@@ -68,6 +68,8 @@ export class Engine {
   }
   /* Delay from microphone samples to headphone samples inside this code. */
   get delayMs() { return (this.look + this.extra + (this.psh ? this.psh.base : 0)) / this.fs * 1000; }
+  /* Silences everything that leaves the engine: voice, noise, and test sweeps. */
+  mute(on) { this.silent = !!on; }
   setGain(d) { this.c.gainDb = d; this.target = lin(d); }
   /* mode: voice, voice+noise, noise (voice off), speech-noise (noise follows the
      level of speech), or silent. noiseDb: noise level in dB full scale. */
@@ -172,7 +174,7 @@ export class Engine {
       const ay = Math.abs(y); this.lim = Math.min(1, this.lim + rel * (1 - this.lim) + 1e-7);
       if (ay * this.lim > ceil) this.lim = ceil / ay;
       if (this.lim < red) red = this.lim;
-      y = this.tripped ? 0 : y * this.lim; eh += y * y; output[i] = y;
+      y = this.tripped ? 0 : y * this.lim; if (this.open !== (this.silent ? 0 : 1)) { this.open += this.silent ? -.01 : .001; this.open = this.open < 0 ? 0 : this.open > 1 ? 1 : this.open; } y *= this.open; eh += y * y; output[i] = y;
     }
     // Denormal numbers slow the filters after silence.
     for (const f of this.z) { if (Math.abs(f.s1) < 1e-20) f.s1 = 0; if (Math.abs(f.s2) < 1e-20) f.s2 = 0; }
@@ -195,7 +197,7 @@ export class Engine {
     const T = this.test, N = input.length; let done = false;
     for (let i = 0; i < N; i++) {
       const k = this.n + i - T.start, j = Math.floor(k / T.period), q = k - j * T.period;
-      output[i] = j < T.count && q < T.probe.length ? T.probe[q] * T.amp : 0; if (j >= T.count) done = true;
+      output[i] = j < T.count && q < T.probe.length ? T.probe[q] * T.amp * (this.silent || this.tripped ? 0 : 1) : 0; if (j >= T.count) done = true;
       this.lb[(this.n + i) & this.ld] = input[i];
     }
     this.frame.fill(0); this.frame[0] = this.n; this.n += N; if (done) this.test = null; return this.frame;

@@ -11,7 +11,7 @@ export const TRIAL_COLUMNS = {
   f1_shift: 'Requested shift of F1 as a ratio (0.25 is +25%)', f2_shift: 'Requested shift of F2 as a ratio', pitch_shift_cents: 'Requested pitch shift',
   whole_trial: '1 if the shift covered every voiced part of the trial', planned_onset_ms: 'Planned shift onset after voice onset; also given for control trials', planned_duration_ms: 'Planned length of the shift; n/a is to the end', ramp_ms: 'Length of the ramp at onset and offset',
   voice_onset_s: 'Voice onset, from the start of the recording', shift_onset_s: 'First shifted sample in the heard channel; for control trials, the planned time', shift_offset_s: 'End of the shift in the heard channel', voice_offset_s: 'Voice offset',
-  duration_s: 'Length of the recording', input_peak: 'Largest microphone sample (1 is full scale)', limiter_db: 'Largest reduction by the limiter', clock_jump_ms: 'Largest jump between the audio clock and the computer clock; above about 20 it suggests lost sound', muted: '1 if the page muted itself',
+  duration_s: 'Length of the recording', input_peak: 'Largest microphone sample (1 is full scale)', limiter_db: 'Largest reduction by the limiter', clock_jump_ms: 'Largest jump between the audio clock and the computer clock; above about 20 it suggests lost sound', gap_ms: 'Microphone sound missing in the recording, where the browser gave zeros', muted: '1 if the sound was muted, by a person or by the page',
   audio_file: 'Two-channel file: 1 produced, 2 heard', frames_file: 'Measurements per frame',
 };
 export const FRAME_HELP = { sample: 'First sample of the frame, from the start of the recording', level_db: 'Smoothed input level, dB full scale', preemph_ratio: 'Level before over level after pre-emphasis', voiced: '1 if above both thresholds',
@@ -27,17 +27,18 @@ export function assemble(def, attempt, chunks, events, fs, pitchDelay = 0) {
     const f = c.frames.subarray(0, c.quanta * NF); for (let k = 0; k < c.quanta; k++) { for (let j = 0; j < NF; j++) frames[b + j] = f[k * NF + j]; frames[b] = f[k * NF] - t0; b += NF; }
     const d = c.clock - (c.first + c.quanta * 128) / fs * 1000; base ??= d; jump = Math.max(jump, Math.abs(d - base)); base += 0.1 * (d - base); peak = Math.max(peak, c.peak ?? 0);
   }
+  const empty = chunks.reduce((s, c) => s + (c.empty ?? 0), 0), blocks = n / 128, gap = empty > .2 * blocks ? 0 : empty * 128 / fs * 1000;      // a microphone that gives exact zeros in silence is not a fault
   let lim = 0; for (let k = 12; k < frames.length; k += NF) lim = Math.min(lim, frames[k]);
   const s = v => v >= 0 ? (v - t0) / fs : null, S = def.shift, any = S.f1 || S.f2 || S.cents, late = (S.f1 || S.f2) ? pitchDelay : 0;
   const planned = events.voiceOnset >= 0 ? events.voiceOnset + S.onsetMs * fs / 1000 : -1, on = any ? events.shiftOnset : planned < events.end ? planned : -1;
   return { def, attempt, fs, produced, heard, frames, voiceOnset: s(events.voiceOnset), voiceOffset: s(events.voiceOffset), shiftOnset: on >= 0 ? s(on + late) : null, shiftOffset: any && events.shiftOffset >= 0 ? s(events.shiftOffset + late) : null,
-    duration: n / fs, peak, limiterDb: lim, clockJump: jump, muted: !!events.muted };
+    duration: n / fs, peak, limiterDb: lim, clockJump: jump, gapMs: gap, muted: !!events.muted };
 }
 const pad = n => String(n).padStart(3, '0');
 export const fileBase = t => `trial-${pad(t.def.index)}${t.attempt > 1 ? `_attempt-${t.attempt}` : ''}`;
 export function trialRow(t) {
   const d = t.def, S = d.shift, b = fileBase(t);
-  return [d.index, t.attempt, d.phase, d.condition, d.prompt, d.mode, S.f1, S.f2, S.cents, S.whole ? 1 : 0, S.onsetMs, S.durMs, S.rampMs, t.voiceOnset, t.shiftOnset, t.shiftOffset, t.voiceOffset, t.duration, t.peak, t.limiterDb, t.clockJump, t.muted ? 1 : 0, `audio/${b}_audio.wav`, `frames/${b}_frames.tsv`];
+  return [d.index, t.attempt, d.phase, d.condition, d.prompt, d.mode, S.f1, S.f2, S.cents, S.whole ? 1 : 0, S.onsetMs, S.durMs, S.rampMs, t.voiceOnset, t.shiftOnset, t.shiftOffset, t.voiceOffset, t.duration, t.peak, t.limiterDb, t.clockJump, t.gapMs ?? 0, t.muted ? 1 : 0, `audio/${b}_audio.wav`, `frames/${b}_frames.tsv`];
 }
 export function trialFiles(t) {
   const b = fileBase(t), rows = []; for (let k = 0; k < t.frames.length; k += NF) rows.push(Array.from(t.frames.subarray(k, k + NF), v => Math.round(v * 1000) / 1000));

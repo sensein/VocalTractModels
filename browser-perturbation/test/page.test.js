@@ -22,22 +22,29 @@ test('audio starts quietly and the level moves in small steps', async () => {
 });
 test('delay test finds the known delay, and says so when there is no path', async () => {
   $('delay').click(); await until(() => /not found/.test($('delayout').textContent), 'no path'); assert.equal(S.delay, null);
-  sp.leak = .3; $('delay').click(); await until(() => /round trip/.test($('delayout').textContent), 'delay'); assert.ok(Math.abs(S.delay.medianMs - (22 + 128 / 48)) < .1, String(S.delay.medianMs));
-  sp.leak = 0; $('leak').click(); await until(() => /No leakage/.test($('delayout').textContent), 'leak');
+  sp.leak = .3; $('delay').click(); await until(() => !S.busy && S.delay, 'delay'); assert.match($('tests').textContent, /Mouth to ear, formant shifts/); assert.ok(Math.abs(S.delay.gainDb - 20 * Math.log10(.3)) < 1, 'gain ' + S.delay.gainDb); assert.match($('heardout').textContent, /softer/); assert.ok(Math.abs(S.delay.medianMs - (22 + 128 / 48)) < .1, String(S.delay.medianMs));
+  sp.leak = 0; $('leak').click(); await until(() => S.leak && !S.busy, 'leak'); assert.match($('tests').textContent, /None found/);
 });
 test('calibration sets the tracker for the speaker', async () => {
-  const t = $('calprompt'); $('cal').click(); await until(() => /Stay silent/.test(t.textContent), 'silence'); await until(() => /Now say/.test(t.textContent), 'speech'); mode = 'cal'; next = 0; await until(() => S.cal && !S.busy, 'calibration'); mode = ''; sp.speak = null;
+  const t = $('calprompt'); $('cal').click(); await until(() => /Stay silent/.test(t.textContent), 'silence'); await until(() => /Now speak/.test(t.textContent), 'speech'); mode = 'cal'; next = 0; await until(() => S.cal && !S.busy, 'calibration'); mode = ''; sp.speak = null;
   assert.ok(S.cal.ok, $('msg').textContent); assert.ok(Math.abs(S.cal.f1 / 580 - 1) < .05 && Math.abs(S.cal.f2 / 1800 - 1) < .05 && Math.abs(S.cal.f0 / 120 - 1) < .05);
 });
 test('a sustained design runs to the end and downloads', async () => {
   change($('preset'), 'F1 sustained'); change($('d_prompts'), 'bed; head'); for (const [k, v] of [['baseline', 3], ['hold', 4], ['washout', 2], ['probeEvery', 4], ['recordMs', 1200]]) change($('d_' + k), v); assert.match($('dsum').textContent, /11 trials/);
-  w.document.querySelector('[data-step=run]').click(); mode = 'run'; assert.equal($('ready').textContent, ''); $('go').click(); await until(() => $('prompt').textContent === 'Finished', 'session'); mode = '';
+  w.document.querySelector('[data-step=run]').click(); mode = 'run'; assert.match($('ready').textContent, /participant code/); assert.ok($('go').disabled); $('who').value = '01'; w.document.querySelector('[data-step=run]').click(); assert.equal($('ready').textContent, ''); assert.match($('plan').textContent, /Participant 01.*11 trials/); $('go').click(); await until(() => $('prompt').textContent === 'Finished', 'session'); mode = '';
   const d = S.session.done; assert.equal(d.length, 11 + d.filter(t => t.attempt > 1).length); const probes = d.filter(t => t.def.condition === 'probe'); assert.equal(probes.length, 2);
   for (const t of d.filter(t => t.def.condition === 'shifted')) { assert.ok(t.voiceOnset > 0 && t.voiceOnset < .3, String(t.voiceOnset)); assert.ok(t.shiftOnset !== null); }
-  w.document.querySelector('[data-step=data]').click(); await until(() => $('sessions').querySelector('button'), 'list'); $('sessions').querySelector('button').click(); await until(() => blobs.length, 'zip'); const [name, b] = blobs[0]; assert.match(name, /^sub-01_\d+T\d+\.zip$/);
+  w.document.querySelector('[data-step=data]').click(); await until(() => $('sessions').querySelector('button'), 'list'); $('sessions').querySelectorAll('button')[1].click(); await until(() => blobs.length, 'zip'); const [name, b] = blobs[0]; assert.match(name, /^sub-01_\d+T\d+\.zip$/);
   fs.writeFileSync('/tmp/page.zip', Buffer.from(await b.arrayBuffer())); assert.ok(b.size > 1e6);
 });
 test('trials without a voice are repeated once and the session pauses after four', async () => {
-  $('go').click(); await until(() => /four recordings/.test($('msg').textContent), 'pause'); assert.equal(S.session.done.length, 4); assert.equal(S.session.done[1].attempt, 2); await until(() => S.next, 'waiting'); $('end').click(); await until(() => $('prompt').textContent === 'Stopped', 'stop');
+  $('go').click(); await until(() => /four recordings/.test($('msg').textContent), 'pause'); assert.equal(S.session.done.length, 4); assert.equal(S.session.done[1].attempt, 2); await until(() => S.next, 'waiting'); $('end').click(); $('end').click(); await until(() => $('prompt').textContent === 'Stopped', 'stop');
 });
-test('mute silences the output', async () => { $('panic').click(); assert.equal($('gain').textContent, '-60 dB'); $('start').click(); await until(() => $('line').textContent === 'Audio is off', 'off'); real(() => process.exit(process.exitCode ?? 0), 300); });
+test('mute during a trial pauses the session, and the trial is repeated', async () => {
+  mode = 'run'; $('go').click(); await until(() => S.running && S.io.wait && $('prompt').textContent, 'trial'); $('panic').click(); assert.match($('msg').textContent, /session is paused/); await until(() => S.next, 'paused'); assert.equal(S.session.done[0].muted, true); assert.equal($('go').textContent, 'Continue');
+  $('go').click(); await until(() => S.session.done.length > 1, 'repeat'); assert.equal(S.muted, false); assert.equal(S.session.done[1].def.index, 1); assert.equal(S.session.done[1].attempt, 2); assert.equal(S.session.done[1].muted, false); $('end').click(); $('end').click(); await until(() => $('prompt').textContent === 'Stopped', 'stop'); mode = ''; sp.finish();
+});
+test('results of the session are shown in the page', async () => {
+  w.document.querySelector('[data-step=data]').click(); await until(() => $('sessions').querySelector('button'), 'list'); const b = [...$('sessions').querySelectorAll('.sess')].find(d => !/: 4 rec/.test(d.textContent)) ?? $('sessions'); S.shown = b.textContent; b.querySelector('button').click(); await until(() => S.result, 'results'); await until(() => $('results').querySelector('svg') || /No response/.test($('results').textContent), 'chart'); fs.writeFileSync('/tmp/results.html', $('results').innerHTML);
+});
+test('mute silences every sound and a press restores it', async () => { let peak = 0; $('up').click(); assert.equal(S.hearing, true); $('panic').click(); assert.equal(S.muted, true); assert.equal(S.hearing, false); assert.match($('panic').textContent, /Unmute/); await new Promise(r => real(r, 100)); S.io.monitor({ mode: 'noise', noiseDb: -20 }); const f = S.io.onframe; S.io.onframe = (q, m) => { peak = Math.max(peak, ...m.output.map(Math.abs)); f(q, m); }; await new Promise(r => real(r, 200)); assert.equal(peak, 0); $('panic').click(); await new Promise(r => real(r, 200)); assert.ok(peak > .01, String(peak)); S.io.onframe = f; $('start').click(); await until(() => $('line').textContent === 'Audio is off', 'off'); real(() => process.exit(process.exitCode ?? 0), 300); });

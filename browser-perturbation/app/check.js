@@ -23,6 +23,9 @@ export async function check() {
   let d = 0; for (let i = 0; i < x.length; i++) d = Math.max(d, Math.abs(x[i] - none.y[i])); out('Output equals input without a shift', d < 1e-3 ? 'yes' : `differs by ${d.toFixed(3)}`, d < 1e-3);
   const up = await run(x, { f1: .25 }), r = (measure(up.y).f1 / base.f1 - 1) * 100; out('F1 shift of 25%', `${r.toFixed(1)}%`, Math.abs(r - 25) < 3);
   const p = await run(x, { cents: 100 }, true), c = 1200 * Math.log2(measure(p.y).f0 / base.f0); out('Pitch shift of 100 cents', `${c.toFixed(1)} cents`, Math.abs(c - 100) < 5);
+  // Delay inside the page: the lag at which output matches input best.
+  const lag = y => { let best = 0, at = 0; for (let d = 0; d < 960; d++) { let s = 0; for (let i = 48000; i < 72000; i += 2) s += x[i - d] * y[i]; if (s > best) { best = s; at = d; } } return at / FS * 1000; }, still = await run(x, {}, true), dp = lag(still.y), want = 500 / 70 + .3;
+  out('Delay added to formant shifts (0 ms)', `${lag(none.y).toFixed(1)} ms`, lag(none.y) === 0); out('Delay added to pitch shifts at the lowest pitch floor, 70 Hz', `${dp.toFixed(1)} ms`, Math.abs(dp - want) < .1);
   const load = Math.max(none.load, up.load, p.load) * 100; out('Processing time', `${load.toFixed(1)}% of real time`, load < 40);
   return rows;
 }

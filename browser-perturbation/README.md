@@ -2,11 +2,11 @@
 
 A page that shifts F1, F2, and pitch of a person's own voice in real time, runs perturbation experiments, and exports recordings for comparison with simulated perturbations of a control model. Sound is processed and stored in the browser; nothing is uploaded.
 
-**State, December 26, 2026.** Tested with synthetic voices, recorded voices, and simulated speakers. The published page loads in Chromium, and the audio code passes `check.html` there (F1 shift 24.4% for 25%, pitch shift 99.9 cents for 100, 4.4% of real time). Not yet tested with a microphone, headphones, and a person.
+**State, December 26, 2026.** Tested with synthetic voices, recorded voices, and simulated speakers, and in Chromium through `check.html`. A first run with a microphone and headphones gave a stable round trip of 32.3 ms. Sessions with a person have not been analyzed yet.
 
 ## Start
 
-The page is served at https://sensein.group/VocalTractModels/ from the branch `gh-pages`, which holds only the files that the page needs. `sh publish.sh` updates that branch. The page `check.html` beside it runs the audio code on a synthetic voice in the browser at hand and reports whether the shifts come out as set. To run it on your own computer instead:
+The page is served at https://sensein.group/VocalTractModels/ from the branch `gh-pages`, which holds only the files that the page needs. `sh publish.sh` updates that branch. The page `check.html` beside it runs the audio code on a synthetic voice in the browser at hand and reports whether the shifts come out as set. `index.html?simulate` runs the page with a simulated speaker, without a microphone. To run it on your own computer instead:
 
 ```
 python3 serve.py
@@ -14,11 +14,12 @@ python3 serve.py
 
 This serves the page on this computer only and opens it. A browser gives a page the microphone only over https or from localhost. Use wired closed headphones and a wired or built-in microphone.
 
-1. **Set-up**: start audio, measure the delay of the device, and set the level. The output starts low and has a limiter.
-2. **Voice**: two seconds of silence and eight seconds of the task words set the thresholds, the pitch range, and the formant tracker.
-3. **Listen**: try the shifts.
-4. **Design**: within-trial shifts at random onsets, or sustained shifts with baseline, ramp, hold, and washout. Noise probes are optional.
-5. **Run**, then **Data** to download.
+1. **Setup**: start audio, measure delay and gain, and set the level. The output starts low and has a limiter.
+2. **Design**: within-trial shifts at random onsets, or sustained shifts with baseline, ramp, hold, and washout. Noise probes are optional.
+3. **Voice**: two seconds of silence and eight seconds of the task words set the thresholds, the pitch range, and the formant tracker.
+4. **Run**: the session. Mute or Esc silences everything and pauses.
+5. **Results**: usable trials, the response with 95% confidence intervals, and the download.
+6. **Listen**: try the shifts. Not for participants before a session.
 
 Analysis (Python with numpy, scipy, and matplotlib):
 
@@ -83,21 +84,32 @@ Voices for these tests differ from those used to choose settings. Values are abs
 
 Simulated speakers vary less than people, so these show the bias of the method and not the number of trials that a study needs.
 
+The page computes the same measures in JavaScript (`app/results.js`). For the first speaker it gave 30.5% at 300 ms and 107 ms, against 30.7% and 108 ms from the Python script on the same recordings.
+
 **Harmonics bias the size of F1 responses.** Ordinary linear prediction pulls F1 toward the nearest harmonic. For the first speaker, whose true responses to upward and downward shifts are 30 and 31%, the online tracks give 38 and 22%, and Praat gives a similar split. The analysis therefore fits the spectral envelope at the harmonics only (`analysis/harmonic_formants.py`), which gives 31 and 30%. For high voices errors of up to a quarter of the response remain. Use both directions of shift, and compare people with a model only through the same analysis.
 
-## Delay
+## Delay and gain
 
 - Inside the page: 0 ms for formant shifts. A pitch shift adds half the longest pitch period: 7.4 ms for a floor of 70 Hz and 3.9 ms for 140 Hz. Control trials get the same delay.
-- Device: not measurable here. The page measures the round trip of the user's own device. One published measurement of a browser on a laptop from loudspeaker to microphone gave 14 to 19 ms with low-latency settings and 55 to 67 ms without ([Kaufman, 2021](https://www.lesswrong.com/posts/ooXEzrX7Y9Go6D7st/browser-audio-latency)).
+- Device: measured in Setup. One published measurement of a browser on a laptop from loudspeaker to microphone gave 14 ms (Firefox) and 19 ms (Chrome) with low-latency settings and 55 to 67 ms without ([Kaufman, 2021](https://www.lesswrong.com/posts/ooXEzrX7Y9Go6D7st/browser-audio-latency)).
+- What the page asks for: the smallest output buffer, the smallest microphone buffer, no echo cancellation, noise suppression, gain control, or voice isolation, and the sampling rate of the headphones, which avoids one resampling.
+- What it searches: Chrome passes microphone sound to Web Audio through a queue. The [source](https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/modules/mediastream/webaudio_media_stream_audio_sink.cc) shows room for six reads and no step that shortens the queue again, so sound that piles up at the start or after a stall stays as delay. The page connects the microphone last, and **Find the shortest delay** reconnects it, measures each connection, compares the sampling rate of the device with 48 kHz, and ends on a connection within 1 ms of the shortest. How much this saves depends on the device; the search is tested only with a simulated queue.
+- What it cannot change: with an AudioWorklet, Chrome renders on a second thread and holds one more output buffer. The converters and drivers add their own delay. A smaller render quantum (Chrome 153 and later) does not help while the output buffer is 128 samples or more.
+
 - Laboratory systems with Audapter: 19 to 39 ms in total with default settings, 11 ms at best ([Kim, Wang, and Max, 2020](https://doi.org/10.1044/2020_JSLHR-19-00419)). That paper also cites slowing of speech from 25 ms and disfluency from 50 ms (Stuart et al., 2002).
 - Adaptation to shifted formants fell by about half with 75 or 115 ms of delay ([Shiller, Mitsuya, and Max, 2020](https://doi.org/10.1016/j.neuroscience.2020.07.041)), and fell linearly with delay for F1 shifts ([Mitsuya, Munhall, and Purcell, 2017](https://doi.org/10.1121/1.4981139)).
+
+**Gain.** The same sweeps (700 to 6000 Hz) give the gain from the headphones to the microphone: level received minus level sent. It is relative, depends on the volume settings and on the seal of the earpiece, and is not a sound pressure level. Its negative is the page level at which the voice is equally loud at the earpiece and at the microphone. The page cannot notice a changed volume; a repeated test reports a change of more than 2 dB.
+
+**Speech level.** The meter shows the microphone level in dB full scale with a range for soft, good, and loud speech: within 6 dB of the speaker's own recording once Voice is done, and before that from 20 dB above the background to -12 dB. The limits are choices of this page and have not been checked with people.
 
 The page calls up to 25 ms typical of laboratory systems, up to 40 ms their upper end, and 75 ms or more too long.
 
 ## Safety
 
 - The output starts at −30 dB and rises in steps of 2 dB. A limiter holds the peak at −12 dB full scale. With a sound level meter the limit can be set in dB(A), 85 by default.
-- The page mutes itself when the output stays at the limit, as when headphones feed back into the microphone. Escape or Mute silences it at any time.
+- The page mutes itself when the output stays at the limit, as when headphones feed back into the microphone. The sound returns only after a press, and at −30 dB.
+- Escape or Mute silences voice, noise, and test sweeps at any time. During a session it also pauses, and the trial is repeated.
 - Use with study participants needs approval by an ethics board.
 
 ## Maeda's model in the page
@@ -108,7 +120,7 @@ The time-domain simulation in `vtsynth/vt_time.cpp` compiles to WebAssembly with
 
 ```
 npm install
-npm test                                  # signal code, worklet in a second Web Audio implementation, and the page in jsdom
+npm test                                  # signal code, delay search, results, worklet in a second Web Audio implementation, and the page in jsdom
 node test/bench.js track /tmp/bench       # also: noise, shift, glide, pitch, timing
 python analysis/bench_report.py /tmp/bench
 python test/audapter/compare.py PATH_TO_audapter_mex /tmp/bench

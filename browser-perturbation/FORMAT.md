@@ -23,7 +23,8 @@ A session downloads as one ZIP file, `sub-<code>_<UTC time>.zip`. Tables are tab
 | `design` | The design; the same JSON that the page saves and loads |
 | `engine` | Prediction order, window, lifter, priors, thresholds, pitch range, look-ahead, limiter |
 | `gainDb` | Output gain at the end of the session |
-| `deviceDelay` | Median, range, and number of sweeps; `null` if not measured |
+| `deviceDelay` | Median, range, and number of sweeps; `gainDb`, the gain from headphones to microphone (`null` with a cable); `gapMs`, sound lost during the test; `before`, the test before it. `null` if not measured |
+| `delaySearch` | Round trip of each connection in the search for the shortest delay |
 | `leakage` | Result of the leakage check |
 | `calibration` | Levels, median F0, F1, and F2, and the prediction orders that were compared |
 | `soundLevel` | Reading of the sound level meter and the largest level allowed; `null` if not calibrated |
