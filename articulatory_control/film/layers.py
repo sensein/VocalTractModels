@@ -11,7 +11,7 @@ def jaw_pose():
     S = np.load(f'{DATA}/soft.npz'); L, Me = median_filter(S['Linc'], (5, 1)), median_filter(S['menton'], (9, 1)); v = Me - L; an = np.arctan2(v[:, 1], v[:, 0]); return L, an - np.median(an), np.median(L, 0)
 def jaw_to_head(k, P): L, d, L0 = P; c, s = np.cos(d[k]), np.sin(d[k]); R = np.array([[c, -s], [s, c]]); return np.c_[R, L[k] - R @ L0]
 def main():
-    G = np.load(f'{DATA}/G.npy', mmap_mode='r'); P = jaw_pose(); N = len(G); fr = np.linspace(40, N - 40, 260).astype(int); F = np.stack([cv2.GaussianBlur(np.array(G[k]), (0, 0), .8) for k in fr]); H = np.median(F, 0); M = [jaw_to_head(k, P) for k in fr]
+    G = np.load(f'{DATA}/steady.npy', mmap_mode='r'); P = jaw_pose(); N = len(G); fr = np.linspace(40, N - 40, 260).astype(int); F = np.stack([cv2.GaussianBlur(np.array(G[k]), (0, 0), .8) for k in fr]); H = np.median(F, 0); M = [jaw_to_head(k, P) for k in fr]
     w = lambda im, m, inv=0: cv2.warpAffine(im, m, SIZE, flags=cv2.INTER_LINEAR | (cv2.WARP_INVERSE_MAP if inv else 0), borderMode=cv2.BORDER_REPLICATE)
     for it in range(12):
         f = (lambda q: np.median(q, 0)) if it % 2 else (lambda q: q.mean(0)); J = f(np.stack([w(a - H, m, 1) for a, m in zip(F, M)])); W = np.stack([w(J, m) for m in M]); H = f(F - W)

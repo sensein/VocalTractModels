@@ -13,7 +13,7 @@ def cross_polar(P, th):
 def widths_of(k):
     n = OL.NT[k]; tg = cm(OL.TP[k][:n]); off = OL.LARX[k]; yg = -(GL + off[1] - O[1]) / PX; y0 = yg + KNS.epi_len; wall = cm(np.c_[OL.W['wall'][k], OL.W['wy']])
     front = np.vstack([cm(OL.VES + off)[::-1], tg[:max(int(np.argmax(tg[:, 1] > .7)), 3)]]); front = front[np.argsort(front[:, 1])]; yp = y0 - y0 * (np.arange(N_PH) + .5) / N_PH; w_ph = np.interp(yp, front[:, 1], front[:, 0]) - np.interp(yp, wall[::-1, 1], wall[::-1, 0])
-    th = np.pi - (np.arange(N_POL) + .5) / N_POL * np.pi / 2; vf = cm(np.c_[np.maximum(OL.W['vel'][k] + 6, 0), OL.W['vy']]); roof = np.vstack([vf[::-1], cm([(140, 41), (152, 38), (165, 35)]), cm(OL.HARD)]); w_po = cross_polar(roof, th) - cross_polar(tg, th)
+    th = np.pi - (np.arange(N_POL) + .5) / N_POL * np.pi / 2; v = OL.velum(k); roof = np.vstack([cm(v[1]), cm(v[2]), cm(OL.HARD)]); w_po = cross_polar(roof, th) - cross_polar(tg, th)
     side = np.maximum(cross_polar(np.vstack([wall[wall[:, 1] < 1.4][::-1], cm([(128, 40), (152, 38), (165, 35)]), cm(OL.HARD)]), th) - cross_polar(roof, th), 0)          # room beside the hanging velum
     xf = 4. * (np.arange(N_FR) + .5) / N_FR; hp = cm(OL.HARD); pal = np.interp(xf, hp[:, 0], hp[:, 1]); up = tg[np.argmax(tg[:, 1]):]; up = up[np.argsort(up[:, 0])]; top = np.interp(xf, up[:, 0], up[:, 1]); L = cm(OL.Q['L'][k]); fl = up[-1, 1] - .4 + (xf - up[-1, 0]) * 0; top = np.where(xf > up[-1, 0], np.minimum(fl, L[1] - .5), top); return np.r_[w_ph, w_po, pal - top], y0, side
 def all_shapes():

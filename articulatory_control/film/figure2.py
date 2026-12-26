@@ -15,7 +15,7 @@ def main(out):
     a = ax[1, 0]; q2 = sentences()[1]; T2 = cut(q2); t2 = np.arange(T2) * .005; a.plot(t2, port_area(q2['t0'] + t2, q2['lag']), color=B)
     for p, s, e in SEG[1]:
         if p == 'n': a.axvspan(s - q2['t0'], e - q2['t0'], color=O, alpha=.25, lw=0)
-    a.set(title='Velar opening traced in sentence 2, /n/ shaded', ylabel='cm$^2$ (assumed scale)', xlabel='Time (s)', xlim=(.1, 3.5), ylim=(-.01, .4))
+    a.set(title='Velar opening traced in sentence 2, /n/ shaded', ylabel='cm$^2$ (assumed scale)', xlabel='Time (s)', xlim=(.1, 3.5), ylim=(-.02, .8))
     a = ax[1, 1]; D = json.load(open('results/transfer.json')); lab = ['jaw', 'tongue x', 'tongue y', 'lip gap']; x = np.arange(4); a.bar(x - .2, [D[f'vowels {k}']['r'] for k in lab], .38, color=B, label='Vowels'); a.bar(x + .2, [D[f'consonants {k}']['r'] for k in lab], .38, color=O, label='Consonants'); a.set_xticks(x, ['Jaw', 'Tongue\nfront-back', 'Tongue\nheight', 'Lip\nopening']); a.set(title='Item postures against the same\nphonemes in the sentences', ylabel='Correlation', ylim=(0, 1.1)); a.legend(frameon=False, ncol=2, loc='upper left')
     with get_context('spawn').Pool(4) as p: X = p.map(rec.one, [(i, 1) for i in range(60)])
     a = ax[1, 2]; tr = np.array([k['true'] for k in X]); y = np.array([k['both'] for k in X]); lo, hi = rec.TR.T

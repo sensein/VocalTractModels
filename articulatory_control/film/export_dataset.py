@@ -8,7 +8,7 @@ if __name__ == '__main__':
     with open(out / 'tracks.csv', 'w', newline='') as f:
         w = csv.writer(f); w.writerow('frame,time_s,jaw_opening_cm,lip_gap_cm,upper_lip_front_cm,lower_lip_front_cm,tongue_body_x_cm,tongue_body_y_cm,tongue_tip_x_cm,tongue_tip_y_cm,larynx_height_cm,hyoid_height_cm,velum_port_cm,velum_port,closure_from_sound'.split(','))
         for k in range(N):
-            P = (OL.TP[k][:OL.NT[k]] - O) * [1, -1] / 28; e = P[np.argmax(P @ [1, .7])]; c = int(OL.T['closure'][k]); w.writerow([k + S0, f'{(k + S0) / FPS:.3f}'] + [f'{v:.3f}' for v in (F['jaw'][k], g[k], up[k], lo[k], *F['tb'][k], *e, F['larynx'][k], F['hy'][k], OPEN[k])] + ['open' if OPEN[k] >= .1 else 'uncertain' if OPEN[k] >= .05 else 'shut', ['', 'back', 'front', 'both'][c]])
+            P = (OL.TP[k][:OL.NT[k]] - O) * [1, -1] / 28; e = P[np.argmax(P @ [1, .7])]; c = int(OL.T['closure'][k]); w.writerow([k + S0, f'{(k + S0) / FPS:.3f}'] + [f'{v:.3f}' for v in (F['jaw'][k], g[k], up[k], lo[k], *F['tb'][k], *e, F['larynx'][k], F['hy'][k], OPEN[k])] + ['open' if OPEN[k] >= .1 else 'uncertain' if OPEN[k] >= .03 else 'shut', ['', 'back', 'front', 'both'][c]])
     n = 0
     with gzip.open(out / 'outline.csv.gz', 'wt', newline='') as f:
         w = csv.writer(f); w.writerow('frame,structure,part,point,x_px,y_px,seen'.split(','))

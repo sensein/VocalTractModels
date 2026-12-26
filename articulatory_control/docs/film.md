@@ -10,6 +10,50 @@
 ## Measured on the full film sent December 26
 - 480 x 360, 1,741 frames, 58.0 s, 30.0 frames/s; no repeated frames. The handwritten counter advances by one per frame where it could be read. The native camera rate is not stated in anything read.
 - The last frame shows a calibration grid with a pitch of 28 pixels. A pitch of 1 cm is assumed; it puts the upper incisors 7.9 cm from the rear pharyngeal wall. `film/scale_check.py` compares two lengths with published adult means: lower incisor edge to the lower border of the jaw (118 px; 45.0 mm, SD 2.1, for Caucasian men, Burstone norms as cited in [PMC3244091](https://pmc.ncbi.nlm.nih.gov/articles/PMC3244091)) and the lower edge of C4 to the upper edge of C6 (61 px; 23.2 and 20.7 mm in front and behind, SD about 2, [PMC8867629](https://pmc.ncbi.nlm.nih.gov/articles/PMC8867629)). They give 26.2 and 27.7 px per cm. Magnification in those studies and in the film (about 10% at common distances) is not known and is not corrected.
-- Picture and sound drift. The sound is within 0.02 s of the picture at 4 to 8 s, and 0.17 to 0.21 s late from 18 s on (five labial closures seen in both). Any timing read from this copy without correction is wrong by up to 0.2 s. Residual uncertainty is about 20 ms per item, and one frame is 33 ms.
+- Picture and sound drift. The sound is 0.03 to 0.04 s ahead of the picture at 4 to 8 s, and 0.15 to 0.20 s late from 18 s on (five labial closures seen in both). Any timing read from this copy without correction is wrong by up to 0.2 s. Residual uncertainty is about 30 ms per item, and one frame is 33 ms.
 - Visible: jaw, lips, tongue root and dorsum, hyoid, velum, rear pharyngeal wall, and the top of the larynx. After the skull and jaw layers are removed, the front of the tongue and its tip are visible too. The glottis is visible only in the average of frames aligned on the larynx.
 - Formants: on synthetic vowels at the film's F0, linear prediction has no bias in F1 and a median error of 1.8% (0.9% for a fit at the harmonics). On the film's vowels the two methods differ by 1.3% in F1 at the median. Linear prediction was kept (`film/formant_check.py`).
+
+## How the outline is traced
+1. **Clearer frames** (`film/steady.py`). Each frame is averaged with up to three neighbors on either side after they are moved onto it along their optical flow. A neighbor counts only where it agrees with the frame, pixel by pixel, so quick closures are not blurred. Film grain falls by half. Each frame gets a quality weight from its grain, scratches, and sharpness; 8 of 1,672 frames are poor (weight under 0.5).
+2. **Spine.** The vertebrae are aligned from frame to frame. Against the upper jaw they shift by up to 9 pixels (3 mm) and turn by up to 4 degrees.
+3. **Rear pharyngeal wall** (`film/track_airway.py`). The place of the wall is predicted from the spine row by row, and the edge is searched for near it. What is left over after the spine is 0.6 pixels.
+4. **Velum** (`film/track_velum_shape.py`). The rear edge and the thickness are traced together, and the tip is a moving point, so the velum can rise, bend, and shorten. Its lower surface toward the hard palate is a separate curve. A Kalman smoother in eight shape modes gives less weight to faint edges and poor frames.
+5. **Port.** In the nasopharynx the airway behind the velum darkens in proportion to its width. The velum is drawn on the wall where nothing is dark there.
+6. **Tongue and lips.** Traced as before, now on the clearer frames, and smoothed with the frame weights.
+
+### Check against marks made by eye
+36 frames were marked before any trace was drawn on them: 24 for the velum (`film/marks/velum.json`) and then 12 for all structures (`film/marks/tract.json`). The end of the velum was shifted once to agree with the first set, and the wall settings were chosen on the second set, so for the velum the second set is the independent test. Distances in mm, median (90th percentile), second set:
+
+| Structure | Earlier trace | New trace |
+|---|---|---|
+| Velum, rear edge | 3.5 (4.1) | 0.5 (1.0) |
+| Velum, front edge | 0.7 (1.3) | 0.6 (1.7) |
+| Velum, tip to the nearest outline | 1.2 (1.7) | 0.8 (1.1) |
+| Rear pharyngeal wall | 0.7 (2.1) | 0.5 (1.4) |
+| Tongue dorsum | 0.5 (1.5) | 0.5 (1.1) |
+| Tongue root | 0.4 (2.4) | 0.5 (2.2) |
+| Larynx height | 0.5 (1.0) | 0.5 (1.0) |
+
+One reader made all the marks, with about 0.5 mm of reading error, so the traces are now as close as the marks can show. Lips were not marked.
+
+### Where the velum is not visible
+- **Upper surface**, in every frame. It is drawn as a guess between the wall and the hard palate.
+- **Contact with the wall** when the port is shut. No edge is seen there, and the velum is placed on the wall because no air is seen between them.
+- **Tip in low vowels** (/ɑ ʌ ʊ/). It lies against the tongue and cannot be told from it.
+- **Lower surface when the tongue touches it**, as in /k/ and /g/.
+- **Bulge near the tip.** In some frames a fainter shadow lies in front of the velum. The front edge follows the brighter one and can be 1 to 2 mm behind the fainter.
+
+## Sound event marks
+Every item and sentence was marked again with one rule per event, shared with the scene analysis work (`film/landmark_rules.py`, `film/mark_events.py`). Each event was read twice: on whole items, and then in short windows in random order without times or names. The same rule was also computed from the sound.
+
+| Event | Rule | Two readings, median (90% under) | Computed rule minus readings, median size |
+|---|---|---|---|
+| Release | First instant of the burst | 0.3 ms (0.7) | 0.5 ms |
+| Voicing onset | First of three cycles that repeat | 0.6 ms (3.6) | 3.6 ms |
+| Closure | Level at 0.9 to 4 kHz falls halfway | 2.5 ms (7.7) | 4.1 ms |
+| Constriction (fricatives) | Noise above 3 kHz rises halfway | 1.8 ms (3.8) | 2.8 ms |
+
+- The first set of marks had closures 12 ms too late at the median (up to 24 ms), because it used the end of strong voicing. It gave voicing onsets where voicing never stopped (hə'dɛ, hi'di, hi'dɑ, hi'gi, hi'gɑ), and called the start of /s/ a closure. Releases were within 2 ms.
+- One reader made both readings, so they show repeatability, not agreement between people. A trained labeler has not checked them.
+- Lip contact in the picture lasts 98 to 133 ms in the five labial closures of the items, against 123 to 167 ms in the sound. At 33 ms per frame, and with the lips traced to about 0.5 mm, the picture cannot settle this difference.

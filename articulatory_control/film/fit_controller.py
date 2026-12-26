@@ -25,18 +25,18 @@ def spec(e, lag, use_posture=True):
     ok = np.where(wF > 0)[0]
     for j in range(3):
         v = F[ok, j]; v = np.array([np.median(v[max(0, k - 3):k + 4]) for k in range(len(v))]); F[:, j] = np.interp(np.arange(TT), ok, np.log(v))
-    if cvc: clo, rel = e['v_off'] * .001, e['v_off'] * .001 + .13
-    elif C == 'n': clo, rel = 13.125, 13.320
-    elif C == 'z': clo, rel = 15.850, 15.985
-    elif C == 's': clo, rel = e['voiced'][0][1] * .001, e['v_on'] * .001 - .02
+    if cvc: clo, rel = e['clo2'] * .001, e['burst2'] * .001
+    elif C == 'n': clo, rel = e['nc'] * .001, e['nr'] * .001
+    elif C == 'z': clo, rel = e['con'] * .001, e['v_on'] * .001 - .01
+    elif C == 's': clo, rel = e['con'] * .001, e['v_on'] * .001 - .02
     else: clo, rel = e['clo'] * .001, e['burst'] * .001
     ic, ir = int((clo - t0) / DT), int((rel - t0) / DT); ci = np.zeros((TT, 4)); wc = np.zeros((TT, 4)); j = PLACE[C]; ci[ic - 1:ir, j] = .06 if C in 'sz' else -.2; wc[ic - 1:ir, j] = 1; wF[ic - 3:ir + 2] = 0
     lar = np.tile([0., .045, 110., 7.], (TT, 1)); lar[:6, 3] = 4.; vend = int((e['v_off'] * .001 - t0) / DT)
     h = int((e['v_on'] if cvc else e.get('schwa', [e['v_on']])[0]) * .001 / DT - t0 / DT); lar[:max(h - 6, 1), 1] = .2     # h
     if C in 'ptks': vot = (e['v_on'] * .001 - rel) if not cvc else .12; w = int((vot + .055) / DT); a = ir - int(.055 / DT); q = np.arange(w); lar[a:a + w, 1] = np.maximum(lar[a:a + w, 1], .045 + .2 * np.sin(np.pi * (q[:len(lar[a:a + w])] + .5) / w))
     if C == 'n' or n.endswith('n'):
-        a, b = (ic - 8, ir) if C == 'n' else (vend - 45, vend + 10); lar[a:b, 0] = .5
-        if n.endswith('n'): ci[vend - 30:vend, 1] = -.2; wc[vend - 30:vend, 1] = 1; wc[vend - 30:vend, 0] = 0; wF[vend - 36:] = 0
+        a, b = (ic - 8, ir) if C == 'n' else (int((e['nc'] * .001 - t0) / DT) - 15, vend + 10); lar[a:b, 0] = .5
+        if n.endswith('n'): nc = max(int((e['nc'] * .001 - t0) / DT), 0); ci[nc:vend, 1] = -.2; wc[nc:vend, 1] = 1; wc[nc:vend, 0] = 0; wF[nc - 6:] = 0
     lar[vend + 4:, 3] = np.maximum(7. - np.arange(TT - vend - 4) * .5, 0) if vend + 4 < TT else 0
     x = np.stack([np.interp(t - lag, FT['t'], FX[:, m]) for m in range(NO)], 1); x = np.clip(x, LO[:NO] + .02, HI[:NO] - .02); x[:, 8] = 0; J = jnp.array
     x0 = np.array(NEUTRAL); x0[:NO] = posture('@'); x0[OBS] = x[0, OBS] if use_posture else x0[OBS]; x0[12] = 4.

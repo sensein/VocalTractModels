@@ -41,9 +41,10 @@ if __name__ == '__main__':
     print('raw lag (sound later than picture, s):', dict(zip(ITEMS, lag.round(2))))
     print('variance unexplained at best lag', cost.min(1).round(2).tolist())
     # labial anchor: middle of audio closure against middle of the lip-gap minimum
+    an = []
     for j, e in enumerate(E):
         if e['item'] in ("hə'pɛ", "hə'pɑ", "hə'pɛn", "hɛp", "hɑp"):
-            c = (e['clo'] + .5 * e['closure']) * .001 if 'closure' in e else e['v_off'] * .001 + .07
-            k = np.where(abs(M['t'] - c + .1) < .22)[0]; g = M['gap'][k]; low = k[g < g.min() + .12]; print(e['item'], 'audio closure mid %.3f' % c, 'film closure mid %.3f' % M['t'][low].mean(), 'lag %.3f' % (c - M['t'][low].mean()), 'gap min %.2f' % g.min(), 'n frames', len(low), 'ridge lag', lag[j])
-    off = .083; print('offset removed (mean over the 5 labial closures)', off); np.savez('results/sync.npz', lag=lag - off, ridge=lag, anchors=[-.011, -.017, .172, .201, .208])
+            c = (e['clo'] + .5 * e['closure']) * .001 if 'closure' in e else .5 * (e['clo2'] + e['burst2']) * .001
+            k = np.where(abs(M['t'] - c + .1) < .22)[0]; g = M['gap'][k]; low = k[g < g.min() + .12]; j0 = int(k[g.argmin()]); q = np.interp(np.arange(j0 - 8, j0 + 8.01, .05), np.arange(len(M['gap'])), M['gap']) < .15; h = 160; a0 = h - np.argmin(q[:h + 1][::-1]); b0 = h + np.argmin(q[h:]); mid = np.interp(j0 - 8 + (a0 + b0) / 2 * .05, np.arange(len(M['t'])), M['t']); print(e['item'], 'audio closure mid %.3f' % c, 'film closure mid %.3f' % mid, 'length sound %.3f film %.3f' % ((e['closure'] if 'closure' in e else e['burst2'] - e['clo2']) * .001, (b0 - a0) * .05 / 30.005), 'lag %.3f' % (c - mid), 'gap min %.2f' % g.min(), 'n frames', len(low), 'ridge lag', lag[j]); an.append((c - mid, lag[j]))
+    an = np.array(an); off = float((an[:, 1] - an[:, 0]).mean()); print('offset removed (mean over the 5 labial closures)', round(off, 3), 'each', (an[:, 1] - an[:, 0]).round(3)); np.savez('results/sync.npz', lag=lag - off, ridge=lag, anchors=an[:, 0])
     np.savez(f'{DATA}/features.npz', **{k: v for k, v in M.items() if k != 'S'})

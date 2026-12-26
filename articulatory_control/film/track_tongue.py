@@ -15,17 +15,17 @@ def closures(front):
     E = json.load(open('results/film_events.json')); L = np.load('results/sync.npz')['lag']; S = set('tdnsz') if front else set('kg'); out = []
     for e, l in zip(E, L):
         n = e['item'].replace("'", ''); on, off = e['v_on'] * .001, e['v_off'] * .001
-        if n[2:3] == 'n' and len(n) == 4 and front: out.append((13.125 - l, 13.32 - l))
-        elif n[2:3] == 'z' and front: out.append((15.85 - l, 15.985 - l))
-        elif n[2:3] == 's' and front: out.append((e['voiced'][0][1] * .001 + .03 - l, on - .03 - l))
+        if n[2:3] == 'n' and len(n) == 4 and front: out.append((e['nc'] * .001 - l, e['nr'] * .001 - l))
+        elif n[2:3] == 'z' and front: out.append((e['con'] * .001 - l, on - .01 - l))
+        elif n[2:3] == 's' and front: out.append((e['con'] * .001 + .02 - l, on - .03 - l))
         elif n[2:3] in S and len(n) >= 4: out.append(((e['clo'] * .001 if e.get('clo') else on - .10) - l, (e['burst'] * .001 if e.get('burst') else on - .01) - l))
-        if n[-1] in S and (len(n) == 5 or (len(n) == 3 and n[1] != 'ə')): out.append((off - l, off + .11 - l))
-    src = open('film/sentences.py').read()
-    for q, l in zip(re.findall(r'S[12] = """(.*?)"""', src, re.S), (-.018, -.050)): out += [(float(a) - l, float(b) - l) for p, a, b in (w.split() for w in q.split('|')) if p in S]
+        if n[-1] in S and (len(n) == 5 or (len(n) == 3 and n[1] != 'ə')): out.append((e['clo2'] * .001 - l, e['burst2'] * .001 - l) if 'clo2' in e else (e['nc'] * .001 - l, off - l))
+    from film.sentences import SEG
+    for G, l in zip(SEG, (-.018, -.050)): out += [(a - l, b - l) for p, a, b in G if p in S]
     return out
 def energy(R, k):
     from film.layers import BOX
-    r = cv2.GaussianBlur(np.mean([R[i] for i in range(max(k - 1, 0), min(k + 2, len(R)))], 0), (0, 0), 1.2); q = np.arange(RAD[0] - 9, RAD[-1] + 10.5, 1.5); X, Y = CEN[0] + q[None] * np.cos(A)[:, None] - BOX[0], CEN[1] - q[None] * np.sin(A)[:, None] - BOX[1]
+    r = cv2.GaussianBlur(np.array(R[k]), (0, 0), 1.2); q = np.arange(RAD[0] - 9, RAD[-1] + 10.5, 1.5); X, Y = CEN[0] + q[None] * np.cos(A)[:, None] - BOX[0], CEN[1] - q[None] * np.sin(A)[:, None] - BOX[1]
     P = map_coordinates(r, [Y, X], order=1, mode='nearest'); i = np.arange(6, 6 + len(RAD)); m = lambda a, b: np.mean([P[:, i + j] for j in range(a, b)], 0); d = m(-4, 0) - m(1, 5); rim = m(-2, 1) - .5 * (m(-6, -3) + m(2, 5)); return np.tanh((d + .8 * rim) / .05)
 ARC = 1.
 def block(a):
@@ -53,4 +53,6 @@ if __name__ == '__main__':
     from multiprocessing import get_context
     N = len(np.load(f'{DATA}/remainder.npy', mmap_mode='r')); b = np.linspace(0, N, 33).astype(int)
     with get_context('spawn').Pool(4) as pool: Q = pool.map(block, list(zip(b[:-1], b[1:])), chunksize=1)
-    p, e, cl = [np.concatenate([q[i] for q in Q]) for i in range(3)]; r = RAD[0] + 1.5 * uniform_filter1d(median_filter(p, (3, 1)), 3, axis=0); r = uniform_filter1d(r, 3, axis=1); np.savez(f'{DATA}/tongue.npz', r=r.astype('f4'), edge=e.astype('f4'), ang=ANG, cen=CEN, closure=cl); print('edge strength by angle', dict(zip(ANG[::5].astype(int).tolist(), np.median(e, 0)[::5].round(2).tolist())), 'closure frames', np.bincount(cl))
+    p, e, cl = [np.concatenate([q[i] for q in Q]) for i in range(3)]; Y = RAD[0] + 1.5 * p; w = np.load(f'{DATA}/quality.npz')['w']; mu = np.median(Y, 0); d = np.clip(median_filter(Y, (3, 1)) - mu, -40, 40); l, V = np.linalg.eigh(d.T @ d / N); o = np.argsort(l)[::-1]; m = int(np.searchsorted(np.cumsum(l[o]) / l.sum(), .995)) + 1; R = (1.2 ** 2 + 5. ** 2 * np.clip(1 - e, 0, 1.5) ** 2) / np.clip(w, .1, 1)[:, None]
+    ll = {q: kalman(Y, R, mu, V[:, o[:m]], q, passes=1)[3] for q in (.03, .1, .3, 1.)}; q = max(ll, key=ll.get); r = kalman(Y, R, mu, V[:, o[:m]], q)[0]; r = uniform_filter1d(r, 3, axis=1); print('modes', m, 'process noise', {a: round(b) for a, b in ll.items()}, 'taken', q)     # smoothed through time, poor frames and faint edges with less weight
+    np.savez(f'{DATA}/tongue.npz', r=r.astype('f4'), edge=e.astype('f4'), ang=ANG, cen=CEN, closure=cl); print('edge strength by angle', dict(zip(ANG[::5].astype(int).tolist(), np.median(e, 0)[::5].round(2).tolist())), 'closure frames', np.bincount(cl))

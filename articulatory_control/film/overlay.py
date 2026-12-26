@@ -18,14 +18,14 @@ def timeline():
     from film.sentences import SEG, EV, LAG_S; from film.fit_sentences import LAGS; lab, ev, hid, K = [], [], [], []
     for e, l in zip(EV, LAG_S):
         v = e['voiced']; a, b = v[0][0] * .001 - l, e['v_off'] * .001 - l; end = b
-        for k, nm in (('clo', 'closure'), ('burst', 'burst'), ('v_on', 'voice onset')):
+        for k, nm in (('clo', 'closure'), ('clo2', 'closure'), ('nc', 'closure'), ('burst', 'burst'), ('burst2', 'burst'), ('v_on', 'vowel onset')):
             if e.get(k): ev.append((e[k] * .001 - l, nm))
         n = e['item'].replace("'", ''); cvc = len(n) == 3 and n[1] != 'ə' and n[0] == 'h' and n[2] in 'ptk'
-        if cvc: ev.append((b, 'closure')); end = b + .15
+        if 'burst2' in e: end = e['burst2'] * .001 - l + .05
         if e.get('clo') and any(c in n[2:3] for c in 'tdnsz'): hid.append((e['clo'] * .001 - l, (e['burst'] or e['v_on']) * .001 - l) if e.get('burst') else (e['clo'] * .001 - l, e['v_on'] * .001 - l))
-        if n[2:3] == 'n' and len(n) == 4: hid.append((13.125 - l, 13.32 - l))
-        if n[2:3] == 'z': hid.append((15.85 - l, 15.985 - l))
-        if n[-1] in 'tn' and (cvc or len(n) == 5): hid.append((b, b + .13))
+        if n[2:3] == 'n' and len(n) == 4: hid.append((e['nc'] * .001 - l, e['nr'] * .001 - l))
+        if n[2:3] == 'z': hid.append((e['con'] * .001 - l, e['v_on'] * .001 - l))
+        if n[-1] in 'tn' and (cvc or len(n) == 5): hid.append((e['clo2'] * .001 - l, e['burst2'] * .001 - l) if 'clo2' in e else (e['nc'] * .001 - l, b))
         lab.append((a - .12, end, e['item'])); K += [(a - .15, l), (end + .1, l)]
     for i, l in ((0, LAGS[0]), (1, LAGS[1])):
         K += [(SEG[i][0][1] - l - .15, l), (SEG[i][-1][2] - l + .1, l)]
@@ -52,9 +52,14 @@ def dashed(im, P, c, th, on):
     if on: cv2.polylines(im, [P], False, c, th, cv2.LINE_AA, 3); return
     for i in range(0, len(P) - 1, 2): cv2.line(im, tuple(P[i].tolist()), tuple(P[i + 1].tolist()), c, th, cv2.LINE_AA, 3)
 CL = cv2.createCLAHE(2.0, (6, 5)); SCORE = np.percentile(BODY['c'][:, 2], 6)
+def clear(I, f):
+    """The film frame, with the combined frame of film/steady.py in its place where that covers it."""
+    a = np.array(I[f], 'f4'); k = f - S0
+    if not 0 <= k < N: return a
+    S = np.load(f'{DATA}/steady.npy', mmap_mode='r'); q = np.array([[0, 0], [400, 0], [0, 300]], 'f4'); W = cv2.getAffineTransform(q, np.asarray(raw(q, k), 'f4')); h, w = a.shape; m = np.zeros(S[k].shape, 'f4'); m[8:-8, 8:-8] = 1; m = cv2.GaussianBlur(cv2.warpAffine(m, W, (w, h)), (0, 0), 3); return a * (1 - m) + m * cv2.warpAffine(np.array(S[k]), W, (w, h), borderMode=cv2.BORDER_REPLICATE)
 def frame(I, SP, f):
     """One composed frame for film frame f (0-based)."""
-    t = f / FPS; im = cv2.cvtColor(cv2.resize((np.clip(np.array(I[f]), 0, 1) * 255).astype('u1'), (W, H), interpolation=cv2.INTER_CUBIC), cv2.COLOR_GRAY2BGR); im = cv2.cvtColor(cv2.addWeighted(CL.apply(im[..., 0]), .6, im[..., 0], .4, 0), cv2.COLOR_GRAY2BGR); k = f - S0; ok = 0 <= k < N; note = {}
+    t = f / FPS; im = cv2.cvtColor(cv2.resize((np.clip(clear(I, f), 0, 1) * 255).astype('u1'), (W, H), interpolation=cv2.INTER_CUBIC), cv2.COLOR_GRAY2BGR); im = cv2.cvtColor(cv2.addWeighted(CL.apply(im[..., 0]), .6, im[..., 0], .4, 0), cv2.COLOR_GRAY2BGR); k = f - S0; ok = 0 <= k < N; note = {}
     if ok:
         z = lambda P: (np.asarray(P) + .5) * Z; dashed(im, z(jaw(f)), COL['Jaw'], 2, R['cc'][f] > .9)
         for nm, P, seen in OUT.parts(k):
@@ -64,10 +69,10 @@ def frame(I, SP, f):
                 while j < len(P) - 1 and v[j] == v[i]: j += 1
                 dashed(im, z(resample(P[i:j + 1])) if not v[i] else z(P[i:j + 1]), COL[nm], th, bool(v[i])); i = j
         h = z(raw(S['hy'][k][None, :2], k))[0]; g = S['hy'][k, 2] > .7; note['Hyoid'] = g; cv2.drawMarker(im, tuple(np.round(h).astype(int).tolist()), COL['Hyoid'], cv2.MARKER_CROSS, 18, 2, cv2.LINE_AA) if g else cv2.circle(im, tuple(np.round(h).astype(int).tolist()), 8, COL['Hyoid'], 1, cv2.LINE_AA)
-        note['Velum'] = 'port open' if OPEN[k] >= .10 else 'port uncertain' if OPEN[k] >= .05 else 'port shut'          # obstruents, where the port is shut, read up to .10 cm
+        note['Velum'] = 'port open' if OPEN[k] >= .10 else 'port uncertain' if OPEN[k] >= .03 else 'port shut'          # most obstruents read 0
         tip = any(a <= t <= b for a, b in HID)
     full = np.full((CH, CW, 3), 250, 'u1'); full[:H, :W] = im; x0 = int(t * PXS) - 620; y0 = 728; seg = np.full((SH, 1240), 245, 'u1'); a, b = max(x0, 0), min(x0 + 1240, SP.shape[1]); seg[:, a - x0:b - x0] = SP[:, a:b]; full[y0:y0 + SH, 20:1260] = seg[..., None]; X = lambda s: int(20 + s * PXS - x0)
-    EC = {'closure': (200, 90, 30), 'burst': (40, 40, 220), 'voice onset': (40, 150, 40)}
+    EC = {'closure': (200, 90, 30), 'burst': (40, 40, 220), 'vowel onset': (40, 150, 40)}
     for s, nm in EVT:
         if 20 < X(s) < 1260: cv2.line(full, (X(s), y0), (X(s), y0 + SH), EC[nm], 2, cv2.LINE_AA)
     f0 = max(int((x0 / PXS) * FPS) - S0, 0); f1 = min(int(((x0 + 1240) / PXS) * FPS) - S0 + 1, N)          # strips: larynx height and lip opening
@@ -87,7 +92,7 @@ def frame(I, SP, f):
     if not ok: d.text((980, y), 'Not traced', font=F_[17], fill=(190, 30, 30))
     y += 40
     for nm, c in EC.items(): d.line([(980, y + 10), (1010, y + 10)], fill=c[::-1], width=3); d.text((1020, y), nm.capitalize(), font=F_[17], fill=(0, 0, 0)); y += 28
-    d.text((980, 560), f'Film frame {f}\n{t:.2f} s\nSound moved {-1000 * lagf(t):+.0f} ms\nto match the picture', font=F_[15], fill=(70, 70, 70)); d.text((980, 660), 'Traces of the film,\nnot model output', font=F_[15], fill=(70, 70, 70)); return np.array(pil)[..., ::-1]
+    d.text((980, 560), f'Film frame {f}\n{t:.2f} s\nSound moved {-1000 * lagf(t):+.0f} ms\nto match the picture', font=F_[15], fill=(70, 70, 70)); d.text((980, 660), 'Traces of the film,\nnot model output. Picture:\nframe combined with neighbors', font=F_[15], fill=(70, 70, 70)); return np.array(pil)[..., ::-1]
 def block(a):
     fr, out, rep = a; I = np.load(f'{DATA}/I.npy', mmap_mode='r'); SP = spec_image(); v = cv2.VideoWriter(out, cv2.VideoWriter_fourcc(*'MJPG'), 30, (CW, CH)); v.set(cv2.VIDEOWRITER_PROP_QUALITY, 95)
     for f in fr:
