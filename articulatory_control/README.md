@@ -88,6 +88,15 @@ At closure onset no visible articulator depended on the vowel (slopes -0.06 to 0
 - Gains of the state-based schemes and the tactile gain were adjusted after the first runs of the load experiment. `PREDICTIONS.md` was written before and not changed.
 - The tongue muscles act on a rigid tongue body, forces and stiffness are assumed, and the controllers do not yet run through the muscles.
 
+## Future work
+**Tissue thickness from x-ray density.** The outlines use only edges, but the brightness of the film also holds information about depth. The logarithm of the transmitted intensity is roughly the sum of attenuation times path length along the beam. After the layers of the skull and jaw are removed, what remains may therefore estimate the relative side-to-side thickness of the velum and tongue, and the width of the airway. This has not been tried.
+
+- *Use:* the area function now assumes the width of the airway. A measured relative width would replace part of that assumption, and could give the velar opening a second dimension. A tongue that keeps its volume must widen when it shortens, so a change in thickness would also test the muscle fits, which now fix the pattern of activation and not its level.
+- *Checks:* formants of the resulting area functions against the recording, and brightness of regions that do not move.
+- *Limits:* exposure and the response of the film are unknown, as are the beam energy and the amount of scatter. Overall brightness changes between frames, and the video is compressed. Soft tissues attenuate x-rays almost equally, so density cannot tell one muscle from another. Only relative thickness could be recovered without a reference of known size in the picture.
+
+**Controllers acting through the muscles.** The controllers command positions. The next step is to let them command muscle activations.
+
 ## Run
 Python 3.12 and `pip install -r requirements.txt`. The film is not in this repository. Film scripts read the folder named by `FILM_DATA` (default `data/film`), which needs `I.npy` (gray frames, 0 to 1) and `a.wav` (sound, mono), both made from the film with ffmpeg. The film and its annotations are the Hugging Face dataset `satrajit/ken-stevens-xray-film`, public; everything else in that folder is written by the scripts.
 
