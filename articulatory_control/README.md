@@ -93,7 +93,7 @@ Python 3.12 and `pip install -r requirements.txt`. The film is not in this repos
 
 1. Tracing: `film/track_rigid.py`, `film/track_soft.py`, `film/track_body.py`, `film/track_velum.py`, `film/track_lower_lip.py`, `film/steady.py`, `film/layers.py`, `film/track_airway.py`, `film/track_tongue.py`, `film/track_lip_outline.py`, `film/track_velum_shape.py rows`; `film/outline.py` joins them, `film/compare_marks.py` measures the distance to the marks in `film/marks/`, `film/overlay.py OUT.mp4` draws them on the film, and `film/export_dataset.py FOLDER` writes the annotation files
 2. Timing and checks: `film/events.py`, `film/mark_events.py FOLDER` (sound events, rerun after a change of rule in `film/landmark_rules.py`), `film/sync.py`, `film/formants_from_film.py`, `film/traced_shapes.py`, `film/scale_check.py`, `film/formant_check.py`, `film/pharynx_lips.py`, `film/velum_fit.py`, `film/coarticulation.py`
-3. Model without the film: `control/forward.py`, `experiments/validate.py`, `experiments/perturb.py E12|E34`, `experiments/aero_exp.py`, `experiments/voice_variation.py`, `pytest tests`
+3. Model without the film: `control/forward.py`, `experiments/validate.py`, `experiments/perturb.py E12|E34`, `experiments/aero_exp.py`, `experiments/voice_variation.py`, `experiments/closure_rule.py`, `pytest tests`
 4. Fits: `film/fit_controller.py film|audio`, `film/fit_sentences.py`, `film/optimize.py 0|1 film`, `film/optimize_items.py 0|1|2 3`
 5. Voice and sound: `film/voice_fit.py`, `film/tune_sound.py`, `film/eval_sound.py 0 1`, `film/transfer.py`, `film/render.py OUT.mp4`, `film/figure2.py OUT.png`
 6. Muscles: `film/muscle_fit.py fit|redundancy|steps`, `film/figure_muscles.py OUT.png`
