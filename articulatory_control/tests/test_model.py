@@ -23,3 +23,11 @@ def test_flow_balance():
 def test_gradient():
     g = jax.jacfwd(lambda x: formants_from_area(*area_function(x, KNS)))(jnp.array(NEUTRAL)); assert np.isfinite(np.array(g)).all()
     h = 1e-4; x = np.array(NEUTRAL); y = x.copy(); y[1] += h; f = lambda q: np.array(formants_from_area(*area_function(jnp.array(q), KNS))); assert np.allclose((f(y) - f(x)) / h, np.array(g)[:, 1], rtol=.02)
+def test_session_round_trip(tmp_path):
+    from people.session import write, fit_folders; from people.talker import Talker, pulse_session, ramp_session
+    q = Talker(drift=.005, noise=.005, wobble=.002); write(tmp_path / 'a', q, np.r_[np.zeros(20), pulse_session(140, seed=3)]); write(tmp_path / 'b', q, ramp_session(), seed=1); p, _ = fit_folders([tmp_path / 'a', tmp_path / 'b'])
+    assert abs(p['gA'] - q.gA) < .3 and abs(p['gS'] - q.gS) < 1 and abs(p['tauA'] - q.tauA) < .015 and abs(p['lam'] - q.lam) < .04
+def test_folds_rise_with_pressure_and_tension():
+    from vt.folds import steady; f = lambda ct, ps: steady(ct, .2, .6, ps)['f0']; assert f(.1, 9) > f(.1, 5) > 0 and f(.3, 7) > f(.1, 7) * 1.2
+def test_lungs_follow_target():
+    from vt.respiration import feedforward, simulate; t = np.full(400, 7.); U = np.full(400, 180.); P, V, _ = simulate(*feedforward(t, U, .005, 3.), U, .005, 3.); assert abs(P[50:] - 7).max() < .3 and .3 < V[0] - V[-1] < .4
