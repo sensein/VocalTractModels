@@ -4,7 +4,7 @@
 import { fakeAudio } from './fake-audio.js';
 import { Speaker } from './speaker.js';
 export function install(S) {
-  const $ = id => document.getElementById(id), sp = new Speaker({ gain: .35, gainF0: .35, noise: 3e-4 }), text = id => $(id).textContent; let next = 0, was = '', vow = false;
+  const $ = id => document.getElementById(id), sp = new Speaker({ gain: .35, gainF2: .35, gainF0: .35, noise: 3e-4 }), text = id => $(id).textContent; let next = 0, was = '', vow = false;
   const talk = () => { if (sp.n >= next) { sp.finish(); sp.utter(80, 900); next = sp.n + 60000; } };
   const { env } = fakeAudio(h => {
     sp.leak = /^(Playing sweeps|Searching)/.test(text('delayout')) && S.busy && !S.running && document.activeElement?.id !== 'leak' ? .3 : 0;
