@@ -4,7 +4,7 @@ import json, sys, analyze as A, numpy as np
 f = sys.argv[1]; T = {t['trial']: t for t in json.load(open(f.replace('.zip', '.truth.json')))}; m = A.main([f, '--boot', '0', '--formants', sys.argv[2] if len(sys.argv) > 2 else 'harmonic'])
 real = A.track
 def truth(S, t, which, method):
-    q = np.array(T[int(t['trial'])]['log']); g = np.arange(0, t['duration_s'], A.DT); return g, np.interp(g, q[:, 0], q[:, 1 if which == 'f1' else 2], left=np.nan, right=np.nan)
+    q = np.array(T[int(t['trial'])]['log']); g = np.arange(0, t['duration_s'], A.DT); return g, np.interp(g, q[:, 0], q[:, {'f1': 1, 'f0': 2, 'f2': 3}[which]], left=np.nan, right=np.nan)
 A.track = truth; k = A.main([f, '--boot', '0']); A.track = real
 if 'E1' in m:
     for c in ('all', 'up', 'down'): print(c, {q: (round(m['E1'][c][q], 1), round(k['E1'][c][q], 1)) for q in ('comp_300ms', 'comp_end', 'latency_ms')}, '(measured, true)')

@@ -3,7 +3,7 @@ import csv, io, json, pathlib, zipfile
 import numpy as np
 
 NUMERIC = {'trial', 'attempt', 'f1_shift', 'f2_shift', 'pitch_shift_cents', 'whole_trial', 'planned_onset_ms', 'planned_duration_ms', 'ramp_ms', 'voice_onset_s', 'shift_onset_s',
-           'shift_offset_s', 'voice_offset_s', 'duration_s', 'input_peak', 'limiter_db', 'clock_jump_ms', 'gap_ms', 'muted', 'limiter_median_db', 'limiter_share', 'noise_level_db'}
+           'shift_offset_s', 'voice_offset_s', 'duration_s', 'input_peak', 'limiter_db', 'clock_jump_ms', 'gap_ms', 'muted', 'limiter_median_db', 'limiter_share', 'noise_level_db', 'false_starts'}
 
 def _wav(b):
     assert b[:4] == b'RIFF' and b[8:12] == b'WAVE'; at = 12; ch = fs = None

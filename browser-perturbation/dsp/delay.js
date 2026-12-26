@@ -6,6 +6,7 @@ export function makeProbe(fs, ms = 15, f0 = 700, f1 = 6000) {
 }
 /* rec: microphone samples from the start of the test; returns the delay of each
    sweep in ms, their median and range, and the strength of the match (0 to 1). */
+const mid = l => l.map(r => r.amp).sort((a, b) => a - b)[l.length >> 1];
 export function measureDelay(rec, probe, fs, periodMs = 450, count = 12, maxMs = 400) {
   const P = Math.round(periodMs * fs / 1000), L = probe.length, max = Math.round(Math.min(maxMs, periodMs - 20) * fs / 1000);
   let ep = 0; for (const v of probe) ep += v * v;
@@ -26,5 +27,5 @@ export function measureDelay(rec, probe, fs, periodMs = 450, count = 12, maxMs =
   const med = n ? (n % 2 ? q[(n - 1) / 2] : (q[n / 2 - 1] + q[n / 2]) / 2) : null, near = q.filter(v => Math.abs(v - med) < 3);
   const ok = n >= count / 2 && near.length >= 0.8 * n;
   const ma = runs.map(r => r.match).sort((a, b) => a - b), aa = runs.map(r => r.amp).sort((a, b) => a - b), h = Math.floor(runs.length / 2);
-  return { ok, medianMs: ok ? med : null, minMs: ok ? near[0] : null, maxMs: ok ? near[near.length - 1] : null, used: near.length, count: runs.length, match: ma[h] ?? 0, amp: aa[h] ?? 0, runs };
+  return { ok, medianMs: ok ? med : null, minMs: ok ? near[0] : null, maxMs: ok ? near[near.length - 1] : null, used: near.length, count: runs.length, match: ma[h] ?? 0, amp: aa[h] ?? 0, driftDb: ok && good.length >= 6 ? 20 * Math.log10(mid(good.slice(-3)) / mid(good.slice(0, 3))) : null, runs };
 }

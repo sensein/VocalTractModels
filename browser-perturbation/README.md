@@ -91,6 +91,7 @@ The page computes the same measures in JavaScript (`app/results.js`). For the fi
 ## Delay and gain
 
 - Inside the page: 0 ms for formant shifts. A pitch shift adds half the longest pitch period: 7.4 ms for a floor of 70 Hz and 3.9 ms for 140 Hz. Control trials get the same delay.
+- Blocks: sound comes and goes in blocks of 128 samples, 2.7 ms at 48 kHz. This is part of the measured round trip and is not added to it. The analysis window of 20 ms delays only the estimate of the formants: the filters follow a moving formant 13 to 17 ms late, and the sound does not wait for them.
 - Device: measured in Setup. One published measurement of a browser on a laptop from loudspeaker to microphone gave 14 ms (Firefox) and 19 ms (Chrome) with low-latency settings and 55 to 67 ms without ([Kaufman, 2021](https://www.lesswrong.com/posts/ooXEzrX7Y9Go6D7st/browser-audio-latency)).
 - What the page asks for: the smallest output buffer, the smallest microphone buffer, no echo cancellation, noise suppression, gain control, or voice isolation, and the sampling rate of the headphones, which avoids one resampling.
 - What it searches: Chrome passes microphone sound to Web Audio through a queue. The [source](https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/modules/mediastream/webaudio_media_stream_audio_sink.cc) shows room for six reads and no step that shortens the queue again, so sound that piles up at the start or after a stall stays as delay. The page connects the microphone last, and **Find the shortest delay** reconnects it, measures each connection, compares the sampling rate of the device with 48 kHz, and ends on a connection within 1 ms of the shortest. How much this saves depends on the device; the search is tested only with a simulated queue.
@@ -116,6 +117,12 @@ The design has a field for noise in all trials, in dB relative to the heard voic
 
 **Background noise.** Gain raises the background with the voice. Below the level of the background plus 3 dB, the page lowers the voice path by 20 dB. It returns within 1 ms and stays for 200 ms after the last sound. On 12 recorded phrases with noise 40, 30, and 20 dB below the speech, at most 1% of the speech blocks were lowered by more than 1 dB.
 
+**Shifts toward neighboring vowels.** An F1-only shift of 25% up from the vowel in "bed" ends near the vowel in "bad", while the same shift down stays short of the F2 of the vowel in "bid" (averages for men: 530 and 1840, 660 and 1720, and 390 and 1990 Hz, [Peterson and Barney, 1952](https://www.cs.princeton.edu/courses/archive/spr99/cs325/formants.html)). The two directions can therefore sound unequal. A second within-trial design moves F1 and F2 together, by the same distance in mels toward each neighbor, along the line between the speaker's own vowels. Voice records these vowels. The design follows, according to PubMed, [Niziolek and Guenther (2013)](https://doi.org/10.1523/JNEUROSCI.1008-13.2013), who shifted vowels by 122 mels on average toward the neighboring vowels and took the response as the change opposite to the shift. The default here is 120 mels. In that study, compensation was more than three times greater for productions near a category boundary, so F1-only and vowel-directed shifts need not give the same response.
+
+On synthetic voices at 95 to 150 Hz, shifts of 80 to 160 mels came out within about 4 mels in F1 and 2 in F2 in the median, with the largest error of the length at 26 mels. At 190 to 240 Hz the median error of F1 reached 17 mels (`node test/toward.js`). For a simulated speaker, the projected response at 300 ms was 30.3% against a true 31.1%.
+
+**Automatic gain control.** The page asks the browser to leave it off, reads the setting back, and does not start a session while a browser reports it on. The delay test also compares the level of its first and last sweeps, which shows a gain that changes outside the browser.
+
 **Trials with a held sound.** A trial starts only after 250 ms without a voice. The voice must last 50 ms to count, and a sound shorter than 250 ms before the shift is not taken as the voice. Shifts start 300 to 600 ms after voice onset by default, so that a baseline of 200 ms precedes them, and the bar asks for 1 s of voice after the shift. A trial in which the voice ends earlier is repeated once. In the first study of this kind, according to PubMed, compensation for a shift of F1 within a trial was estimated to begin less than 460 ms after its onset ([Purcell and Munhall, 2006](https://doi.org/10.1121/1.2173514)).
 
 The page calls up to 25 ms typical of laboratory systems, up to 40 ms their upper end, and 75 ms or more too long.
@@ -136,6 +143,7 @@ The time-domain simulation in `vtsynth/vt_time.cpp` compiles to WebAssembly with
 ```
 npm install
 npm test                                  # signal code, delay search, results, worklet in a second Web Audio implementation, and the page in jsdom
+node test/toward.js                        # shifts toward neighboring vowels
 node test/bench.js track /tmp/bench       # also: noise, shift, glide, pitch, timing
 python analysis/bench_report.py /tmp/bench
 python test/audapter/compare.py PATH_TO_audapter_mex /tmp/bench

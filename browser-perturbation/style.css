@@ -45,3 +45,4 @@ figure{margin:20px 0}figcaption{font-weight:600}figure svg{display:block;width:1
 .session nav,.session #testing,.session #plan,.session #ready,.session .meter,.session #line,.session #toresults{display:none}.session header{border-color:transparent}.session h1{flex:1;font-weight:400;color:var(--soft);font-size:15px}.session #stage{min-height:min(60vh,520px)}
 @media(max-width:700px){h1{flex:1}#line{order:3;flex-basis:100%;min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#msg{order:4}.data th,.data td{padding-right:10px}}
 .zones{position:relative;height:20px;font-size:13px;color:var(--soft)}.zones span{position:absolute;transform:translateX(-50%)}.zones span:not([style]){visibility:hidden}
+#vowprompt{min-height:1.2em}#vowhint{min-height:22px}

@@ -31,6 +31,7 @@ Of several recordings of one trial, the one with the fewest problems is used. A 
 | `deviceDelay` | Median, range, and number of sweeps; `gainDb`, the gain from headphones to microphone (`null` with a cable); `gapMs`, sound lost during the test; `before`, the test before it. `null` if not measured |
 | `delaySearch` | Round trip of each connection in the search for the shortest delay |
 | `levels` | Voice check: speech, background, and peak level in dB full scale, the highest useful gain at that time, and `gateDb`, the level below which the voice path is lowered |
+| `vowels` | The speaker's own vowels in Hz, for designs with `toward`. Their shifts are in mels (`shift_unit` in `trials.tsv`), and measures are projected on the direction opposite to the shift |
 | `leakage` | Result of the leakage check |
 | `calibration` | Levels, median F0, F1, and F2, and the prediction orders that were compared |
 | `soundLevel` | Reading of the sound level meter and the largest level allowed; `null` if not calibrated |

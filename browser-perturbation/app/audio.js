@@ -28,7 +28,9 @@ export class AudioIO {
     // The microphone is connected last. A browser queues microphone sound for the page, and what
     // piles up while audio starts stays in the queue as delay.
     this.connect(); await pause(150);
-    const on = ['echoCancellation', 'noiseSuppression', 'autoGainControl', 'voiceIsolation'].filter(k => s[k]);
+    // A setting that stayed on is asked for once more. The state is read again, since what counts is what the browser does.
+    const KEYS = ['echoCancellation', 'noiseSuppression', 'autoGainControl', 'voiceIsolation']; if (KEYS.some(k => s[k])) { try { await track.applyConstraints({ ...audio, deviceId: undefined }); Object.assign(s, track.getSettings()); } catch { /* reported below */ } }
+    const on = KEYS.filter(k => s[k]); this.agc = s.autoGainControl === undefined ? 'not reported' : s.autoGainControl ? 'on' : 'off';
     const out = outputId ? (await AudioIO.devices(env).catch(() => null))?.outputs.find(d => d.deviceId === outputId)?.label : null;
     this.device = { input: track.label, output: out || 'system default', inputSettings: s, sampleRate: this.ctx.sampleRate, userAgent: env.navigator.userAgent, ...await this.latencies() };
     this.warnings = on.length ? [`The browser kept ${on.join(', ')} on. These change the voice before this page receives it, so recordings with them are not usable.`] : [];

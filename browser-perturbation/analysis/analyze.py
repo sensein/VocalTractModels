@@ -49,6 +49,30 @@ def track(S, t, which, method):
         ref = np.median(fr[which][v & (fr[which] > 0)]) if v.any() else np.nan; y[np.abs(y / ref - 1) > .35] = np.nan            # another formant was picked
     tm = fr['sample'] / fs; y[np.interp(grid, tm, v.astype(float)) < .5] = np.nan; return grid, y
 
+MEL = 1127.01048
+def within_vector(S, method, boot, seed=0):
+    """Shifts of F1 and F2 together: the change against the control trials, in mels, projected on the direction opposite to the shift (Niziolek and Guenther, 2013)."""
+    rtl = (S.info.get('deviceDelay') or {}).get('medianMs'); lag = (rtl or 0) / 1000; tm = np.arange(-PRE, POST, DT); X, sh = [], []
+    for t in S.valid():
+        if t['phase'] != 'test' or not np.isfinite(t['shift_onset_s']): continue
+        on = t['shift_onset_s'] + lag; q = []
+        for w in ('f1', 'f2'):
+            g, y = track(S, t, w, method); k = (g >= on - .2) & (g < on); b = np.nanmedian(y[k]) if np.isfinite(y[k]).any() else np.nan; ok = np.isfinite(y); q.append(np.interp(tm, g[ok] - on, MEL * np.log((700 + y[ok]) / (700 + b)), left=np.nan, right=np.nan) if np.isfinite(b) else None)
+        if any(v is None for v in q): continue
+        X.append(q); sh.append((t['f1_shift'], t['f2_shift']))
+    X, sh = np.array(X), np.array(sh); D = np.hypot(*sh.T); C = X[D == 0]; out = {}
+    if len(C) < 2: raise SystemExit('Fewer than two control trials with a voice.')
+    def resp(c, p, s): n = np.hypot(*s.T)[:, None]; return np.nanmean(np.einsum('pk,pkt->pt', s / n, np.nanmean(c, 0)[None] - p) / n, 0)
+    def measures(m): return dict(comp_300ms=float(np.nanmean(m[(tm >= .275) & (tm <= .325)]) * 100), comp_end=float(np.nanmean(m[(tm >= .75) & (tm < .9)]) * 100), latency_ms=float(onset(m, tm) * 1000))
+    r = np.random.default_rng(seed)
+    for name, s in [('all', D > 0), ('up', (D > 0) & (sh[:, 0] > 0)), ('down', (D > 0) & (sh[:, 0] < 0))]:
+        if s.sum() < 2: continue
+        P, V = X[s], sh[s]; m = resp(C, P, V); L = float(np.median(D[s])); o = measures(m); o.update(n_shifted=int(s.sum()), n_control=len(C), shift=L, unit='mel', direction=(V.mean(0) / np.hypot(*V.mean(0))).tolist() if name != 'all' else None, curve=(m * L).tolist())
+        B = [list(measures(resp(C[r.integers(len(C), size=len(C))], P[j], V[j])).values()) for j in (r.integers(len(P), size=len(P)) for _ in range(boot))]
+        if B: o['ci95'] = {k: np.nanpercentile(np.array(B)[:, i], [2.5, 97.5]).tolist() for i, k in enumerate(('comp_300ms', 'comp_end', 'latency_ms'))}
+        out[name] = o
+    out['time_ms'] = (tm * 1000).round().tolist(); out['latency_corrected_for_device'] = rtl is not None; return out
+
 def onset(y, tm, lo=.03, hi=.6):
     """Change point of the response: zero, then a line, by least squares over a grid
     of onsets. The line is fitted only up to 70% of the first peak, because
@@ -135,12 +159,14 @@ def main(a=None):
         try: import parselmouth                                            # noqa: F401
         except ImportError: print('praat-parselmouth is not installed; the tracks of the page are used.', file=sys.stderr); method = 'online'
     which = 'f0' if any(c['cents'] for c in cond) and not any(c['f1'] or c['f2'] for c in cond) else 'f1' if any(c['f1'] for c in cond) else 'f2'
+    if d.get('toward'): which = 'f1 and f2'
     # Pitch is analyzed as a ratio, so that the same formula holds.
     shift_of = (lambda t: 2 ** (t['pitch_shift_cents'] / 1200) - 1) if which == 'f0' else (lambda t: t[f'{which}_shift'])
     R = dict(participant=S.info['participant'], measure=which, tracks=method, processing_delay_ms=S.info['processingDelayMs'], device_round_trip_ms=(S.info.get('deviceDelay') or {}).get('medianMs'), recordings=len(S.trials), used=len(S.valid()))
-    if d['kind'] == 'within': R['E1'] = within(S, which, shift_of, method, a.boot)
+    if d['kind'] == 'within': R['E1'] = within_vector(S, method, a.boot) if d.get('toward') else within(S, which, shift_of, method, a.boot)
     else: R['E2'] = sustained(S, which, shift_of, method)
-    if a.model: R['comparison'] = compare(R, a.model, 'E1' if 'E1' in R else 'E2')
+    if a.model and d.get('toward'): print('The model file holds shifts of F1 only, so it is not compared.', file=sys.stderr)
+    elif a.model: R['comparison'] = compare(R, a.model, 'E1' if 'E1' in R else 'E2')
     if a.out:
         out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True); json.dump(R, open(out / 'measures.json', 'w'), indent=1)
         if not a.no_figure: figure(R, S, out, a.model)

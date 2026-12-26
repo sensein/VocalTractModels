@@ -89,6 +89,14 @@
   <div class="row"><button id="cal" class="main" disabled>Record</button><span class="note needs">Start audio first (Setup).</span></div>
   <div class="meter" data-meter></div>
   <p id="calout" class="out" role="status"></p>
+  <div id="vowels" hidden>
+    <h2>Vowels of this speaker</h2>
+    <p>This design shifts F1 and F2 together from the vowel in "bed" toward the vowels in "bad" and "bid". The page needs all three from this speaker. It shows each four times, for about 30 seconds in total.</p>
+    <div class="panel"><p id="vowprompt" class="prompt small" role="status"></p><p id="vowhint" class="note"></p><div class="bar" id="vowbar"><i></i></div></div>
+    <button id="recvow" class="main" disabled>Record vowels</button>
+    <p id="vowout" class="out" role="status"></p>
+    <table id="vowtable" class="data" hidden><thead><tr><th scope="col">Vowel</th><th scope="col">F1</th><th scope="col">F2</th><th scope="col">Distance from "bed"</th><th scope="col">Shift</th></tr></thead><tbody></tbody></table>
+  </div>
   <details id="advanced"><summary>Tracker settings</summary>
     <div class="fields" id="cfg"></div>
     <button id="apply" disabled>Use these values</button>
