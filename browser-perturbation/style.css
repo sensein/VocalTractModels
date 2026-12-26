@@ -1,10 +1,11 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14161a);--ink:light-dark(#16191d,#e9ebee);--soft:light-dark(#5a626c,#a2abb6);--line:light-dark(#d5dade,#343a42);--fill:light-dark(#f1f3f5,#1f2329);--act:light-dark(#0b5cad,#6db3ff);--on:light-dark(#fff,#0b1521);--warn:light-dark(#a33a00,#ffb088);--heard:light-dark(#c2410c,#ff9a62);--pitch:light-dark(#6b7280,#8d96a3)}
 *{box-sizing:border-box;min-width:0}
+html{scrollbar-gutter:stable}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
 h1{font-size:18px;margin:0}h2{font-size:19px;margin:28px 0 6px}section>h2:first-child{margin-top:8px}
-#line{margin:0;flex:1;color:var(--soft);font-variant-numeric:tabular-nums}
+#line{margin:0;flex:1;max-width:none;color:var(--soft);font-variant-numeric:tabular-nums}
 nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 12px}
 nav button{border:0;background:none;color:var(--soft);padding:12px;border-bottom:3px solid transparent;border-radius:0}
 nav button[aria-current=true]{color:var(--ink);border-color:var(--act)}
@@ -32,3 +33,4 @@ canvas{width:100%;height:320px;display:block;border-block:1px solid var(--line);
 #strip{display:flex;height:34px;align-items:center;margin:10px 0 18px}#strip i{flex:1;height:2px;background:var(--line)}#strip i.up{height:30px;background:linear-gradient(var(--heard) 50%,transparent 50%)}#strip i.dn{height:30px;background:linear-gradient(transparent 50%,var(--act) 50%)}#strip i.pr{height:14px;background:var(--soft)}
 .sess{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.sess div{flex:1 1 260px}
 #testing{background:var(--fill);border-radius:6px;padding:10px 14px;max-width:none;font-size:15px}a{color:var(--act)}
+#rows{border-collapse:collapse;margin:12px 0}#rows td{border-top:1px solid var(--line);padding:8px 28px 8px 0}

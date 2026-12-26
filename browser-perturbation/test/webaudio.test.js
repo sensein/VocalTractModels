@@ -9,3 +9,7 @@ test('the worklet runs a trial and returns both signals', async () => {
   const y = (await ctx.startRendering()).getChannelData(1); for (let i = 0; i < 100 && !got.some(g => g.type === 'end'); i++) await new Promise(r => setTimeout(r, 20));
   const c = got.filter(g => g.type === 'chunk' && g.trial === 1), e = got.find(g => g.type === 'end'); assert.ok(e); assert.ok(Math.abs(e.events.voiceOnset / fs - .3) < .02); const k = c.findIndex(q => q.first <= fs && q.first + 2048 > fs), i = fs - c[k].first; assert.equal(c[k].output[i], y[fs]); assert.ok(Math.abs(c[k].input[i] - x[fs]) < 1e-6); assert.notEqual(y[fs], x[fs]);
 });
+test('the browser check passes', async () => {
+  const Ctx = class extends OfflineAudioContext { constructor(...a) { super(...a); const w = this.audioWorklet, add = w.addModule.bind(w); w.addModule = u => add(fileURLToPath(u)); } };
+  Object.assign(globalThis, { OfflineAudioContext: Ctx, AudioWorkletNode }); const { check } = await import('../app/check.js'), rows = await check(); console.log(rows.map(r => `${r.name}: ${r.value}`).join('\n')); assert.ok(rows.every(r => r.ok || r.name === 'Processing time'));
+});

@@ -11,7 +11,7 @@ export class AudioIO {
     const { env } = this; await this.stop();
     if (!env.navigator?.mediaDevices?.getUserMedia) throw new Error('This page has no access to a microphone. Open it over https or from http://localhost.');
     const audio = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1, latency: 0, ...(inputId ? { deviceId: { exact: inputId } } : {}) };
-    this.stream = await env.navigator.mediaDevices.getUserMedia({ audio, video: false }); const track = this.stream.getAudioTracks()[0];
+    this.stream = await env.navigator.mediaDevices.getUserMedia({ audio, video: false }).catch(e => { throw new Error({ NotFoundError: 'No microphone was found. Connect one, then start again.', NotAllowedError: 'The browser did not allow the microphone. Allow it for this page in the settings of the browser, then start again.', NotReadableError: 'The microphone could not be opened. Another program may be using it.' }[e.name] ?? e.message); }); const track = this.stream.getAudioTracks()[0];
     const make = o => new env.AudioContext({ latencyHint: 0, ...(outputId ? { sinkId: outputId } : {}), ...o });
     try { this.ctx = make({ sampleRate: 48000 }); this.src = this.ctx.createMediaStreamSource(this.stream); }
     catch { await this.ctx?.close?.(); this.ctx = make({}); this.src = this.ctx.createMediaStreamSource(this.stream); }    // some browsers accept only the rate of the device

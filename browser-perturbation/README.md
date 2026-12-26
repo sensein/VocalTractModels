@@ -6,7 +6,7 @@ A page that shifts F1, F2, and pitch of a person's own voice in real time, runs 
 
 ## Start
 
-The page is meant to be served at https://sensein.github.io/VocalTractModels/ from the branch `gh-pages`, which holds only the files that the page needs. `sh publish.sh` updates that branch. To run it on your own computer instead:
+The page is meant to be served at https://sensein.group/VocalTractModels/ from the branch `gh-pages`, which holds only the files that the page needs. `sh publish.sh` updates that branch. The page `check.html` beside it runs the audio code on a synthetic voice in the browser at hand and reports whether the shifts come out as set. To run it on your own computer instead:
 
 ```
 python3 serve.py
