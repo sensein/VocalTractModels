@@ -1,7 +1,7 @@
 /* Quality and results of a session in the page, in the measures of
  * analysis/analyze.py. test/results.test.js compares the two. */
-import { NF } from '../dsp/engine.js?v=037e852';
-import { HarmonicFormants, toRate, preemph } from './harmonic.js?v=037e852';
+import { NF } from '../dsp/engine.js?v=c24ae3c';
+import { HarmonicFormants, toRate, preemph } from './harmonic.js?v=c24ae3c';
 const DT = .005, PRE = .3, POST = .9, rest = () => new Promise(r => setTimeout(r));
 const fin = a => a.filter(Number.isFinite), mean = a => { const b = fin(a); return b.length ? b.reduce((s, v) => s + v, 0) / b.length : NaN; };
 export const median = a => { const b = fin(a).sort((p, q) => p - q), n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : NaN; };
@@ -12,25 +12,38 @@ function interp(g, x, y) { const out = new Float64Array(g.length).fill(NaN); let
 /* Level of the voiced part of a trial, dB full scale. */
 export function trialLevel(t) { const l = []; for (let k = 0; k < t.frames.length; k += NF) if (t.frames[k + 3]) l.push(t.frames[k + 1]); l.sort((a, b) => a - b); return l.length ? l[Math.min(l.length - 1, Math.floor(.95 * l.length))] : NaN; }
 
-/* Reasons not to use a recording, or to look at it first. */
-export const REASONS = { silent: 'No voice was found', early: 'The voice ended before the shift or within 300 ms of it', loud: 'The microphone was overloaded', limited: 'The limiter lowered the output by more than 3 dB', muted: 'The sound was muted', lost: 'Sound may have been lost', soft: 'The voice was more than 10 dB softer than in the calibration' };
-const CHECK = ['lost', 'soft'], bad = q => q.some(r => !CHECK.includes(r));     // the others exclude a recording
+/* Reduction by the limiter in the voiced part that enters the analysis: from 200 ms before to
+   900 ms after the shift, or the whole voiced part of a sustained trial. Median in dB, and the
+   share of that part lowered by more than 3 dB. */
+export function limiting(t) {
+  const F = t.frames, S = t.def.shift, on = (t.shiftOnset ?? (t.voiceOnset ?? 0) + (S.onsetMs ?? 0) / 1000), a = S.whole || t.def.phase !== 'test' ? 0 : on - .2, b = S.whole || t.def.phase !== 'test' ? Infinity : on + .9, l = [];
+  for (let k = 0; k < F.length; k += NF) { const s = F[k] / t.fs; if (F[k + 3] && s >= a && s <= b) l.push(F[k + 12]); } return l.length ? { median: median(l), share: l.filter(v => v < -3).length / l.length } : { median: 0, share: 0 };
+}
+/* Reasons to exclude a recording, and reasons to keep it but look at it. */
+export const EXCLUDE = { silent: 'No voice was found', early: 'The voice ended before the shift or within 300 ms of it', brief: 'A short sound at the start was taken for the voice, so the vowel was not shifted', loud: 'The microphone was overloaded', muted: 'The sound was muted' };
+export const CHECK = { short: 'The voice ended 300 to 900 ms after the shift, so the late response is missing', limited: 'The limiter lowered the analyzed part by more than 3 dB in the median, so the feedback was softer than set', started: 'The voice was already on when the recording started', soft: 'The voice was more than 10 dB softer than in the calibration', lost: 'Sound may have been lost' };
+const bad = q => q.some(r => r in EXCLUDE);
+export const usable = (t, meta) => !bad(quality(t, meta));
+const voicedAfter = (t, at) => { let n = 0; for (let k = 0; k < t.frames.length; k += NF) if (t.frames[k + 3] && t.frames[k] / t.fs > at) n++; return n * 128 / t.fs; };
+/* One attempt per trial: the one with the fewest problems, and the later one of equals. */
+export function chosen(trials, meta) { const best = new Map(), rank = t => { const q = quality(t, meta); return bad(q) ? 2 : q.includes('short') ? 1 : 0; }; for (const t of trials) { const b = best.get(t.def.index); if (!b || rank(t) <= rank(b)) best.set(t.def.index, t); } return [...best.values()]; }
 export function quality(t, meta = {}) {
   const r = [], S = t.def.shift, cal = meta.calibration?.ok ? meta.calibration.speechDb : null;
   if (t.muted) r.push('muted'); else if (t.voiceOnset === null) r.push('silent');
   else {
-    if (!S.whole && t.def.phase === 'test') { const on = t.voiceOnset + S.onsetMs / 1000; if ((t.voiceOffset ?? t.duration) < on + .3) r.push('early'); }
-    if (cal !== null && trialLevel(t) < cal - 10) r.push('soft');
+    if (!S.whole && t.def.phase === 'test') { const left = (t.voiceOffset ?? t.duration) - t.voiceOnset - S.onsetMs / 1000; if (left < .3) r.push((t.voiceOffset ?? t.duration) - t.voiceOnset < .25 && voicedAfter(t, t.voiceOffset) > .3 ? 'brief' : 'early'); else if (left < .9) r.push('short'); }
+    if (t.voiceOnset < .02) r.push('started'); if (cal !== null && trialLevel(t) < cal - 10) r.push('soft'); if (limiting(t).median < -3) r.push('limited');
   }
-  if (t.peak > .98) r.push('loud'); if (t.limiterDb < -3) r.push('limited'); if (t.clockJump > 20 || t.gapMs > 3) r.push('lost'); return r;
+  if (t.peak > .98) r.push('loud'); if (t.clockJump > 20 || t.gapMs > 3) r.push('lost'); return r;
 }
 export function summary(trials, meta, planned) {
-  const count = {}, cond = {}, last = new Map(); for (const t of trials) last.set(t.def.index, t);            // a repeated trial replaces the earlier attempt
+  const count = {}, cond = {}, last = new Map(chosen(trials, meta).map(t => [t.def.index, t]));
   for (const t of last.values()) { const q = quality(t, meta), k = t.def.phase === 'test' ? t.def.condition : t.def.condition === 'probe' ? 'probe' : t.def.phase, c = cond[k] ??= { usable: 0, recorded: 0 }; c.recorded++; if (!bad(q)) c.usable++; for (const r of q) count[r] = (count[r] ?? 0) + 1; }
-  const usable = [...last.values()].filter(t => !bad(quality(t, meta))).length, notes = [];
+  const good = [...last.values()].filter(t => usable(t, meta)).length, notes = [];
   if (!meta.deviceDelay) notes.push('The delay of the device was not measured, so latencies include it.'); if (meta.leakage?.found) notes.push('The microphone picked up the headphones (leakage).');
   if (meta.device?.inputSettings && ['echoCancellation', 'noiseSuppression', 'autoGainControl', 'voiceIsolation'].some(k => meta.device.inputSettings[k])) notes.push('The browser changed the microphone signal (echo cancellation, noise suppression, or gain control).');
-  return { usable, recorded: last.size, planned: planned ?? last.size, count, cond, notes };
+  const strict = [...last.values()].filter(t => t.limiterDb < -3).length, now = count.limited ?? 0; if (strict > now) notes.push(`The limiter lowered the output by more than 3 dB at some moment in ${strict} ${strict === 1 ? 'trial' : 'trials'}. An earlier version of this page excluded them. It lowers the level and hardly changes the shift, so they are kept.`);
+  return { usable: good, recorded: last.size, planned: planned ?? last.size, count, cond, notes };
 }
 
 export function measured(design) { const c = design.kind === 'within' ? design.conditions : [design.shift]; return c.some(q => q.f1) ? 'f1' : c.some(q => q.f2) ? 'f2' : 'f0'; }
@@ -42,10 +55,12 @@ export function track(t, which, a = 0, b = Infinity, step = 1) {
   const col = (j, late) => { const x = [], v = []; for (let k = 0; k < n; k++) if (F[k * NF + 3] && F[k * NF + j] > 0) { x.push((F[k * NF] + 128) / fs - late); v.push(F[k * NF + j]); } return x.length > 5 ? interp(g, x, v) : new Float64Array(g.length).fill(NaN); };
   const on = interp(g, Array.from({ length: n }, (_, k) => F[k * NF] / fs), Array.from({ length: n }, (_, k) => F[k * NF + 3])), voiced = i => on[i] >= .5;
   if (which === 'f0') { const f = col(4, .012); for (let i = 0; i < g.length; i++) if (voiced(i)) y[i] = f[i]; return { g, y }; }
-  const f0 = col(4, .015), r1 = col(5, .015), r2 = col(6, .015), ref = which === 'f1' ? r1 : r2, m = median([...f0].filter((_, i) => voiced(i))); if (!(m > 0)) return { g, y };
+  // The live track guides the choice of the resonance. Single errors of it are taken out by a running median.
+  const f0 = col(4, .015), r0 = col(which === 'f1' ? 5 : 6, .015), ref = r0.map((_, i) => median(Array.from(r0.subarray(Math.max(0, i - 5), i + 6)))), mid = median([...ref].filter((_, i) => voiced(i))), near = v => Math.abs(v / mid - 1) <= .3, m = median([...f0].filter((_, i) => voiced(i))); if (!(m > 0)) return { g, y };
+  if (!t.produced?.length) { for (let i = 0; i < g.length; i++) if (voiced(i) && near(ref[i])) y[i] = ref[i]; return { g, y }; }        // a session without its sound
   const H = new HarmonicFormants(m < 170 ? 19 : 17), x = preemph(toRate(t.produced, fs, 16000, (a - .05) * 16000, (b + .05) * 16000));
   for (let i = 0; i < g.length; i += step) {
-    if (g[i] < a || g[i] > b || !voiced(i) || !(f0[i] > 40)) continue; const f = H.frame(x, Math.round(g[i] * 16000), f0[i]); let best = NaN; for (const v of f) if (!(Math.abs(v - ref[i]) >= Math.abs(best - ref[i]))) best = v; if (Math.abs(best / ref[i] - 1) <= .3) y[i] = best; }
+    if (g[i] < a || g[i] > b || !voiced(i) || !(f0[i] > 40)) continue; const f = H.frame(x, Math.round(g[i] * 16000), f0[i]); let best = NaN; for (const v of f) if (!(Math.abs(v - ref[i]) >= Math.abs(best - ref[i]))) best = v; if (Math.abs(best / ref[i] - 1) <= .3 && near(best)) y[i] = best; }
   return { g, y };
 }
 /* Change point: zero, then a line up to 70% of the first peak. */
@@ -55,7 +70,7 @@ export function onset(y, tm, lo = .03, hi = .6) {
   let best = Infinity, at = NaN; for (let t0 = 0; t0 < end - .01; t0 += .001) { let rz = 0, rr = 1e-12; x.forEach((t, i) => { const r = Math.max(0, t - t0); rz += r * z[i]; rr += r * r; }); const c = Math.max(0, rz / rr); let e = 0; x.forEach((t, i) => { e += (z[i] - c * Math.max(0, t - t0)) ** 2; }); if (e < best) { best = e; at = t0; } } return at;
 }
 export async function analyze(trials, meta, onprogress = () => {}) {
-  const which = measured(meta.design), ok = trials.filter(t => t.voiceOnset !== null && !t.muted); return meta.design.kind === 'within' ? within(ok, meta, which, onprogress) : sustained(ok, which, onprogress);
+  const which = measured(meta.design), ok = chosen(trials, meta).filter(t => usable(t, meta)); return meta.design.kind === 'within' ? within(ok, meta, which, onprogress) : sustained(ok, which, onprogress);
 }
 async function within(trials, meta, which, onprogress) {
   const lag = (meta.deviceDelay?.medianMs ?? 0) / 1000, N = Math.round((PRE + POST) / DT), tm = Array.from({ length: N }, (_, i) => -PRE + i * DT), rows = []; let done = 0;

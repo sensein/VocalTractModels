@@ -1,7 +1,7 @@
 /* Microphone, headphones, and the worklet. */
-import { NF } from '../dsp/engine.js?v=037e852';
-import { makeProbe, measureDelay } from '../dsp/delay.js?v=037e852';
-import { engineTrial } from './design.js?v=037e852';
+import { NF } from '../dsp/engine.js?v=c24ae3c';
+import { makeProbe, measureDelay } from '../dsp/delay.js?v=c24ae3c';
+import { engineTrial } from './design.js?v=c24ae3c';
 
 const pause = ms => new Promise(r => setTimeout(r, ms));
 export class AudioIO {
@@ -19,7 +19,7 @@ export class AudioIO {
     let err; for (const r of [rate, null, s.sampleRate]) { if (r === undefined) continue; try { this.ctx = make(r); this.ctx.createMediaStreamSource(this.stream).disconnect(); err = null; break; } catch (e) { err = e; await this.ctx?.close?.(); this.ctx = null; } }
     if (err) { await this.stop(); throw err; }
     if (this.ctx.sampleRate < 40000) { const r = this.ctx.sampleRate; await this.stop(); throw new Error(`The audio device runs at ${r} Hz, as Bluetooth headsets do in calls. Use wired headphones and a wired or built-in microphone.`); }
-    await this.ctx.audioWorklet.addModule(new URL('../worklet/processor.js?v=037e852', import.meta.url).href);
+    await this.ctx.audioWorklet.addModule(new URL('../worklet/processor.js?v=c24ae3c', import.meta.url).href);
     this.node = new env.AudioWorkletNode(this.ctx, 'perturb', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit', processorOptions: { config } });
     this.node.port.onmessage = m => this.message(m.data);
     this.node.onprocessorerror = () => this.fail('The audio code stopped with an error. Reload the page.');
@@ -50,6 +50,7 @@ export class AudioIO {
       if (m.tripped !== this.tripped) { this.tripped = m.tripped; if (m.tripped) this.ontrip?.(); }
       if (m.quanta) this.onframe?.(m.frames.subarray((m.quanta - 1) * NF, m.quanta * NF), m);
     } else if (m.type === 'end') { const w = this.wait; if (w && w.id === m.id) { this.wait = null; w.resolve({ chunks: w.chunks, events: m.events }); } }
+    else if (m.type === 'voice') { if (this.wait?.id === m.id) this.onvoice?.(m); }
     else if (m.type === 'configured') { this.delayMs = m.delayMs; this.config = m.config; this.conf?.(m); this.conf = null; }
   }
   configure(config) { return new Promise(r => { this.conf = r; this.node.port.postMessage({ type: 'configure', config }); }); }
@@ -60,7 +61,8 @@ export class AudioIO {
   reset() { this.tripped = false; this.node?.port.postMessage({ type: 'reset' }); }
   cancel() { this.node?.port.postMessage({ type: 'cancel' }); }
   record(msg) { if (this.wait) throw new Error('A recording is already running.'); const id = ++this.ids; return new Promise((resolve, reject) => { this.wait = { id, chunks: [], resolve, reject }; this.node.port.postMessage({ ...msg, id }); }); }
-  trial(def, noiseDb) { return this.record({ type: 'trial', recordMs: def.recordMs, trial: engineTrial(def, noiseDb) }); }
+  /* after: what is heard once the trial is over, as for monitor(). */
+  trial(def, noiseDb, after = null) { return this.record({ type: 'trial', recordMs: def.recordMs, holdMs: def.holdMs ?? 0, trial: engineTrial(def, noiseDb), after }); }
   async capture(ms) { const { chunks } = await this.record({ type: 'trial', recordMs: ms, trial: { mode: 'silent' } }); return join(chunks); }
   /* Round trip from the samples this page writes to the samples it reads, and the
      gain on the way: level in the recording minus level sent. */

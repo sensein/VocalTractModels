@@ -12,8 +12,8 @@
  * level and on the ratio of the levels before and after pre-emphasis also
  * follows Audapter. The rest is written for this project.
  */
-import { FormantTracker } from './formants.js?v=037e852';
-import { PitchTracker, PitchShifter } from './pitch.js?v=037e852';
+import { FormantTracker } from './formants.js?v=c24ae3c';
+import { PitchTracker, PitchShifter } from './pitch.js?v=c24ae3c';
 
 export const FRAME_FIELDS = ['sample', 'level_db', 'preemph_ratio', 'voiced', 'f0', 'f1', 'f2', 'f1_heard', 'f2_heard',
   'cents', 'state', 'gain_db', 'limiter_db', 'bw1', 'bw2', 'heard_level_db'];
@@ -24,8 +24,10 @@ export const NF = FRAME_FIELDS.length;
 export const DEFAULTS = {
   analysisHz: 16000, order: 17, winMs: 20, liftMs: -0.65, prior: [591, 1314], avgMs: 16, lookaheadMs: 0,
   thresholdDb: -50, ratioThreshold: 1.3, levelTauMs: 8, holdMs: 20, offMs: 80,
+  restartMs: 250,                          // a sound shorter than this, before the shift, was not the voice; the trial waits again
   f0Floor: 70, f0Ceil: 400, pitchPath: false, pitchDelayMs: 0, levelMatch: true,
   gainDb: -30, ceilingDb: -12, gainRampMs: 300, extraDelayMs: 0, noiseSeed: 1,
+  gateDb: null, gateRangeDb: -20,          // microphone level below which the voice path is lowered between words; null is off
 };
 /* A trial. Times are in ms after voice onset. `whole` applies the shift to
    every voiced frame of the trial, from the first one and also after pauses. */
@@ -61,7 +63,7 @@ export class Engine {
     this.psh = c.pitchPath ? new PitchShifter({ fs: this.fs, base: pd * this.fs / 1000 }) : null;
     this.center = Math.round(c.winMs / 2 * this.fa / 1000);
     this.lev = 0; this.levP = 0; this.eIn = 1e-9; this.eOut = 1e-9; this.match = 1;
-    this.thr = lin(c.thresholdDb); this.gain = this.gain ?? 0; this.target = lin(c.gainDb); this.lim = 1; this.limHeavy = 0;
+    this.thr = lin(c.thresholdDb); this.gate ??= 1; this.idle = 0; this.since = 0; this.gain = this.gain ?? 0; this.target = lin(c.gainDb); this.lim = 1; this.limHeavy = 0;
     this.r48 = new Float64Array([0.98, 0.98]); this.phi = new Float64Array([0.07, 0.17]); this.psi = new Float64Array([0.07, 0.17]);
     this.sh = new Float64Array(2); this.tripped = this.tripped ?? false;
     this.setNoise({ mode: 'voice', noiseDb: -Infinity }); this.seed = (c.noiseSeed >>> 0) || 1;
@@ -80,7 +82,7 @@ export class Engine {
   }
   setTrial(t) {
     this.t = { ...NO_SHIFT, ...t }; this.setNoise(this.t); this.state = 0; this.held = 0; this.quiet = 0; this.amt = 0;
-    this.voiceOnset = -1; this.shiftOnset = -1; this.shiftOffset = -1; this.voiceOffset = -1; this.trialStart = this.n;
+    this.voiceOnset = -1; this.shiftOnset = -1; this.shiftOffset = -1; this.voiceOffset = -1; this.trialStart = this.n; this.restarts = 0;
   }
   reset() { this.tripped = false; this.lim = 1; this.limHeavy = 0; }
   rand() { let s = this.seed; s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; this.seed = s; return s / 4294967296; }
@@ -130,7 +132,11 @@ export class Engine {
       const since = (this.n - this.voiceOnset) / fs * 1000;
       if (this.state === 2 && since >= t.onsetMs) { this.state = 3; }
       if (this.state === 3 && since >= t.onsetMs + t.durMs) { this.state = 4; this.shiftOffset = this.n; }
-      if (this.quiet >= this.c.offMs) { this.voiceOffset = this.n + N - Math.round(this.quiet * fs / 1000); if (this.state === 3) this.shiftOffset = this.n; this.state = 5; }
+      if (this.quiet >= this.c.offMs) {
+        const end = this.n + N - Math.round(this.quiet * fs / 1000);
+        if (this.state === 2 && !t.whole && (end - this.voiceOnset) / fs * 1000 < this.c.restartMs) { this.state = 0; this.held = 0; this.voiceOnset = -1; this.restarts++; }
+        else { this.voiceOffset = end; if (this.state === 3) this.shiftOffset = this.n; this.state = 5; }
+      }
     }
     const any = t.f1 !== 0 || t.f2 !== 0 || t.cents !== 0;
     const on = any && (t.whole || this.state === 3), goal = on ? 1 : 0;
@@ -149,7 +155,11 @@ export class Engine {
       for (let i = 0; i < 2; i++) r48[i] = Math.exp(-Math.PI * Math.max(40, Math.min(400, this.trk.bw[i])) / fs);
     } else { psi[0] = phi[0]; psi[1] = phi[1]; }
     const D = this.look + this.extra, sh = this.psh, rat = t.cents && this.amt && voiced ? Math.pow(2, t.cents * this.amt / 1200) : 1;
-    const gk = 1 - Math.exp(-1 / (this.c.gainRampMs / 1000 * fs)), ceil = lin(this.c.ceilingDb), rel = 1 / (0.05 * fs);
+    // Between words the voice path is lowered. It opens within the same quantum as the first
+    // sound above the threshold, stays open for 200 ms after the last, and then closes slowly.
+    let shut = 1; if (this.c.gateDb !== null) { let e = 0; for (let i = 0; i < N; i++) e += input[i] * input[i]; this.idle = 10 * Math.log10(e / N + 1e-12) > this.c.gateDb || voiced ? 0 : this.idle + ms; shut = this.idle > 200 ? lin(this.c.gateRangeDb) : 1; }
+    const gateUp = 1 - Math.exp(-1 / (0.0005 * fs)), gateDown = 1 - Math.exp(-1 / (0.08 * fs));
+    const gk = 1 - Math.exp(-1 / (this.c.gainRampMs / 1000 * fs)), ceil = lin(this.c.ceilingDb), rel = 1 / (0.15 * fs), hold = 0.02 * fs;
     let ein = 0, eout = 0, red = 1, eh = 0;
     const m0 = this.match; let mg = m0;
     if (this.c.levelMatch) { const w = (F1 !== H1 || F2 !== H2) ? Math.max(0.4, Math.min(2.5, Math.sqrt(this.eIn / this.eOut))) : 1; mg = m0 + 0.2 * (w - m0); if (w === 1 && Math.abs(mg - 1) < 1e-4) mg = 1; }
@@ -167,12 +177,14 @@ export class Engine {
       if (sh) { sh.push(y); y = sh.next(f0, rat); }
       this.gain += (this.target < this.gain ? 0.02 : gk) * (this.target - this.gain);
       y *= this.gain;
+      if (this.gate !== shut) { this.gate += (shut > this.gate ? gateUp : gateDown) * (shut - this.gate); if (Math.abs(this.gate - shut) < 1e-4) this.gate = shut; } y *= this.gate;
       if (this.gv !== this.tv) { this.gv += 0.005 * (this.tv - this.gv); if (Math.abs(this.gv - this.tv) < 1e-4) this.gv = this.tv; }
       if (this.gn !== this.tn) { this.gn += 0.005 * (this.tn - this.gn); if (Math.abs(this.gn - this.tn) < 1e-4) this.gn = this.tn; }
       y *= this.gv;
       if (this.gn > 0) y += this.gn * this.noiseSample() * (this.mode === 'speech-noise' ? this.gain * level : this.noiseAmp);
-      const ay = Math.abs(y); this.lim = Math.min(1, this.lim + rel * (1 - this.lim) + 1e-7);
-      if (ay * this.lim > ceil) this.lim = ceil / ay;
+      // The limiter holds for 20 ms, so that it does not follow single pitch periods, and then recovers in about 150 ms.
+      const ay = Math.abs(y); if (++this.since > hold) this.lim = Math.min(1, this.lim + rel * (1 - this.lim) + 1e-7);
+      if (ay * this.lim >= ceil * .97) { this.since = 0; if (ay * this.lim > ceil) this.lim = ceil / ay; }
       if (this.lim < red) red = this.lim;
       y = this.tripped ? 0 : y * this.lim; if (this.open !== (this.silent ? 0 : 1)) { this.open += this.silent ? -.01 : .001; this.open = this.open < 0 ? 0 : this.open > 1 ? 1 : this.open; } y *= this.open; eh += y * y; output[i] = y;
     }
@@ -183,7 +195,7 @@ export class Engine {
     this.limHeavy = red < 0.35 ? this.limHeavy + ms : 0; if (this.limHeavy > 400) this.tripped = true;
     const o = this.frame;
     o[0] = this.n; o[1] = db(level); o[2] = ratio; o[3] = voiced ? 1 : 0; o[4] = f0; o[5] = F1; o[6] = F2; o[7] = H1; o[8] = H2;
-    o[9] = sh && f0 > 0 ? 1200 * Math.log2(sh.applied) : 0; o[10] = this.state; o[11] = db(this.gain * mg); o[12] = db(red); o[13] = this.trk.ok ? this.trk.bw[0] : 0; o[14] = this.trk.ok ? this.trk.bw[1] : 0;
+    o[9] = sh && f0 > 0 ? 1200 * Math.log2(sh.applied) : 0; o[10] = this.state; o[11] = db(this.gain * mg * this.gate); o[12] = db(red); o[13] = this.trk.ok ? this.trk.bw[0] : 0; o[14] = this.trk.ok ? this.trk.bw[1] : 0;
     o[15] = 10 * Math.log10(eh / N + 1e-18); this.peak = pk;
     this.n += N; return o;
   }

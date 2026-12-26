@@ -1,7 +1,8 @@
 /* A session: settings, calibration, and trials, and their export. FORMAT.md
  * describes the files. */
-import { FRAME_FIELDS, NF } from '../dsp/engine.js?v=037e852';
-import { wav, zip, tsv } from './files.js?v=037e852';
+import { FRAME_FIELDS, NF } from '../dsp/engine.js?v=c24ae3c';
+import { wav, zip, tsv } from './files.js?v=c24ae3c';
+import { limiting } from './results.js?v=c24ae3c';
 export const FORMAT = 'browser-perturbation session', VERSION = 1;
 
 export const TRIAL_COLUMNS = {
@@ -11,7 +12,7 @@ export const TRIAL_COLUMNS = {
   f1_shift: 'Requested shift of F1 as a ratio (0.25 is +25%)', f2_shift: 'Requested shift of F2 as a ratio', pitch_shift_cents: 'Requested pitch shift',
   whole_trial: '1 if the shift covered every voiced part of the trial', planned_onset_ms: 'Planned shift onset after voice onset; also given for control trials', planned_duration_ms: 'Planned length of the shift; n/a is to the end', ramp_ms: 'Length of the ramp at onset and offset',
   voice_onset_s: 'Voice onset, from the start of the recording', shift_onset_s: 'First shifted sample in the heard channel; for control trials, the planned time', shift_offset_s: 'End of the shift in the heard channel', voice_offset_s: 'Voice offset',
-  duration_s: 'Length of the recording', input_peak: 'Largest microphone sample (1 is full scale)', limiter_db: 'Largest reduction by the limiter', clock_jump_ms: 'Largest jump between the audio clock and the computer clock; above about 20 it suggests lost sound', gap_ms: 'Microphone sound missing in the recording, where the browser gave zeros', muted: '1 if the sound was muted, by a person or by the page',
+  false_starts: 'Short sounds before the voice that were not taken as the voice', duration_s: 'Length of the recording', input_peak: 'Largest microphone sample (1 is full scale)', limiter_db: 'Largest reduction by the limiter', limiter_median_db: 'Median reduction by the limiter in the analyzed voiced part', limiter_share: 'Share of that part lowered by more than 3 dB', noise_level_db: 'Level of noise in the heard signal, dB full scale; n/a is none', clock_jump_ms: 'Largest jump between the audio clock and the computer clock; above about 20 it suggests lost sound', gap_ms: 'Microphone sound missing in the recording, where the browser gave zeros', muted: '1 if the sound was muted, by a person or by the page',
   audio_file: 'Two-channel file: 1 produced, 2 heard', frames_file: 'Measurements per frame',
 };
 export const FRAME_HELP = { sample: 'First sample of the frame, from the start of the recording', level_db: 'Smoothed input level, dB full scale', preemph_ratio: 'Level before over level after pre-emphasis', voiced: '1 if above both thresholds',
@@ -32,23 +33,24 @@ export function assemble(def, attempt, chunks, events, fs, pitchDelay = 0) {
   const s = v => v >= 0 ? (v - t0) / fs : null, S = def.shift, any = S.f1 || S.f2 || S.cents, late = (S.f1 || S.f2) ? pitchDelay : 0;
   const planned = events.voiceOnset >= 0 ? events.voiceOnset + S.onsetMs * fs / 1000 : -1, on = any ? events.shiftOnset : planned < events.end ? planned : -1;
   return { def, attempt, fs, produced, heard, frames, voiceOnset: s(events.voiceOnset), voiceOffset: s(events.voiceOffset), shiftOnset: on >= 0 ? s(on + late) : null, shiftOffset: any && events.shiftOffset >= 0 ? s(events.shiftOffset + late) : null,
-    duration: n / fs, peak, limiterDb: lim, clockJump: jump, gapMs: gap, muted: !!events.muted };
+    duration: n / fs, peak, limiterDb: lim, clockJump: jump, gapMs: gap, muted: !!events.muted, restarts: events.restarts ?? 0 };
 }
 const pad = n => String(n).padStart(3, '0');
 export const fileBase = t => `trial-${pad(t.def.index)}${t.attempt > 1 ? `_attempt-${t.attempt}` : ''}`;
 export function trialRow(t) {
-  const d = t.def, S = d.shift, b = fileBase(t);
-  return [d.index, t.attempt, d.phase, d.condition, d.prompt, d.mode, S.f1, S.f2, S.cents, S.whole ? 1 : 0, S.onsetMs, S.durMs, S.rampMs, t.voiceOnset, t.shiftOnset, t.shiftOffset, t.voiceOffset, t.duration, t.peak, t.limiterDb, t.clockJump, t.gapMs ?? 0, t.muted ? 1 : 0, `audio/${b}_audio.wav`, `frames/${b}_frames.tsv`];
+  const d = t.def, S = d.shift, b = fileBase(t), L = limiting(t);
+  return [d.index, t.attempt, d.phase, d.condition, d.prompt, d.mode, S.f1, S.f2, S.cents, S.whole ? 1 : 0, S.onsetMs, S.durMs, S.rampMs, t.voiceOnset, t.shiftOnset, t.shiftOffset, t.voiceOffset, t.restarts ?? 0, t.duration, t.peak, t.limiterDb, L.median, L.share, t.noiseDb ?? null, t.clockJump, t.gapMs ?? 0, t.muted ? 1 : 0, `audio/${b}_audio.wav`, `frames/${b}_frames.tsv`];
 }
-export function trialFiles(t) {
+export function trialFiles(t, sound = true) {
   const b = fileBase(t), rows = []; for (let k = 0; k < t.frames.length; k += NF) rows.push(Array.from(t.frames.subarray(k, k + NF), v => Math.round(v * 1000) / 1000));
-  return [[`audio/${b}_audio.wav`, wav([t.produced, t.heard], t.fs)], [`frames/${b}_frames.tsv`, tsv(FRAME_FIELDS, rows)]];
+  return [...(sound ? [[`audio/${b}_audio.wav`, wav([t.produced, t.heard], t.fs)]] : []), [`frames/${b}_frames.tsv`, tsv(FRAME_FIELDS, rows)]];
 }
 /* meta: everything about the session but the trials; see FORMAT.md. */
-export function exportZip(meta, trials) {
+/* results: measures computed in the page, if there are any. sound: false leaves the recordings out. */
+export function exportZip(meta, trials, { results = null, sound = true } = {}) {
   const describe = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { Description: v }]));
   return zip([
-    ['session.json', JSON.stringify({ format: FORMAT, version: VERSION, ...meta }, null, 1)],
+    ['session.json', JSON.stringify({ format: FORMAT, version: VERSION, ...meta, sound }, null, 1)], ...(results ? [['results.json', JSON.stringify(results, null, 1)]] : []),
     ['trials.tsv', tsv(Object.keys(TRIAL_COLUMNS), trials.map(trialRow))], ['trials.json', JSON.stringify(describe(TRIAL_COLUMNS), null, 1)],
-    ['frames.json', JSON.stringify(describe(FRAME_HELP), null, 1)], ...trials.flatMap(trialFiles)]);
+    ['frames.json', JSON.stringify(describe(FRAME_HELP), null, 1)], ...trials.flatMap(t => trialFiles(t, sound))]);
 }
