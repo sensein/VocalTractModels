@@ -59,14 +59,14 @@ Mean difference from the recording in 36 mel bands (dB). Settings were chosen on
 | Synthesizer | 18 other items | Sentences |
 |---|---|---|
 | First version | 8.1 | 8.1 |
-| New source and noise | 7.8 | 7.5 |
-| The same with the recorded loudness | 7.3 | 7.6 |
-| Vocal fold model, driven by its control signals | 8.0 | 7.9 |
+| New source and noise | 7.8 | 7.7 |
+| The same with the recorded loudness | 7.2 | 7.7 |
+| Vocal fold model, driven by its control signals | 8.1 | 8.1 |
 
 These values rose by 0.1 to 0.4 dB when the sound events were marked again and the model refitted, and the settings were not chosen again. Before the first retracing the three newer versions were at 7.0, 6.5, and 7.1 on the items.
 
 ### From items to sentences
-Postures measured in the items, compared with the same phonemes in the sentences: correlations of 0.57 to 0.83 in vowels and 0.54 to 0.70 in consonants. The jaw's range in vowels is about half that of the items. Paths built only from item postures and articulator dynamics correlate 0.3 to 0.8 with the film. Targets learned from isolated items carry over in part, and connected speech needs reduced targets.
+Postures measured in the items, compared with the same phonemes in the sentences: correlations of 0.60 to 0.84 in vowels and 0.53 to 0.68 in consonants. The jaw's range in vowels is about half that of the items. Paths built only from item postures and articulator dynamics correlate 0.3 to 0.8 with the film. Targets learned from isolated items carry over in part, and connected speech needs reduced targets.
 
 ### Perturbations
 - **Unexpected F1 shift (+25%).** DIVA compensates 23% after 0.9 s, starting at 165 ms. State feedback control reaches 3% at most, starting at 115 ms. Task dynamics and articulatory targets do not respond. The size depends on the gains.
