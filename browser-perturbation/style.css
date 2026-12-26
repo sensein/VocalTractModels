@@ -31,3 +31,4 @@ canvas{width:100%;height:320px;display:block;border-block:1px solid var(--line);
 #bar{width:min(420px,90%);height:10px;border-radius:5px;background:var(--line);margin:20px 0 10px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--act)}
 #strip{display:flex;height:34px;align-items:center;margin:10px 0 18px}#strip i{flex:1;height:2px;background:var(--line)}#strip i.up{height:30px;background:linear-gradient(var(--heard) 50%,transparent 50%)}#strip i.dn{height:30px;background:linear-gradient(transparent 50%,var(--act) 50%)}#strip i.pr{height:14px;background:var(--soft)}
 .sess{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.sess div{flex:1 1 260px}
+#testing{background:var(--fill);border-radius:6px;padding:10px 14px;max-width:none;font-size:15px}a{color:var(--act)}
