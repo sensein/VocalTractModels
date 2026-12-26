@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Speech in an x-ray film</title>
+<meta name="claude:search" content="Interactive viewer for a 1962 x-ray film of speech. Plays 31 short utterances and two sentences with the traced vocal tract, spectrogram, formants, pitch, movement of the jaw, tongue, lips, soft palate, and larynx, and muscle activity estimated by a model, on one timeline. Has guided examples for newcomers to phonetics, a free explorer, and an about page with sources. Dark film frame beside stacked line plots.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Speech in an x-ray film</h1>
+  <nav aria-label="Pages"><a href="#guide">Guide</a><a href="#explore">Explorer</a><a href="#about">About</a></nav>
+</header>
+
+<main id="stage">
+  <section id="intro">
+    <p>In 1962, an x-ray camera in Stockholm filmed Kenneth Stevens saying 31 short nonsense words and two sentences. Here the film runs together with its sound, the movements traced from it, and the muscle activity that a model estimates. Start with an example, or open the explorer.</p>
+    <div id="lessons" role="tablist" aria-label="Guided examples"></div>
+  </section>
+
+  <div id="work">
+    <div id="left">
+      <section id="lesson" aria-live="polite">
+        <h2 id="ltitle"></h2><p id="ltext"></p><p id="lnote"></p>
+        <div class="bar"><button id="prev">Back</button><span id="lcount"></span><button id="next" class="main">Next</button></div>
+      </section>
+      <section id="choose">
+        <label for="item">Utterance</label>
+        <div class="bar"><button id="itemprev" aria-label="Previous utterance">‹</button><select id="item"></select><button id="itemnext" aria-label="Next utterance">›</button></div>
+      </section>
+      <figure>
+        <canvas id="film" role="img" aria-label="X-ray film frame with the traced outline of the vocal tract"></canvas>
+        <figcaption id="where"></figcaption>
+      </figure>
+      <div id="transport">
+        <button id="play" class="main" aria-label="Play">Play</button>
+        <button id="fback" aria-label="Back one film frame">‹</button><button id="fnext" aria-label="Forward one film frame">›</button>
+        <label class="sel"><span>Speed</span> <select id="rate" aria-label="Speed"><option value="1">Full</option><option value="0.5">Half</option><option value="0.25">Quarter</option></select></label>
+        <label class="chk"><input type="checkbox" id="loop"> Repeat</label>
+      </div>
+      <div id="filmopts">
+        <label class="chk"><input type="checkbox" id="ofilm" checked> Film</label>
+        <label class="chk"><input type="checkbox" id="ooutline" checked> Outline</label>
+        <label class="chk"><input type="checkbox" id="onames" checked> Names</label>
+        <label class="chk" id="pullbox"><input type="checkbox" id="opull"> Tongue muscles</label>
+        <button id="hold">Hold this outline</button>
+      </div>
+      <p id="loading" role="status"></p>
+    </div>
+
+    <div id="right">
+      <div id="tools">
+        <div class="bar"><span class="key film">Measured from the film</span><span class="key sound">Measured from the sound</span><span class="key model">Estimated by a model</span></div>
+        <div class="bar" id="models">
+          <label class="sel">Model <select id="A"></select></label>
+          <label class="sel">Compare with <select id="B"></select></label>
+          <label class="chk"><input type="checkbox" id="overlay" checked> Model on movement plots</label>
+        </div>
+        <p id="modeltext"></p>
+        <div class="bar">
+          <button id="zin" aria-label="Zoom in">Zoom in</button><button id="zout" aria-label="Zoom out">Zoom out</button><button id="zfit">Show all</button>
+          <label class="chk"><input type="checkbox" id="lines" checked> Event lines</label>
+          <details id="sigs"><summary>Choose signals</summary><div id="siglist"></div></details>
+        </div>
+      </div>
+      <div id="rows" tabindex="0" role="slider" aria-label="Time" aria-valuemin="0"><div id="axis"><canvas></canvas></div><div id="list"></div><div id="cursor"></div></div>
+      <p class="hint">Drag across the plots to move in time. Select the name of a signal to read what it is. Keys: Space plays, arrows step one frame, + and − zoom, [ and ] change the utterance.</p>
+    </div>
+  </div>
+
+  <section id="symbols"><h2>Speech symbols on this page</h2><p>Phonetic symbols stand for sounds, not letters. The film's items are nonsense words such as hə'tɛ, said "huh-TEH".</p><dl></dl></section>
+</main>
+
+<article id="about" hidden>
+  <h2>About this page</h2>
+  <p class="lead">The page puts three kinds of information on one clock: what the film shows, what the microphone recorded, and what a model of the speaker estimates. Colors keep them apart throughout.</p>
+
+  <h3>The film</h3>
+  <p>The film was made in 1962 at the Wenner-Gren Research Laboratory, Norrtull's Hospital, Stockholm, by Kenneth N. Stevens and Sven Öhman. The speaker is Stevens, then 38 years old, from Ontario. Contrast paint was put on the middle of his lips and tongue, and small lead pellets on the corner of the mouth and on the tongue. Joseph Perkell published detailed measurements from it in 1969.</p>
+  <p>The copy used here has 1,741 frames at 30 per second and is kept in the public dataset <a href="https://huggingface.co/datasets/satrajit/ken-stevens-xray-film">satrajit/ken-stevens-xray-film</a>. The film database report of 1994 gives 45 frames per second for the original. How the two relate is not known. No statement of copyright was found, and the rights holder is not known. The film is not part of the code of this page.</p>
+
+  <h3>How the measurements were made</h3>
+  <ul>
+    <li><b>Outline and movement:</b> an AI system traced the vocal tract in every frame with image processing programs, and checked the traces against points that it had marked itself. The median distance was 0.5 to 0.8 mm for the tongue, soft palate, throat wall, and larynx. No person has checked the tracings.</li>
+    <li><b>Lips:</b> <span id="lipnote">the lips are faint in the film. Their tracing is being corrected, so lip protrusion and anything estimated from it is provisional.</span></li>
+    <li><b>Events in the sound:</b> an AI system marked them with one written rule per event, read twice. The two readings differ by 0.3 ms for releases and 2.5 ms for closures at the median. No trained labeler has checked them.</li>
+    <li><b>Length scale:</b> 28 film pixels are taken as 1 cm, from a calibration grid at the end of the film that the database report describes as 1 cm. Two lengths compared with published anatomy give 26 and 28. All lengths carry an uncertainty of about 7%.</li>
+    <li><b>Time:</b> in this copy the sound drifts against the picture by up to 0.25 s. The delay was measured for each utterance, and the picture was moved to fit the sound. About 30 ms of uncertainty remains.</li>
+  </ul>
+
+  <h3>What the model estimates</h3>
+  <p>Muscle activity, lung pressure, and pressure in the mouth were not recorded. A model of this speaker's vocal tract, vocal folds, and muscles was adjusted until it moved and sounded like the film, and its activity is shown.</p>
+  <ul>
+    <li><b>What the film settles:</b> the pattern of tongue muscle activity across the utterances. Five solutions found from different starting points agreed on it (correlations of 0.90 to 0.99).</li>
+    <li><b>What it does not settle:</b> the overall level. Tensing opposing muscles together gives the same movement with more activity. For the jaw muscles, even the pattern is less certain (0.56 and 0.58).</li>
+    <li><b>Agreement with recordings from tongue muscles:</b> two of four published patterns appear in the model, those of the rear genioglossus and the hyoglossus. Those of the styloglossus and the front genioglossus do not. The model's tongue is a rigid body, which is a likely reason.</li>
+    <li><b>What it covers:</b> 26 of the 31 items and both sentences. The five items without a model have /i/ in the first syllable.</li>
+  </ul>
+  <p>Code for the tracing and the model is in the repository <a href="https://github.com/sensein/VocalTractModels">sensein/VocalTractModels</a>, which also holds Shinji Maeda's vocal tract model and synthesizer. The model of this film is in <a href="https://github.com/sensein/VocalTractModels/pull/8">pull request 8</a>.</p>
+
+  <h3>Sources</h3>
+  <p>Each entry was checked at its publisher, in PubMed, in a library catalog, or on the author's page.</p>
+  <div id="refs"></div>
+
+  <h3>Software</h3>
+  <p>The page is plain JavaScript without libraries. The data were prepared with Python, NumPy, SciPy, and FFmpeg, and the model runs in JAX. Typefaces: Literata by TypeTogether and Source Sans 3 by Paul D. Hunt.</p>
+  <p id="stamp"></p>
+</article>
+
+<script src="js/signals.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/refs.js"></script>
+<script src="js/media.js"></script>
+<script src="js/film.js"></script>
+<script src="js/tracks.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
