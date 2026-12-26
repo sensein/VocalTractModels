@@ -10,16 +10,16 @@ import jax, jax.numpy as jnp, numpy as np; from . import muscles as M; from .geo
 MUS = M.MUS + ['Orbicularis oris, peripheral', 'Orbicularis oris, marginal upper', 'Orbicularis oris, marginal lower', 'Mentalis', 'Levator labii superioris', 'Depressor labii inferioris', 'Risorius and buccinator']
 SH = M.SH + ['OOP', 'OOS', 'OOI', 'MEN', 'LLS', 'DLI', 'RB']; NM, NQ = 17, 9
 COORD = ['Jaw', 'Tongue front-back', 'Tongue height', 'Tip front-back', 'Tip height', 'Upper lip', 'Lower lip', 'Protrusion', 'Spreading']
-LF = jnp.array([.8, .6, .8, .6, .5, .6, .6])                                      # largest force, N
+LF = jnp.array([.8, .8, 1., .6, .5, .6, .6])                                      # largest force, N
 LK = jnp.array([.50, .35, .35, .35]); LM = jnp.array([12., 15., 25., 12.])        # N per cm, g
-LB = 2 * .9 * jnp.sqrt(LK * 1e5 * LM) / 1e5; LR = jnp.array([0., 0., .1, 0.]); S0 = .9; KRING, KCON = .06, 1.5     # S0: lip opening at rest, cm
+LB = 2 * .9 * jnp.sqrt(LK * 1e5 * LM) / 1e5; LR = jnp.array([0., 0., .1, 0.]); S0 = .9; KRING, KCON = .03, .5     # S0: lip opening at rest, cm
 #                  UL    LL   LP   SP
 DIR = jnp.array([[.10, .10, 1., -.5], [0., 0., 0., 0.], [0., 0., 0., 0.], [0., 1., .3, 0.], [-1., 0., 0., 0.], [0., -1., 0., 0.], [0., 0., -.4, 1.]])
 MASS = jnp.r_[M.MASS, LM]; KP = jnp.r_[M.KP, LK]; BP = jnp.r_[M.BP, LB]; REST = jnp.r_[M.REST, LR]
 def opening(q): return .35 + q[0] - q[6] - q[5]
 def lip_forces(q, v, a, passive=True):
     """Force (N) of the facial muscles, and of the stretched and touching lips, on all nine coordinates."""
-    s, sd = opening(q), v[0] - v[6] - v[5]; r = q[5:] - LR; g = lambda l, ld: jnp.clip(1 + .8 * l, .2, 2.) * jnp.clip(1 + ld / 40., .1, 1.5); ring = g(s - S0, sd); F = a * LF
+    s, sd = opening(q), v[0] - v[6] - v[5]; r = q[5:] - LR; g = lambda l, ld: jnp.clip(1 + .35 * l, .2, 2.) * jnp.clip(1 + ld / 40., .1, 1.5); ring = g(s - S0, sd); F = a * LF
     len_ = -DIR @ r; vel = -DIR @ v[5:]; f = (F * jnp.clip(1 + .5 * len_, .2, 1.8) * jnp.clip(1 + vel / 40., .1, 1.5)) @ DIR
     up, lo = F[1] * ring, F[2] * ring; both = .25 * (up + lo) + (KRING * (s - S0) - KCON * .03 * jax.nn.softplus(-s / .03) if passive else 0.)      # part of the ring's pull is shared by the two lips
     return jnp.concatenate([jnp.array([-(.75 * lo + both), 0., 0., 0., 0.]), f + jnp.array([.75 * up + both, .75 * lo + both, 0., 0.])])

@@ -10,7 +10,7 @@ from film.fit_geometry import LIP0; from control.utter import *; from film.audio
 FT = np.load(f'{DATA}/features.npz'); LAG_S = np.load('results/sync.npz')['lag']; EV = json.load(open('results/film_events.json')); TT = 230
 sm = lambda v: np.convolve(np.pad(v, 1, mode='edge'), [.25, .5, .25], 'valid')
 up = sm(FT['up']); up0 = np.median(up); gap = np.maximum(sm(FT['gap']) - LIP0, -.15)
-FX = np.zeros((len(up), NO)); FX[:, 0] = sm(FT['jaw']); FX[:, 1] = sm(FT['tb'][:, 0]); FX[:, 2] = sm(FT['tb'][:, 1]); FX[:, 5] = np.clip(up0 - up, -.3, .5); FX[:, 6] = .35 + FX[:, 0] - FX[:, 5] - gap; FX[:, 3] = sm(FT['tip'][:, 0]); FX[:, 4] = sm(FT['tip'][:, 1]); FX[:, 7] = np.clip(.1 + .5 * (sm(FT['lip_front']) - .83 + sm(FT['lip_front_up']) - 1.36), 0, 1.15); FX[:, 9] = np.clip(sm(FT['larynx']), -.95, .75)
+FX = np.zeros((len(up), NO)); FX[:, 0] = sm(FT['jaw']); FX[:, 1] = sm(FT['tb'][:, 0]); FX[:, 2] = sm(FT['tb'][:, 1]); FX[:, 5] = np.clip(up0 - up, -.3, .5); FX[:, 6] = .35 + FX[:, 0] - FX[:, 5] - gap; FX[:, 3] = sm(FT['tip'][:, 0]); FX[:, 4] = sm(FT['tip'][:, 1]); FX[:, 7] = np.clip(.1 + .5 * (sm(FT['lip_front']) - .85 + sm(FT['lip_front_up']) - 1.42), 0, 1.15); FX[:, 9] = np.clip(sm(FT['larynx']), -.95, .75)
 OBS = [0, 1, 2, 3, 4, 5, 6, 9, 7]; TOL = np.array([.05, .12, .12, .15, .15, .08, .08, .15, .05, .12])          # lip protrusion: mean of the front edges of both lips, .1 at the median of the vowels
 Y, FS = load()
 def spec(e, lag, use_posture=True):

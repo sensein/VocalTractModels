@@ -5,21 +5,22 @@ from control.utter import *; from control.muscle import *; from film.paths impor
 k = jax.random.PRNGKey(0); np.set_printoptions(precision=3, suppress=True, linewidth=170); OFF = dict(aud=0., som=0., tac=0.); r3 = lambda v: np.round(np.array(v, float), 3).tolist()
 def save(n, d): p = pathlib.Path('results/muscle_control.json'); R = json.load(open(p)) if p.exists() else {}; R[n] = d; json.dump(R, open(p, 'w'), indent=0, default=float)
 y11 = lambda x: jnp.r_[jnp.array(x)[:NO], 0.]
-def film(part, n):
+def film(part, n, only=None):
     from film.fit_controller import EV, LAG_S, spec, TT, OBS
     z = jnp.zeros((TT, M.NQ)); f = jnp.zeros(TT); G = G0._replace(som=.04); R = []
-    for i in range(part, 26, n):
-        S, x0, m = spec(EV[i], LAG_S[i]); w = slice(20, m['vend']); d = lambda x: np.sqrt(((np.array(x)[w][:, OBS] - m['x'][w][:, OBS]) ** 2).mean(0)); u, S2, h = learn_m(S, jnp.tile(posture_cmd(y11(x0)), (TT, 1)), x0, n=60, film=True, g=G); o = run_m('DIVA', S2, u, x0, z, f, k, G); ff = run_m('DIVA', S2, u, x0, z, f, k, G._replace(**OFF)); r = dict(item=EV[i]['item'], rms=r3(d(o['x'])), rms_ff=r3(d(ff['x'])), F=r3(score(S, o)['F']), F_ff=r3(score(S, ff)['F']))
+    for i in (only or range(part, 26, n)):
+        S, x0, m = spec(EV[i], LAG_S[i]); w = slice(20, m['vend']); d = lambda x: np.sqrt(((np.array(x)[w][:, OBS] - m['x'][w][:, OBS]) ** 2).mean(0)); u, S2, h = learn_m(S, jnp.tile(posture_cmd(y11(x0)), (TT, 1)), x0, n=100, film=True, g=G); o = run_m('DIVA', S2, u, x0, z, f, k, G); ff = run_m('DIVA', S2, u, x0, z, f, k, G._replace(**OFF)); r = dict(item=EV[i]['item'], rms=r3(d(o['x'])), rms_ff=r3(d(ff['x'])), F=r3(score(S, o)['F']), F_ff=r3(score(S, ff)['F']))
+        keep = lambda q: {n: np.array(q[n], 'f4') for n in ('x', 'F', 'p', 'av', 'af', 'ah') + (('act', 'y') if 'act' in q else ('u',))}; laws = dict(DIVA=keep(ff))
         for law in ('SFC', 'TD', 'ART'):
-            q = run_m(law, S2, u, x0, z, f, k, G0); q0 = run(law, S, S.xref, x0, jnp.zeros((TT, 13)), f, k, G0); r[law] = dict(muscle=r3(d(q['x'])), position=r3(d(q0['x'])), F=r3(score(S, q)['F']), F_position=r3(score(S, q0)['F']))
-        r['trials'] = [r3(h[j]['F']) for j in (0, 5, 10, 20, 40, 59)]; R.append(r); pickle.dump(dict(u=np.array(u), act=np.array(ff['act']), y=np.array(ff['y']), x=np.array(ff['x']), film=m['x'], vend=m['vend'], ir=m['ir'], ic=m['ic'], F=np.array(ff['F'])), open(f'{DATA}/mc_{i}.pkl', 'wb')); print(r['item'], r['rms_ff'], r['F_ff'], flush=True)
-    json.dump(R, open(f'{DATA}/mc_film_{part}.json', 'w'))
+            q = run_m(law, S2, u, x0, z, f, k, G0); q0 = run(law, S, S.xref, x0, jnp.zeros((TT, 13)), f, k, G0); laws[law], laws[law + ' position'] = keep(q), keep(q0); r[law] = dict(muscle=r3(d(q['x'])), position=r3(d(q0['x'])), F=r3(score(S, q)['F']), F_position=r3(score(S, q0)['F']))
+        r['trials'] = [r3(d(h[j]['x']).mean()) for j in (0, 5, 10, 20, 40, 60, 80, 99)]; R.append(r); pickle.dump(dict(laws=laws, item=EV[i]['item'], t0=m['t0'], lag=m['lag'], u=np.array(u), act=np.array(ff['act']), y=np.array(ff['y']), x=np.array(ff['x']), film=m['x'], vend=m['vend'], ir=m['ir'], ic=m['ic'], F=np.array(ff['F'])), open(f'{DATA}/mc_{i}.pkl', 'wb')); print(r['item'], r['rms_ff'], r['F_ff'], flush=True)
+    json.dump(R, open(f'{DATA}/mc_film_{part}{"_p" if only else ""}.json', 'w'))
 def join():
-    from film.fit_controller import OBS, EV; R = [r for q in sorted(pathlib.Path(DATA).glob('mc_film_*.json')) for r in json.load(open(q))]; P = json.load(open('results/film_fit_film.json')); med = lambda v: np.median(np.array(v), 0).round(3).tolist(); A = {}
+    from film.fit_controller import OBS, EV; R = list({r['item']: r for q in sorted(pathlib.Path(DATA).glob('mc_film_*.json'), key=lambda q: '_p' in q.name) for r in json.load(open(q))}.values()); P = json.load(open('results/film_fit_film.json')); med = lambda v: np.median(np.array(v), 0).round(3).tolist(); A = {}
     out = dict(articulators=[NAMES[i] for i in OBS], n=len(R), DIVA=dict(muscle=med([r['rms_ff'] for r in R]), position=med([r['rms_ff'] for r in P]), F=med([r['F_ff'] for r in R]), F_position=med([r['F_ff'] for r in P])), **{l: {q: med([r[l][q] for r in R]) for q in R[0]['SFC']} for l in ('SFC', 'TD', 'ART')})
     for i in range(26):
         q = pickle.load(open(f'{DATA}/mc_{i}.pkl', 'rb')); n = EV[i]['item']; v = n[1] if n[1] != 'ə' else n[4]; a, b = (20, q['ic'] - 8) if n[1] != 'ə' else (q['ir'] + 14, q['vend'] - 6); A.setdefault(v, []).append(q['act'][a:max(b, a + 5)].mean(0)); C = n[-1] if n[1] != 'ə' else n[3]; A.setdefault('closure ' + C, []).append(q['act'][q['ic'] - 2:q['ir']].mean(0))
-    out['activation_pct'] = {v: dict(zip(M.SH, (100 * np.mean(a, 0)).round(1).tolist())) for v, a in A.items()}; save('film', out); print(json.dumps(out, ensure_ascii=False))
+    out['activation_pct'] = {v: dict(zip(M.SH, (100 * np.mean(a, 0)).round(1).tolist())) for v, a in A.items()}; out['trials'] = dict(at=[1, 6, 11, 21, 41, 61, 81, 100], mean_rms=np.median([r['trials'] for r in R], 0).round(3).tolist()); save('film', out); print(json.dumps(out, ensure_ascii=False))
 def steady(v='E', T=240):
     S, St, e = cv('d', v); f = lambda a, i: jnp.tile(a[i][None], (T,) + (1,) * (a.ndim - 1)); i = e['T'] - 5; mk = lambda s: s._replace(F=f(s.F, i), wF=jnp.ones(T), c=f(s.c, i), wc=f(s.wc, i) * (1. if s is St else 0.), lar=f(s.lar, i), xref=f(s.xref, i)); x0 = np.array(e['x0']); x0[:NO] = posture(v); x0[12] = 8.; return mk(S), mk(St), jnp.array(x0), T
 def settle(S, x0, T, u=None):
@@ -62,4 +63,4 @@ def spread():
     from control.forward import truth; J = jax.jit(truth); out = {}
     for v in ('i', 'I', 'E', 'ae', 'a', 'U', 'u'): x = jnp.array(posture(v)); a, b = [np.array(J(jnp.r_[x, s]))[:3] for s in (0., .3)]; out[v] = (100 * np.expm1(b - a)).round(1).tolist()
     print('formant change (%) for 3 mm of spreading', out); save('spread', out)
-if __name__ == '__main__': a = sys.argv[1:]; film(int(a[1]), int(a[2])) if a[0] == 'film' else dict(join=join, shift=shift, adapt=adapt, load=load, spread=spread)[a[0]]()
+if __name__ == '__main__': a = sys.argv[1:]; film(int(a[1]), int(a[2]), [int(q) for q in a[3].split(',')] if len(a) > 3 else None) if a[0] == 'film' else dict(join=join, shift=shift, adapt=adapt, load=load, spread=spread)[a[0]]()

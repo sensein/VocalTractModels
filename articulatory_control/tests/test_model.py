@@ -34,3 +34,12 @@ def test_lungs_follow_target():
 def test_muscles_pull_the_right_way():
     from vt import muscles as M; q0 = M.REST; rest = np.array(M.run(jnp.full((200, 10), 0.), q0))[-1]; end = lambda **k: np.array(M.run(jnp.tile(jnp.array([k.get(s, 0.) for s in M.SH]), (200, 1)), q0))[-1] - rest
     assert abs(rest - np.array(q0)).max() < .05 and end(GGp=.3)[1] > .1 and end(GGp=.3)[2] > .1 and end(HG=.3)[2] < -.1 and end(SG=.3)[1] < -.05 and end(SG=.3)[2] > .1 and end(SL=.3)[4] > .1 and end(JO=.3)[0] > .1 and end(JC=.3)[0] < -.1
+
+
+def test_facial_muscles():
+    from control import muscle as C; M = C.M; y = jnp.r_[jnp.array(NEUTRAL)[:10], 0.]; a = C.posture_cmd(y)[:M.NM]
+    assert float(jnp.abs(M.static(y[C.IQ], a)).max()) < .05                                   # a posture can be held
+    go = jax.jit(jax.vmap(lambda u: jax.lax.scan(lambda s, _: (M.step(s, u), None), (M.REST, jnp.zeros(M.NQ), jnp.zeros(M.NM)), None, length=100)[0][0]))
+    K = [None, 'OOP', 'RB', 'OOS', 'DLI']; R = go(jnp.stack([jnp.zeros(M.NM).at[M.SH.index(i)].set(.5) if i else jnp.zeros(M.NM) for i in K])); rest = lambda i: R[K.index(i)]
+    r = rest(None); assert rest('OOP')[7] > r[7] + .3 and rest('RB')[8] > r[8] + .2 and rest('OOP')[8] < r[8]      # protrusion, spreading, corners in
+    assert M.opening(rest('OOS')) < M.opening(r) and M.opening(rest('DLI')) > M.opening(r)       # closing and opening

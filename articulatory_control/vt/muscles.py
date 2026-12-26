@@ -4,7 +4,7 @@ Five coordinates of the tract model (jaw opening, tongue body x and y relative t
 on passive springs. Ten muscles pull along lines set by their attachments, measured on the film where bone is visible (chin, hyoid) and
 estimated where it is not (styloid). Force grows with activation and with stretch, and falls with shortening speed. The tongue body is a rigid
 disk here, so the way real tongue tissue keeps its volume enters only as a fixed sideways part of the pull (`squeeze`). Tongue mass (160 g)
-is from Payan and Perrier's model papers, and force size (up to 4 N per tongue muscle) is set to be of the order of theirs (1 to 4 N).
+is from the tongue model of Gérard, Wilhelms-Tricarico, Perrier, and Payan (arXiv physics/0606148), and force size (up to 4 N per tongue muscle) is set to be of the order of theirs (1 to 4 N).
 Units: cm, g, s; forces in N (1 N = 1e5 dyn)."""
 import jax, jax.numpy as jnp, numpy as np; from .geometry import *
 MUS = ['Genioglossus, posterior', 'Genioglossus, anterior', 'Styloglossus', 'Hyoglossus', 'Mylohyoid', 'Superior longitudinal', 'Inferior longitudinal', 'Transverse', 'Jaw closers', 'Jaw openers']

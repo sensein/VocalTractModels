@@ -9,12 +9,13 @@ if __name__ == '__main__':
         w = csv.writer(f); w.writerow('frame,time_s,jaw_opening_cm,lip_gap_cm,upper_lip_front_cm,lower_lip_front_cm,tongue_body_x_cm,tongue_body_y_cm,tongue_tip_x_cm,tongue_tip_y_cm,larynx_height_cm,hyoid_height_cm,velum_port_cm,velum_port,closure_from_sound'.split(','))
         for k in range(N):
             P = (OL.TP[k][:OL.NT[k]] - O) * [1, -1] / 28; e = P[np.argmax(P @ [1, .7])]; c = int(OL.T['closure'][k]); w.writerow([k + S0, f'{(k + S0) / FPS:.3f}'] + [f'{v:.3f}' for v in (F['jaw'][k], g[k], up[k], lo[k], *F['tb'][k], *e, F['larynx'][k], F['hy'][k], OPEN[k])] + ['open' if OPEN[k] >= .1 else 'uncertain' if OPEN[k] >= .03 else 'shut', ['', 'back', 'front', 'both'][c]])
-    n = 0
+    n = 0; SE = {('tongue', 1): .65, ('tongue', 0): 1.4, ('velum', 1): .7, ('rear_pharyngeal_wall', 1): .75, ('epiglottis', 1): 1.5, ('epiglottis', 0): 1.5, ('velum', 0): 2.1}          # mm: 68% of marked points lie closer than this, by structure and visibility
+    lip = [np.vstack([OL.LIPS[j][k] for j in range(3)]) for k in range(N)]
     with gzip.open(out / 'outline.csv.gz', 'wt', newline='') as f:
-        w = csv.writer(f); w.writerow('frame,structure,part,point,x_px,y_px,seen'.split(','))
+        w = csv.writer(f); w.writerow('frame,structure,part,point,x_px,y_px,seen,se_mm'.split(','))
         for k in range(N):
             cnt = {}
             for nm, P, seen in OL.parts(k):
                 a = NAME[nm]; cnt[a] = cnt.get(a, 0) + 1; st = 3 if a == 'rear_pharyngeal_wall' else 2 if a in ('velum', 'lips_and_chin') and len(P) > 12 else 1; Q = raw(P, k); s = np.broadcast_to(np.asarray(seen, bool), (len(P),)) if np.ndim(seen) else np.full(len(P), bool(seen))
-                for i, j in enumerate(range(0, len(P), st)): w.writerow([k + S0, a, cnt[a], i + 1, f'{Q[j, 0]:.1f}', f'{Q[j, 1]:.1f}', int(s[j])]); n += 1
+                for i, j in enumerate(range(0, len(P), st)): w.writerow([k + S0, a, cnt[a], i + 1, f'{Q[j, 0]:.1f}', f'{Q[j, 1]:.1f}', int(s[j]), f"{OL.Q['se'][k][np.hypot(*(lip[k] - P[j]).T).argmin()] / 2.8:.2f}" if a == 'lips_and_chin' else SE.get((a, int(s[j])), '')]); n += 1
     print(n, 'outline points')
