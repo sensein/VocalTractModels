@@ -1,7 +1,7 @@
 /* Microphone, headphones, and the worklet. */
-import { NF } from '../dsp/engine.js?v=ab72a07';
-import { makeProbe, measureDelay } from '../dsp/delay.js?v=ab72a07';
-import { engineTrial } from './design.js?v=ab72a07';
+import { NF } from '../dsp/engine.js?v=993bd76';
+import { makeProbe, measureDelay } from '../dsp/delay.js?v=993bd76';
+import { engineTrial } from './design.js?v=993bd76';
 
 const pause = ms => new Promise(r => setTimeout(r, ms));
 export class AudioIO {
@@ -19,7 +19,7 @@ export class AudioIO {
     let err; for (const r of [rate, null, s.sampleRate]) { if (r === undefined) continue; try { this.ctx = make(r); this.ctx.createMediaStreamSource(this.stream).disconnect(); err = null; break; } catch (e) { err = e; await this.ctx?.close?.(); this.ctx = null; } }
     if (err) { await this.stop(); throw err; }
     if (this.ctx.sampleRate < 40000) { const r = this.ctx.sampleRate; await this.stop(); throw new Error(`The audio device runs at ${r} Hz, as Bluetooth headsets do in calls. Use wired headphones and a wired or built-in microphone.`); }
-    await this.ctx.audioWorklet.addModule(new URL('../worklet/processor.js?v=ab72a07', import.meta.url).href);
+    await this.ctx.audioWorklet.addModule(new URL('../worklet/processor.js?v=993bd76', import.meta.url).href);
     this.node = new env.AudioWorkletNode(this.ctx, 'perturb', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit', processorOptions: { config } });
     this.node.port.onmessage = m => this.message(m.data);
     this.node.onprocessorerror = () => this.fail('The audio code stopped with an error. Reload the page.');

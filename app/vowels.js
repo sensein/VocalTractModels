@@ -1,8 +1,8 @@
 /* Shifts of F1 and F2 toward the neighboring vowels of the speaker, after
  * Niziolek and Guenther (2013): the same distance in mels toward each neighbor,
  * along the line from the speaker's own vowel to it. */
-import { NF } from '../dsp/engine.js?v=ab72a07';
-import { track, median } from './results.js?v=ab72a07';
+import { NF } from '../dsp/engine.js?v=993bd76';
+import { track, median } from './results.js?v=993bd76';
 export const mel = f => 1127.01048 * Math.log(1 + f / 700), hz = m => (Math.exp(m / 1127.01048) - 1) * 700;
 export const VOWELS = { ih: { word: 'bid', symbol: 'ɪ' }, eh: { word: 'bed', symbol: 'ɛ' }, ae: { word: 'bad', symbol: 'æ' } };
 /* Averages for men from Peterson and Barney (1952), used only to show a design before the speaker's own vowels are known. */

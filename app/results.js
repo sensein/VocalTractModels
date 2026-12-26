@@ -1,7 +1,7 @@
 /* Quality and results of a session in the page, in the measures of
  * analysis/analyze.py. test/results.test.js compares the two. */
-import { NF } from '../dsp/engine.js?v=ab72a07';
-import { HarmonicFormants, toRate, preemph } from './harmonic.js?v=ab72a07';
+import { NF } from '../dsp/engine.js?v=993bd76';
+import { HarmonicFormants, toRate, preemph } from './harmonic.js?v=993bd76';
 const MEL = 1127.01048, DT = .005, PRE = .3, POST = .9, rest = () => new Promise(r => setTimeout(r));
 const fin = a => a.filter(Number.isFinite), mean = a => { const b = fin(a); return b.length ? b.reduce((s, v) => s + v, 0) / b.length : NaN; };
 export const median = a => { const b = fin(a).sort((p, q) => p - q), n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : NaN; };

@@ -1,7 +1,7 @@
 /* Formants from the amplitudes of the harmonics (discrete all-pole modeling,
  * El-Jaroudi and Makhoul, 1991), as in analysis/harmonic_formants.py. Ordinary
  * linear prediction pulls F1 toward the nearest harmonic and distorts responses. */
-import { RootFinder } from '../dsp/formants.js?v=ab72a07';
+import { RootFinder } from '../dsp/formants.js?v=993bd76';
 const RATE = 16000, TOP = RATE / 2 * .95, W = 2 * Math.PI;
 
 /* Samples a to b (at the new rate) of x, by windowed-sinc interpolation; the rest stays zero. */

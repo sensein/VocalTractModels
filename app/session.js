@@ -1,8 +1,8 @@
 /* A session: settings, calibration, and trials, and their export. FORMAT.md
  * describes the files. */
-import { FRAME_FIELDS, NF } from '../dsp/engine.js?v=ab72a07';
-import { wav, zip, tsv } from './files.js?v=ab72a07';
-import { limiting } from './results.js?v=ab72a07';
+import { FRAME_FIELDS, NF } from '../dsp/engine.js?v=993bd76';
+import { wav, zip, tsv } from './files.js?v=993bd76';
+import { limiting } from './results.js?v=993bd76';
 export const FORMAT = 'browser-perturbation session', VERSION = 1;
 
 export const TRIAL_COLUMNS = {

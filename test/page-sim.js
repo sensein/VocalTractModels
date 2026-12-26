@@ -1,10 +1,10 @@
 /* The page with a simulated speaker in place of microphone and headphones, for
  * trying and checking it:  index.html?simulate   The speaker opposes 35% of a
  * shift after about 110 ms. Sound is computed in real time and not played. */
-import { fakeAudio } from './fake-audio.js?v=ab72a07';
-import { Speaker } from './speaker.js?v=ab72a07';
+import { fakeAudio } from './fake-audio.js?v=993bd76';
+import { Speaker } from './speaker.js?v=993bd76';
 export function install(S) {
-  const $ = id => document.getElementById(id), sp = new Speaker({ gain: .35, gainF0: .35, noise: 3e-4 }), text = id => $(id).textContent; let next = 0, was = '', vow = false;
+  const $ = id => document.getElementById(id), sp = new Speaker({ gain: .35, gainF2: .35, gainF0: .35, noise: 3e-4 }), text = id => $(id).textContent; let next = 0, was = '', vow = false;
   const talk = () => { if (sp.n >= next) { sp.finish(); sp.utter(80, 900); next = sp.n + 60000; } };
   const { env } = fakeAudio(h => {
     sp.leak = /^(Playing sweeps|Searching)/.test(text('delayout')) && S.busy && !S.running && document.activeElement?.id !== 'leak' ? .3 : 0;

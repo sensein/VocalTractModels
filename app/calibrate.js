@@ -2,7 +2,7 @@
  * the words or vowels of the task. The engine itself runs over the recording
  * with several prediction orders, and the order with the least spread of F1 and
  * F2 within the productions is kept. */
-import { Engine, NF } from '../dsp/engine.js?v=ab72a07';
+import { Engine, NF } from '../dsp/engine.js?v=993bd76';
 export const VOICES = {
   low: { label: 'Low (most men)', order: 17, orders: [15, 17, 19], prior: [591, 1314], f0: [70, 260] },
   high: { label: 'High (most women)', order: 15, orders: [13, 15, 17], prior: [675, 1392], f0: [130, 420] },
