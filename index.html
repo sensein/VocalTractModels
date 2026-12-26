@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditory perturbation of speech</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Auditory perturbation of speech</h1>
+  <p id="line">Audio is off</p>
+  <button id="panic" class="stop" disabled>Mute</button>
+</header>
+<nav id="steps" aria-label="Steps">
+  <button data-step="setup" aria-current="true">Set-up</button><button data-step="voice">Voice</button><button data-step="listen">Listen</button><button data-step="design">Design</button><button data-step="run">Run</button><button data-step="data">Data</button>
+</nav>
+<main>
+<p id="testing"><strong>Research tool in testing.</strong> Use it with closed headphones at a low level. Sound stays on this device. <a href="https://github.com/sensein/VocalTractModels/tree/browser-perturbation/browser-perturbation">Code and documentation</a></p>
+<p id="msg" role="alert" hidden></p>
+
+<section id="setup">
+  <h2>Audio</h2>
+  <p>Sound is processed and stored on this device only. Nothing is uploaded.</p>
+  <div class="fields">
+    <label>Microphone <select id="input"><option value="">Default</option></select></label>
+    <label>Headphones <select id="output"><option value="">Default</option></select></label>
+  </div>
+  <label class="tick"><input type="checkbox" id="phones"> Closed headphones are on, connected by wire. Loudspeakers would feed the voice back into the microphone, and Bluetooth adds a delay too long for this method.</label>
+  <button id="start" class="main" disabled>Start audio</button>
+  <div id="devinfo" class="facts" hidden></div>
+
+  <h2>Delay of this device</h2>
+  <p>Hold one earpiece against the microphone, or connect output to input with a cable, and start the test. It plays 12 short sweeps in 5 seconds. The result is the delay of the microphone, headphones, browser, and operating system together. Take the headphones off your ears for this test.</p>
+  <div class="row"><button id="delay" disabled>Measure delay</button><button id="leak" disabled>Check for leakage</button></div>
+  <p id="delayout" class="out"></p>
+  <p class="note">Leakage: wear the headphones as in the experiment. The page plays the same sweeps, quietly, and looks for them in the microphone.</p>
+
+  <h2>Sound level</h2>
+  <p>The output starts low. Raise it in small steps while speaking, until your voice in the headphones is clear and comfortable.</p>
+  <div class="row"><button id="down" disabled>Lower</button><output id="gain">-30 dB</output><button id="up" disabled>Raise</button></div>
+  <details>
+    <summary>Calibration with a sound level meter (optional)</summary>
+    <p>Without it, levels are known only relative to full scale. Place the meter at the earpiece, play the noise, and enter the reading. The page then limits its output to the level below.</p>
+    <div class="fields"><button id="calnoise" disabled>Play noise for 6 s</button><label>Reading, dB(A) <input id="spl" type="number" min="20" max="110" step="0.5"></label><label>Largest level allowed, dB(A) <input id="splmax" type="number" min="50" max="90" value="85"></label></div>
+    <p id="splout" class="out"></p>
+  </details>
+</section>
+
+<section id="voice" hidden>
+  <h2>Settings for this speaker</h2>
+  <p>The page records two seconds of silence and then eight seconds of the words of the design. It sets the level threshold, the pitch range, and the formant tracker from them.</p>
+  <div class="fields">
+    <label>Participant code <input id="who" value="01" maxlength="20" autocomplete="off"></label>
+    <label>Voice <select id="kind"></select></label>
+  </div>
+  <p id="calprompt" class="prompt small">Say the words of the design several times, and hold each vowel for about a second.</p>
+  <button id="cal" class="main" disabled>Record</button>
+  <p id="calout" class="out"></p>
+  <details id="advanced"><summary>Values in use</summary>
+    <div class="fields" id="cfg"></div>
+    <button id="apply" disabled>Use these values</button>
+  </details>
+</section>
+
+<section id="listen" hidden>
+  <h2>Try the shifts</h2>
+  <p>Speak and move the controls. This does not record.</p>
+  <div class="fields sliders">
+    <label>F1 <output id="o1">0%</output><input id="s1" type="range" min="-40" max="50" step="1" value="0"></label>
+    <label>F2 <output id="o2">0%</output><input id="s2" type="range" min="-30" max="30" step="1" value="0"></label>
+    <label>Pitch <output id="o3">0 cents</output><input id="s3" type="range" min="-400" max="400" step="10" value="0"></label>
+    <label>Heard <select id="hear"><option value="voice">Voice</option><option value="voice+noise">Voice with noise</option><option value="noise">Noise only</option><option value="speech-noise">Noise that follows the voice</option><option value="silent">Silence</option></select></label>
+  </div>
+  <div class="row"><button id="hearon" class="main" disabled>Start listening</button><button id="zero">No shift</button></div>
+  <canvas id="plot" height="320" role="img" aria-label="Produced and heard formants and pitch over the last five seconds"></canvas>
+  <p class="key"><span class="k1">Produced</span> <span class="k2">Heard</span> <span class="k3">Pitch, right scale</span></p>
+</section>
+
+<section id="design" hidden>
+  <h2>Design</h2>
+  <div class="fields"><label>Start from <select id="preset"></select></label><label>Design file <input id="dfile" type="file" accept=".json,application/json"></label></div>
+  <div class="fields" id="dform"></div>
+  <p id="dsum" class="out"></p>
+  <div id="strip" aria-hidden="true"></div>
+  <button id="dsave">Save design file</button>
+</section>
+
+<section id="run" hidden>
+  <div id="stage"><p id="phase"></p><p class="prompt" id="prompt">Ready</p><div id="bar"><i></i></div><p id="hint"></p></div>
+  <div class="row"><button id="go" class="main" disabled>Start</button><button id="pause" disabled>Pause</button><button id="end" disabled>End session</button><label class="tick"><input type="checkbox" id="auto" checked> Go on by itself</label></div>
+  <p id="ready" class="out"></p>
+</section>
+
+<section id="data" hidden>
+  <h2>Sessions on this device</h2>
+  <p>Each download is one ZIP file with the produced and heard sound, the measurements, and all settings. <code>analysis/analyze.py</code> reads it.</p>
+  <div id="sessions"></div>
+</section>
+</main>
+<script type="module" src="app/main.js"></script>
+</body>
+</html>
