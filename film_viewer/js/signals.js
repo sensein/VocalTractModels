@@ -5,10 +5,10 @@ const GROUPS = [
   { id: 'move', name: 'Movement', src: 'film' },
   { id: 'voice', name: 'Breathing and voice', src: 'model' },
   { id: 'tongue', name: 'Jaw and tongue muscles', src: 'model' },
-  { id: 'face', name: 'Lip muscles (provisional)', src: 'model' }];
+  { id: 'face', name: 'Lip muscles', src: 'model' }];
 
 /* top of each muscle's scale, % */
-const TOP = { SG: 75, HG: 75, MH: 60, SL: 100, IL: 60, TV: 75 };
+const TOP = { OOP: 50, DLI: 60, SG: 75, HG: 75, MH: 60, SL: 100, IL: 60, TV: 75 };
 const SIGNALS = [
   { id: 'spec', g: 'sound', name: 'Spectrogram', unit: 'kHz', h: 132, src: 'sound', kind: 'spec',
     text: 'Energy in the sound at each moment, from low frequencies at the bottom to 5 kHz at the top. Vowels show dark bands, called formants (F1, F2, F3). They are resonances of the space between the vocal folds and the lips, so they move when the tongue, jaw, or lips move. A stop consonant shows a gap and then a thin vertical burst.',
@@ -22,9 +22,9 @@ const SIGNALS = [
   { id: 'level', g: 'sound', name: 'Level', unit: 'dB', h: 48, src: 'sound', lo: -45, hi: 2, d: 0, get: u => [line(u.sound, 'level')],
     text: 'Loudness of the sound, relative to the loudest moment of the film.', how: 'Mean power in a 10 ms window. The recording level is not known, so only differences carry information.' },
 
-  mv('lip_gap_cm', 'Lip opening (provisional)', -.35, 1.8, 'Distance between the lips. It reaches zero when the lips close for /p/, /b/, and /m/.', 'Negative values mean that the traced lips overlap, because soft tissue is pressed flat. The lips are faint on the film and are being traced again, so these values will change.'),
-  { id: 'lipfront', g: 'move', name: 'Lip protrusion (provisional)', unit: 'cm', h: 44, src: 'film', lo: .5, hi: 1.95, d: 2, get: u => [film(u, 'upper_lip_front_cm', 'upper'), film(u, 'lower_lip_front_cm', 'lower', 1)],
-    text: 'How far forward the lips reach. They push forward in rounded vowels such as /u/. Solid: upper lip. Dotted: lower lip.', how: 'The lips are faint on the film and are being traced again, so these values will change.' },
+  mv('lip_gap_cm', 'Lip opening', -.35, 2.1, 'Distance between the lips. It reaches zero when the lips close for /p/, /b/, and /m/.', 'Negative values mean that the traced lips overlap, because soft tissue is pressed flat.'),
+  { id: 'lipfront', g: 'move', name: 'Lip protrusion', unit: 'cm', h: 44, src: 'film', lo: .3, hi: 2.3, d: 2, get: u => [film(u, 'upper_lip_front_cm', 'upper'), film(u, 'lower_lip_front_cm', 'lower', 1)],
+    text: 'How far forward the lips reach. They push forward in rounded vowels such as /u/. Solid: upper lip. Dotted: lower lip.', how: 'The front of the lips is faint on the film. In test frames, the trace was within 0.2 mm of points marked by the AI system at the median, and within 0.7 mm in nine frames of ten.' },
   mv('jaw_opening_cm', 'Jaw opening', 0, 1.6, 'How far the lower jaw has dropped. It opens most in low vowels such as /ɑ/.', 'The jaw is bone and shows clearly, so this is the most certain movement.'),
   mv('tongue_body_y_cm', 'Tongue height', -1.1, 1.25, 'Height of the body of the tongue. High in /i/ and /u/ and in /k/ and /g/, low in /ɑ/.', 'Position of a model tongue fitted to the traced outline, relative to a neutral position.'),
   mv('tongue_body_x_cm', 'Tongue front to back', -1.6, .4, 'Position of the body of the tongue along the mouth. Up on this plot is toward the lips. Front in /i/, back in /ɑ/.', 'Position of a model tongue fitted to the traced outline, relative to a neutral position.'),

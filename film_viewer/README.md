@@ -33,5 +33,5 @@ In Chromium: frames match the film, 399 displayed movement values and their fram
 
 ## Limits
 - An AI system made the tracings and the sound marks. No person has checked them.
-- The lips are being traced again. Lip opening, lip protrusion, and the lip muscles are provisional.
+- The film does not show the corners of the mouth, so the muscles that spread the lips are not constrained by it.
 - Muscle activity, lung pressure, and pressure in the mouth are model estimates, not recordings.
