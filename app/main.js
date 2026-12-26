@@ -1,65 +1,100 @@
-import { AudioIO } from './audio.js';
-import { VOICES, calibrate } from './calibrate.js';
-import { PRESETS, trials as makeTrials, check, needsPitch } from './design.js';
-import { assemble, exportZip } from './session.js';
-import * as store from './store.js';
+import { AudioIO, findShortest } from './audio.js?v=9f8351f';
+import { VOICES, calibrate } from './calibrate.js?v=9f8351f';
+import { PRESETS, trials as makeTrials, check, needsPitch } from './design.js?v=9f8351f';
+import { assemble, exportZip } from './session.js?v=9f8351f';
+import { Meter } from './meter.js?v=9f8351f';
+import { analyze, summary as tally, trialLevel, chart, REASONS } from './results.js?v=9f8351f';
+import * as store from './store.js?v=9f8351f';
 
-const $ = id => document.getElementById(id), clone = o => JSON.parse(JSON.stringify(o)), sleep = ms => new Promise(r => setTimeout(r, ms));
-const S = { io: new AudioIO(), gain: -30, voice: 'low', cfg: { order: 17, prior: [591, 1314], thresholdDb: -45, f0Floor: 70, f0Ceil: 260, lookaheadMs: 0, winMs: 20, liftMs: -0.65, analysisHz: 16000, levelMatch: true },
-  design: clone(PRESETS['F1 within trials']), cal: null, delay: null, leak: null, spl: null, session: null, busy: false, frames: [], noiseDb: -40, listening: false };
+const $ = id => document.getElementById(id), clone = o => JSON.parse(JSON.stringify(o)), sleep = ms => new Promise(r => setTimeout(r, ms)), QUIET = -30;
+const S = { io: new AudioIO(), gain: QUIET, levelSet: false, muted: false, voice: 'low', cfg: { order: 17, prior: [591, 1314], thresholdDb: -45, f0Floor: 70, f0Ceil: 260, lookaheadMs: 0, winMs: 20, liftMs: -0.65, analysisHz: 16000, levelMatch: true },
+  design: clone(PRESETS['F1 within trials']), cal: null, delay: null, leak: null, search: null, spl: null, session: null, running: false, busy: false, frames: [], noiseDb: -40, listening: false, hearing: false };
 globalThis.bp = S;                                          // for inspection in the console
 
-const say = (t, warn = true) => { const m = $('msg'); m.hidden = !t; m.textContent = t ?? ''; if (t && !warn) m.style.borderColor = m.style.color = 'inherit'; else m.style.borderColor = m.style.color = ''; };
+const say = (t, warn = true) => { const m = $('msg'); m.hidden = !t; m.textContent = t ?? ''; m.classList.toggle('info', !!t && !warn); };
 const guard = f => async (...a) => { say(''); try { await f(...a); } catch (e) { say(e.message || String(e)); } };
-const live = () => !!S.io.node;
+const live = () => !!S.io.node, meter = new Meter([...document.querySelectorAll('[data-meter]')]), el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const row = (cells, head = true) => { const r = el('tr'); cells.forEach((c, i) => { const d = el(i || !head ? 'td' : 'th', c); if (!i && head) d.scope = 'row'; r.append(d); }); return r; }, sign = v => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(0)}`, clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+/* Fills a progress bar over ms. */
+const bar = (id, ms) => { const i = $(id).firstElementChild, t0 = performance.now(), k = setInterval(() => { i.style.width = `${Math.min(100, (performance.now() - t0) / ms * 100)}%`; }, 50); return () => { clearInterval(k); i.style.width = '0'; }; };
 
 // ---------------------------------------------------------------- steps
 function show(step) {
   for (const b of $('steps').children) b.setAttribute('aria-current', b.dataset.step === step);
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== step;
-  if (step !== 'listen') stopListening(); if (step === 'data') sessions(); if (step === 'run') readiness(); if (step === 'design') drawDesign(); if (step === 'voice') drawConfig();
+  if (step !== 'listen') stopListening(); if (step !== 'setup') hear(false); if (step === 'data') sessions(); if (step === 'run') readiness(); if (step === 'design') drawDesign(); if (step === 'voice') drawConfig();
 }
 $('steps').onclick = e => { if (e.target.dataset.step && !S.busy) { say(''); show(e.target.dataset.step); } };
 
-// ---------------------------------------------------------------- set-up
+// ---------------------------------------------------------------- setup
 async function devices() {
-  try { const { inputs, outputs } = await AudioIO.devices(); for (const [id, l] of [['input', inputs], ['output', outputs]]) { const was = $(id).value; $(id).replaceChildren(new Option('Default', ''), ...l.filter(d => d.deviceId && d.deviceId !== 'default').map(d => new Option(d.label || 'Unnamed device', d.deviceId))); $(id).value = was; } $('output').closest('label').hidden = !('setSinkId' in (globalThis.AudioContext?.prototype ?? {})); } catch { /* names appear after permission */ }
+  try { const { inputs, outputs } = await AudioIO.devices(S.io.env); for (const [id, l] of [['input', inputs], ['output', outputs]]) { const was = $(id).value; $(id).replaceChildren(new Option('Default', ''), ...l.filter(d => d.deviceId && d.deviceId !== 'default').map(d => new Option(d.label || 'Unnamed device', d.deviceId))); $(id).value = was; if ($(id).selectedIndex < 0) $(id).value = ''; } $('output').closest('label').hidden = !('setSinkId' in (globalThis.AudioContext?.prototype ?? {})); } catch { /* names appear after permission */ }
 }
-const engineConfig = () => ({ ...S.cfg, gainDb: S.gain, ceilingDb: ceiling(), pitchPath: needsPitch(S.design) });
+const engineConfig = () => ({ ...S.cfg, gainDb: S.gain, ceilingDb: ceiling(), pitchPath: needsPitch(S.design) }), devicesNow = () => ({ inputId: $('input').value, outputId: $('output').value });
 const ceiling = () => S.spl ? Math.min(-6, S.spl.max - S.spl.offset + 3) : -12;       // peak of a sine at the largest level allowed
-$('phones').onchange = () => { $('start').disabled = !$('phones').checked; };
-$('start').onclick = guard(async () => {
-  if (live()) { await S.io.stop(); audioState(); return; }
-  await S.io.start({ inputId: $('input').value, outputId: $('output').value, config: engineConfig() }); S.delay = S.leak = null; audioState(); devices();
-  if (S.io.warnings.length) say(S.io.warnings.join('\n'));
-});
-S.io.onerror = m => { say(m); audioState(); };
+$('phones').onchange = () => { audioState(); };
+async function startAudio() {
+  S.busy = true; $('start').disabled = true; try { S.gain = QUIET; S.levelSet = false; if (S.muted) mute(false); gain(); await S.io.start({ ...devicesNow(), config: engineConfig() }); S.delay = S.leak = S.search = null; await devices(); } finally { S.busy = false; audioState(); drawTests(); }
+}
+$('start').onclick = guard(async () => { if (live()) { hear(false); stopListening(); await S.io.stop(); audioState(); return; } await startAudio(); if (S.io.warnings.length) say(S.io.warnings.join('\n')); });
+$('input').onchange = $('output').onchange = guard(async () => { if (!live() || S.busy) return; hear(false); await startAudio(); say(['Device changed. Measure delay and gain again, and set the level again.', ...S.io.warnings].join('\n')); });
+S.io.onerror = m => { S.hearing = S.listening = false; $('hearon').textContent = 'Start listening'; if (S.running) { S.session.stopped = true; S.next?.(); S.next = null; } S.io.stop().then(() => { audioState(); say(m); }); };
+const ON = ['delay', 'short', 'leak', 'up', 'down', 'hearme', 'calnoise', 'cal', 'hearon', 'panic', 'apply'];
 function audioState() {
-  const on = live(); $('start').textContent = on ? 'Stop audio' : 'Start audio'; for (const id of ['delay', 'leak', 'up', 'down', 'calnoise', 'cal', 'hearon', 'panic', 'apply', 'go']) $(id).disabled = !on;
-  $('devinfo').hidden = !on; if (!on) { $('line').textContent = 'Audio is off'; return; }
-  const d = S.io.device, f = v => Number.isFinite(v) ? `${v.toFixed(1)} ms` : 'not reported';
-  $('devinfo').textContent = `Input: ${d.input || 'unnamed'}\nSampling rate: ${d.sampleRate} Hz\nLatency reported by the browser: ${f(d.baseLatencyMs)} processing, ${f(d.outputLatencyMs)} output\nEcho cancellation, noise suppression, and gain control: ${S.io.warnings.length ? 'on' : 'off'}`;
-  readiness();
+  const on = live(), idle = on && !S.busy; $('start').textContent = on ? 'Stop audio' : 'Start audio'; $('start').disabled = S.busy || !(on || $('phones').checked); $('why').hidden = on || $('phones').checked; for (const id of ON) $(id).disabled = id === 'panic' ? !on : !idle; for (const e of document.querySelectorAll('.needs')) e.hidden = on;
+  $('hearme').textContent = S.hearing ? 'Stop' : 'Hear my voice'; $('devinfo').hidden = !on; readiness(); if (!on) { $('line').textContent = 'Audio is off'; meter.off(); return; }
+  const d = S.io.device; if (d) $('devinfo').textContent = `Microphone: ${d.input || 'unnamed'}\nHeadphones: ${d.output}\nSampling rate: ${d.sampleRate} Hz\nEcho cancellation, noise suppression, and gain control: ${S.io.warnings.length ? 'on' : 'off'}`;
 }
-$('panic').onclick = guard(async () => { S.gain = -60; gain(); S.io.monitor(null); if (S.listening) stopListening(); });
-function gain() { $('gain').textContent = `${S.gain} dB`; if (live()) S.io.setGain(S.gain); }
-$('up').onclick = () => { S.gain = Math.min(20, S.gain + 2); gain(); hearBriefly(); };
-$('down').onclick = () => { S.gain = Math.max(-60, S.gain - 2); gain(); hearBriefly(); };
-let brief; function hearBriefly() { if (S.busy || S.listening) return; S.io.monitor({ mode: 'voice' }); clearTimeout(brief); brief = setTimeout(() => { if (!S.listening && !S.busy) S.io.monitor(null); }, 15000); }
-async function sweeps(kind) {
-  S.busy = true; try { $('delayout').textContent = 'Playing sweeps…'; return await S.io.delayTest(kind === 'leak' ? -34 : -24); } finally { S.busy = false; }
+/* Mute stops every sound of the page. During a session it also pauses it, and the trial is repeated. */
+function mute(on, why = 'Muted. Press Unmute to restore the sound.') {
+  S.muted = on; if (live()) { if (!on) S.io.reset(); S.io.mute(on); } $('panic').textContent = on ? 'Unmute' : 'Mute (Esc)'; if (!on) { say(''); readiness(); return; }
+  hear(false); if (S.running) { if (!S.session.stopped) { S.session.paused = true; why = why.startsWith('Muted.') ? 'Muted. The session is paused. Press Continue to restore the sound at the same level.' : why; } if (S.io.wait) { S.cut = true; S.io.cancel(); } } say(why); readiness();
 }
-$('delay').onclick = guard(async () => {
-  const r = S.delay = await sweeps('delay'); const p = S.io.delayMs;
-  $('delayout').textContent = r.ok ? `Device round trip: ${r.medianMs.toFixed(1)} ms (${r.minMs.toFixed(1)} to ${r.maxMs.toFixed(1)}, ${r.used} of ${r.count} sweeps).\nProcessing on this page: ${p.toFixed(1)} ms.\nDelay from mouth to ear: about ${(r.medianMs + p).toFixed(1)} ms. ${verdict(r.medianMs + p)}` : `The sweeps were not found in the microphone signal (match ${r.match.toFixed(2)}). Move the earpiece onto the microphone or raise the system volume, and repeat.`;
-  if (!r.ok) S.delay = null; readiness();
+$('panic').onclick = guard(async () => { mute(!S.muted); });
+S.io.ontrip = () => { S.gain = QUIET; S.levelSet = false; gain(); if (S.running) S.session.stopped = true; mute(true, `The page muted itself because the output stayed at its limit, as when headphones feed back into the microphone. ${S.running ? 'The session has ended, and its recordings are kept. ' : ''}Check the headphones, press Unmute, and raise the level again from the start.`); S.next?.(); S.next = null; };
+function gain() {
+  $('gain').textContent = `${S.gain} dB`; if (live()) S.io.setGain(S.gain); const G = S.delay?.gainDb; if (S.delay?.loop !== 'ear' || !Number.isFinite(G)) { $('heardout').textContent = ''; return; }
+  const d = S.gain + G; $('heardout').textContent = `At this level, your voice at the earpiece is about ${Math.abs(d).toFixed(0)} dB ${d < 0 ? 'softer' : 'louder'} than at the microphone.`;
+}
+const step = d => () => { S.gain = Math.max(-60, Math.min(20, S.gain + d)); S.levelSet = true; gain(); hear(true); if ($('tests').tBodies[0].rows.length) drawTests(); readiness(); };
+$('up').onclick = step(2); $('down').onclick = step(-2);
+function hear(on) { if (on === S.hearing || (on && (S.busy || !live()))) return; S.hearing = on; if (live()) S.io.monitor(on ? { mode: 'voice' } : null); $('hearme').textContent = on ? 'Stop' : 'Hear my voice'; }
+$('hearme').onclick = guard(async () => { if (!S.hearing) S.levelSet = true; hear(!S.hearing); readiness(); });
+async function sweeps(f, text) {
+  if (S.muted) throw new Error('The sound is muted. Press Unmute first.'); hear(false); stopListening(); S.busy = true; audioState(); try { $('delayout').textContent = text; return await f(); } finally { S.busy = false; audioState(); }
+}
+const NOTFOUND = r => `The sweeps were not found in the microphone signal${r ? ` (match ${r.match.toFixed(2)})` : ''}. Move the earpiece onto the microphone or raise the system volume, and repeat.`;
+async function full() { const r = await S.io.delayTest(-24); if (r.ok) Object.assign(S.io.device, await S.io.latencies()); return r; }
+function keepDelay(r) {
+  if (!r.ok) { S.delay = null; $('delayout').textContent = NOTFOUND(r); } else {
+    const was = S.delay, loop = $('loop').value; S.delay = { ...r, loop, gainDb: loop === 'ear' ? r.gainDb : null, before: was?.loop === loop ? { gainDb: was.gainDb, medianMs: was.medianMs, when: was.when } : null };
+    $('delayout').textContent = r.peak > .98 ? 'Done, but the microphone was overloaded by the sweeps, so the gain is not valid. Lower the microphone level or the system volume, and repeat.' : 'Done.'; if (r.peak > .98) S.delay.gainDb = null;
+  } gain(); drawTests(); readiness();
+}
+$('delay').onclick = guard(async () => { keepDelay(await sweeps(full, 'Playing sweeps, 6 s')); });
+$('short').onclick = guard(async () => {
+  const start = S.delay?.medianMs; let r; const shown = await sweeps(async () => { r = S.search = await findShortest(S.io, { ...devicesNow(), config: engineConfig() }, { onstep: (q, log) => { $('delayout').textContent = `Searching, connection ${log.length}: ${q.ms === null ? 'sweeps not found' : `${q.ms.toFixed(1)} ms`}`; S.search = { log }; drawTries(); } }); S.io.setGain(S.gain); return r.ok ? full() : null; }, 'Searching');
+  drawTries(); if (!shown) { $('delayout').textContent = NOTFOUND(); return; } keepDelay(shown); if (!shown.ok) return; const a = start ?? r.beforeMs, b = shown.medianMs;
+  $('delayout').textContent = a - b > 1 ? `The round trip is now ${b.toFixed(1)} ms, before ${a.toFixed(1)} ms. It holds until audio stops or a device changes.` : `The round trip stays at ${b.toFixed(1)} ms with this browser and these devices. See below for other ways to shorten it.`; if (a - b <= 1) $('where').open = true;
 });
-export const verdict = ms => ms <= 25 ? 'This is within the range of laboratory systems (11 to 39 ms).' : ms <= 40 ? 'This is near the upper end of laboratory systems (11 to 39 ms).' : ms < 75 ? 'This is longer than laboratory systems (11 to 39 ms). Adaptation may be reduced, and speech is disturbed from about 50 ms.' : 'This is too long. At 75 ms and more, adaptation to shifted formants fell by about half in one study.';
+export const verdict = ms => ms <= 20 ? 'Short; laboratory systems give 11 to 39 ms' : ms <= 25 ? 'Within the range of laboratory systems (11 to 39 ms)' : ms <= 40 ? 'Upper end of laboratory systems (11 to 39 ms)' : ms < 75 ? 'Longer than laboratory systems (11 to 39 ms); adaptation may be reduced, and speech is disturbed from about 50 ms' : 'Too long; adaptation to shifted formants fell by about half at 75 ms in one study';
 $('leak').onclick = guard(async () => {
-  const r = S.leak = await sweeps('leak');
-  $('delayout').textContent = r.ok ? `The microphone picks up the headphones at ${r.returnDb.toFixed(0)} dB relative to what was sent. Use closed headphones, or place the microphone farther from them.` : 'No leakage was found at this level.'; S.leak = { found: r.ok, returnDb: r.ok ? r.returnDb : null, match: r.match };
+  const r = await sweeps(() => S.io.delayTest(-34), 'Playing sweeps, 6 s'); S.leak = { found: r.ok, returnDb: r.ok ? r.gainDb : null, match: r.match, when: r.when }; $('delayout').textContent = 'Done.'; drawTests(); readiness();
 });
-$('calnoise').onclick = guard(async () => { S.busy = true; await S.io.configure({ ...engineConfig(), ceilingDb: -12 }); S.io.monitor({ mode: 'noise', noiseDb: -40 }); await sleep(6000); S.io.monitor(null); S.busy = false; });
+function drawTests() {
+  const b = $('tests').tBodies[0], l = [], d = S.delay, ms = v => `${v.toFixed(1)} ms`; if (d) {
+    const p = 500 / S.cfg.f0Floor + .3, was = d.before, pitch = needsPitch(S.design);
+    l.push(['Round trip of the device', `${ms(d.medianMs)} (${d.minMs.toFixed(1)} to ${d.maxMs.toFixed(1)}, ${d.used} of ${d.count} sweeps)`, `Measured ${clock(d.when)}`], [`Mouth to ear, formant shifts${pitch ? '' : ' (this design)'}`, ms(d.medianMs), verdict(d.medianMs)], [`Mouth to ear, pitch shifts${pitch ? ' (this design)' : ''}`, ms(d.medianMs + p), `${verdict(d.medianMs + p)}. The page adds ${ms(p)}, half the longest pitch period`]);
+    if (Number.isFinite(d.gainDb)) { const c = was && Number.isFinite(was.gainDb) ? d.gainDb - was.gainDb : null; l.push(['Gain, headphones to microphone', `${sign(d.gainDb)} dB`, c === null ? `Measured ${clock(d.when)}` : Math.abs(c) > 2 ? `Changed by ${sign(c)} dB since ${clock(was.when)}: check the volume and the position of the earpiece` : `Within 2 dB of the test at ${clock(was.when)}`], ['Page level for equal loudness at earpiece and microphone', `${sign(-d.gainDb)} dB`, `Now at ${S.gain} dB, ${Math.abs(S.gain + d.gainDb).toFixed(0)} dB ${S.gain + d.gainDb < 0 ? 'lower' : 'higher'}`]); }
+    else if (d.loop === 'cable') l.push(['Gain, headphones to microphone', 'Not measured', 'A cable leaves out the headphones and the microphone']);
+  }
+  if (S.leak) l.push(['Leakage while worn', S.leak.found ? `${sign(S.leak.returnDb)} dB` : 'None found', S.leak.found ? 'Use closed headphones, or place the microphone farther from them' : 'Suitable']);
+  b.replaceChildren(...l.map(r => row(r))); $('tests').hidden = !l.length; const v = S.io.device, q = $('parts').tBodies[0]; if (!d || !v) { q.replaceChildren(); return; }
+  const n = x => Number.isFinite(x) ? ms(x) : 'not reported', input = Number.isFinite(v.inputLatencyMs) ? v.inputLatencyMs : v.inputBufferMs, rest = d.medianMs - [v.baseLatencyMs, v.outputLatencyMs, input].filter(Number.isFinite).reduce((a, x) => a + x, 0);
+  q.replaceChildren(row(['Output buffer of the browser', n(v.baseLatencyMs)]), row(['Output of the system and device, as reported', n(v.outputLatencyMs)]), row([Number.isFinite(v.inputLatencyMs) ? 'Microphone input, as reported' : 'Microphone buffer, as reported', n(input)]), row(['Not reported: microphone queue, converters, drivers', rest > 0 ? ms(rest) : 'none']));
+}
+function drawTries() { const l = S.search?.log ?? []; $('tries').hidden = !l.length; $('tries').tBodies[0].replaceChildren(...l.map((r, i) => row([`${i + 1}, ${r.setting}`, `${r.rate} Hz`, r.ms === null ? 'not found' : `${r.ms.toFixed(1)} ms`, r.gapMs === null ? 'not known' : r.gapMs > 0 ? `${r.gapMs.toFixed(0)} ms` : 'none']))); }
+$('calnoise').onclick = guard(async () => { await sweeps(async () => { await S.io.configure({ ...engineConfig(), ceilingDb: -12 }); S.io.monitor({ mode: 'noise', noiseDb: -40 }); await sleep(6000); S.io.monitor(null); await S.io.configure(engineConfig()); }, 'Playing noise, 6 s'); $('delayout').textContent = ''; });
 $('spl').onchange = $('splmax').onchange = guard(async () => {
   const v = parseFloat($('spl').value), max = Math.min(90, parseFloat($('splmax').value) || 85); if (!Number.isFinite(v)) { S.spl = null; $('splout').textContent = ''; } else { S.spl = { reading: v, noiseDb: -40, offset: v + 40, max, weighting: 'A' }; $('splout').textContent = `0 dB full scale corresponds to ${(v + 40).toFixed(1)} dB(A) for this noise. Output is limited to about ${max} dB(A).`; }
   if (live()) await S.io.configure(engineConfig());
@@ -67,36 +102,40 @@ $('spl').onchange = $('splmax').onchange = guard(async () => {
 
 // ---------------------------------------------------------------- voice
 $('kind').replaceChildren(...Object.entries(VOICES).map(([k, v]) => new Option(v.label, k)));
-$('kind').onchange = () => { S.voice = $('kind').value; const v = VOICES[S.voice]; Object.assign(S.cfg, { order: v.order, prior: [...v.prior], f0Floor: v.f0[0], f0Ceil: v.f0[1] }); S.cal = null; $('calout').textContent = ''; drawConfig(); if (live()) S.io.configure(engineConfig()); };
+$('kind').onchange = () => { S.voice = $('kind').value; const v = VOICES[S.voice]; Object.assign(S.cfg, { order: v.order, prior: [...v.prior], f0Floor: v.f0[0], f0Ceil: v.f0[1] }); forget(); };
+/* The settings belong to one speaker and one kind of voice. */
+function forget() { S.cal = null; $('calout').textContent = ''; meter.reference(null); drawConfig(); readiness(); if (live()) S.io.configure(engineConfig()); }
+$('who').onchange = () => { if (S.cal) { $('kind').onchange(); say('The participant changed, so the voice settings were cleared.', false); } readiness(); };
 const CFG = [['order', 'Prediction order', 1], ['prior0', 'F1 prior, Hz', 1], ['prior1', 'F2 prior, Hz', 1], ['thresholdDb', 'Level threshold, dB full scale', .5], ['f0Floor', 'Lowest pitch, Hz', 1], ['f0Ceil', 'Highest pitch, Hz', 1], ['lookaheadMs', 'Look-ahead for moving formants, ms', 1], ['winMs', 'Analysis window, ms', 1], ['analysisHz', 'Analysis rate, Hz (16000 or 12000)', 4000]];
 const LIM = { order: [8, 20], prior0: [150, 1200], prior1: [500, 3500], thresholdDb: [-90, -5], f0Floor: [50, 400], f0Ceil: [100, 700], lookaheadMs: [0, 20], winMs: [10, 40], analysisHz: [12000, 16000] };
 const getC = k => k.startsWith('prior') ? S.cfg.prior[+k[5]] : S.cfg[k];
-function drawConfig() { $('cfg').replaceChildren(...CFG.map(([k, t, step]) => { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'number'; i.step = step; i.value = getC(k); i.dataset.k = k; l.append(t, i); return l; })); $('calprompt').textContent = `Say these several times, and hold each vowel for about a second: ${S.design.prompts.join(', ')}.`; }
+function drawConfig() { $('cfg').replaceChildren(...CFG.map(([k, t, step]) => { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'number'; i.step = step; i.value = getC(k); i.dataset.k = k; l.append(t, i); return l; })); if (!S.busy) $('calprompt').textContent = words(); }
 $('apply').onclick = guard(async () => {
   const c = clone(S.cfg); for (const i of $('cfg').querySelectorAll('input')) { const k = i.dataset.k, v = parseFloat(i.value), [a, b] = LIM[k]; if (!(v >= a && v <= b)) throw new Error(`${i.parentNode.firstChild.textContent} must be between ${a} and ${b}.`); if (k.startsWith('prior')) c.prior[+k[5]] = v; else c[k] = v; }
   if (c.f0Ceil < c.f0Floor * 1.3) throw new Error('The highest pitch must be well above the lowest.'); S.cfg = c; await S.io.configure(engineConfig()); say('These values are in use.', false);
 });
+const words = () => `Say several times, holding each vowel for about a second: ${S.design.prompts.map(p => split(p)[0] + (split(p)[1] ? ` (${split(p)[1]})` : '')).join(', ')}`;
 $('cal').onclick = guard(async () => {
-  if (S.busy) return; S.busy = true; $('cal').disabled = true; const p = $('calprompt'), text = p.textContent;
+  if (S.busy) return; if (S.muted) throw new Error('The sound is muted. Press Unmute first.'); hear(false); S.busy = true; audioState(); $('calout').textContent = ''; const p = $('calprompt'); let stop;
   try {
-    clearTimeout(brief); S.io.monitor(null); p.textContent = 'Stay silent.'; await sleep(400); const silence = await S.io.capture(2000); p.textContent = text.replace('Say', 'Now say'); const speech = await S.io.capture(8000);
-    p.textContent = 'Computing…'; await sleep(30); const r = calibrate({ fs: S.io.ctx.sampleRate, silence, speech, voice: S.voice }); S.cal = { ...r, voice: S.voice, when: new Date().toISOString() };
-    if (r.ok) { Object.assign(S.cfg, r.config); S.noiseDb = Math.max(-60, Math.min(-20, Math.round(r.speechDb + S.gain))); await S.io.configure(engineConfig()); drawConfig(); $('calout').textContent = `Pitch ${r.f0.toFixed(0)} Hz, F1 ${r.f1.toFixed(0)} Hz, F2 ${r.f2.toFixed(0)} Hz (medians). Prediction order ${r.config.order}.\nSpeech ${r.speechDb.toFixed(0)} dB, background ${r.noiseDb.toFixed(0)} dB, threshold ${r.config.thresholdDb.toFixed(0)} dB full scale.`; } else $('calout').textContent = '';
-    if (r.warn.length) say(r.warn.join('\n'));
-  } finally { p.textContent = text; $('cal').disabled = !live(); S.busy = false; }
+    S.io.monitor(null); p.textContent = 'Stay silent (2 s)'; await sleep(400); stop = bar('calbar', 2000); const silence = await S.io.capture(2000); stop(); p.textContent = `Now speak (8 s). ${words()}`; stop = bar('calbar', 8000); const speech = await S.io.capture(8000); stop();
+    p.textContent = 'Computing'; await sleep(30); const r = calibrate({ fs: S.io.ctx.sampleRate, silence, speech, voice: S.voice }); S.cal = { ...r, voice: S.voice, when: new Date().toISOString() };
+    if (r.ok) { Object.assign(S.cfg, r.config); S.noiseDb = Math.max(-60, Math.min(-20, Math.round(r.speechDb + S.gain))); await S.io.configure(engineConfig()); meter.reference(r.speechDb, r.noiseDb); drawConfig(); $('calout').textContent = `${r.warn.length ? `Repeat: ${r.warn.join(' ')}` : 'Suitable.'}\nPitch ${r.f0.toFixed(0)} Hz, F1 ${r.f1.toFixed(0)} Hz, F2 ${r.f2.toFixed(0)} Hz (medians). Prediction order ${r.config.order}.\nSpeech ${r.speechDb.toFixed(0)} dB, background ${r.noiseDb.toFixed(0)} dB, threshold ${r.config.thresholdDb.toFixed(0)} dB full scale.`; } else $('calout').textContent = `Repeat: ${r.warn.join(' ')}`;
+  } finally { stop?.(); S.busy = false; if (live()) p.textContent = words(); audioState(); drawTests(); }
 });
 
 // ---------------------------------------------------------------- listen
 const shiftNow = () => ({ f1: $('s1').value / 100, f2: $('s2').value / 100, cents: +$('s3').value, unit: 'ratio', whole: true, mode: $('hear').value, noiseDb: S.noiseDb });
-function sliders() { const s = shiftNow(), g = v => `${v > 0 ? '+' : ''}${v}`; $('o1').textContent = `${g($('s1').value)}%`; $('o2').textContent = `${g($('s2').value)}%`; $('o3').textContent = `${g($('s3').value)} cents`; if (S.listening) S.io.monitor(s); }
+function sliders() { const s = shiftNow(), g = v => `${v > 0 ? '+' : ''}${v}`; $('o1').textContent = `${g($('s1').value)}%`; $('o2').textContent = `${g($('s2').value)}%`; $('o3').textContent = `${g($('s3').value)} cents`; for (const k of ['1', '2', '3']) $('s' + k).setAttribute('aria-valuetext', $('o' + k).textContent); if (S.listening) S.io.monitor(s); }
 for (const id of ['s1', 's2', 's3', 'hear']) $(id).oninput = sliders;
 $('zero').onclick = () => { $('s1').value = $('s2').value = $('s3').value = 0; sliders(); };
-$('hearon').onclick = guard(async () => { if (S.listening) return stopListening(); S.listening = true; $('hearon').textContent = 'Stop listening'; S.frames = []; await S.io.configure({ ...engineConfig(), pitchPath: true }); S.io.monitor(shiftNow()); draw(); });
+$('hearon').onclick = guard(async () => { if (S.listening) return stopListening(); if (S.muted) throw new Error('The sound is muted. Press Unmute first.'); if (!S.levelSet) throw new Error('Set the sound level first (Setup).'); S.listening = true; $('hearon').textContent = 'Stop listening'; S.frames = []; await S.io.configure({ ...engineConfig(), pitchPath: true }); S.io.monitor(shiftNow()); draw(); });
 function stopListening() { if (!S.listening) return; S.listening = false; $('hearon').textContent = 'Start listening'; if (live()) { S.io.monitor(null); S.io.configure(engineConfig()); } }
 let lastLine = 0;
 S.io.onframe = (f, m) => {
   if (S.listening) { S.frames.push(Float32Array.from(f)); if (S.frames.length > 120) S.frames.shift(); }
-  const now = performance.now(); if (now - lastLine > 200) { lastLine = now; $('line').textContent = f[11] === undefined ? '' : `Input ${f[1].toFixed(0)} dB${m.peak > .98 ? ', too loud' : ''}, output ${Math.max(-99, f[15]).toFixed(0)} dB${f[12] < -1 ? ', limited' : ''}`; }
+  const now = performance.now(); if (now - lastLine > 200) { lastLine = now; $('line').textContent = S.muted ? 'Muted' : f[11] === undefined ? '' : `Output ${f[15] < -90 ? 'silent' : `${f[15].toFixed(0)} dB`}${f[12] < -1 ? ', limited' : ''}`; }
+  if (f[1] !== 0 || f[2] !== 0) meter.push(f[1], m.peak, f[3] > 0, now);                    // both are zero during sweeps
 };
 function draw() {
   if (!S.listening) return; requestAnimationFrame(draw); const c = $('plot'), g = c.getContext?.('2d'); if (!g) return;
@@ -110,7 +149,7 @@ function draw() {
 $('preset').replaceChildren(...Object.keys(PRESETS).map(k => new Option(k, k)));
 $('preset').onchange = () => setDesign(clone(PRESETS[$('preset').value]));
 $('dfile').onchange = guard(async () => { const f = $('dfile').files[0]; if (!f) return; let d; try { d = JSON.parse(await f.text()); } catch { throw new Error('This file is not a design: it does not hold JSON.'); } const bad = check(d); if (bad.length) throw new Error(bad.join('\n')); setDesign(d); });
-function setDesign(d) { S.design = d; drawDesign(); if (live()) S.io.configure(engineConfig()); }
+function setDesign(d) { S.design = d; drawDesign(); readiness(); if (live()) S.io.configure(engineConfig()); }
 const F = {
   within: [['prompts', 'Prompts, separated by semicolons'], ['blocks', 'Blocks'], ['control', 'Control trials per block'], ['c.f1', 'F1 shift, % (one up and one down trial per block)'], ['c.f2', 'F2 shift, %'], ['c.cents', 'Pitch shift, cents'], ['on0', 'Earliest onset after voice onset, ms'], ['on1', 'Latest onset, ms'], ['durMs', 'Shift length, ms (empty: to the end)'], ['rampMs', 'Ramp at onset, ms'], ['recordMs', 'Recording per trial, ms'], ['seed', 'Seed of the random order']],
   sustained: [['prompts', 'Prompts, separated by semicolons'], ['baseline', 'Baseline trials'], ['ramp', 'Ramp trials'], ['hold', 'Hold trials'], ['washout', 'Washout trials'], ['s.f1', 'F1 shift, %'], ['s.f2', 'F2 shift, %'], ['s.cents', 'Pitch shift, cents'], ['probeEvery', 'Noise probe after every … trials (0: none)'], ['recordMs', 'Recording per trial, ms'], ['seed', 'Seed of the random order']],
@@ -134,53 +173,92 @@ $('dsave').onclick = () => download(new Blob([JSON.stringify(S.design, null, 1)]
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 
 // ---------------------------------------------------------------- run
+/* 'eh (as in "bed"), held' is shown as a large "eh" with the rest below it. */
+function split(p) { const m = /^\s*([^(]+?)\s*(\(.*)?$/.exec(p); return m ? [m[1], (m[2] ?? '').replace(/^\(|\)/g, '').trim()] : [p, '']; }
+const code = () => $('who').value.trim().replace(/[^A-Za-z0-9]/g, '');
+const held = d => d.kind === 'within' ? 'A sound to say will appear here. Say it at once, in your normal voice, and hold it until the bar is full.' : 'A word will appear here. Say it once, at once, in your normal voice.';
 function readiness() {
-  const l = []; if (!live()) l.push('Start audio in Set-up.'); if (!S.cal?.ok) l.push('The settings for this speaker have not been measured (Voice).'); if (!S.delay) l.push('The delay of this device has not been measured (Set-up). Response latencies cannot be corrected without it.');
-  const bad = check(S.design); if (bad.length) l.push(...bad); $('ready').textContent = l.join('\n'); $('go').disabled = !live() || !!bad.length || S.busy; return !bad.length;
+  if (S.running) return true; const no = [], l = [], bad = check(S.design); if (!live()) no.push('Start audio (Setup).'); else { if (S.muted) no.push('The sound is muted. Press Unmute.'); if (!S.levelSet) no.push('Set the sound level (Setup).'); } if (!code()) no.push('Enter a participant code (Voice).'); no.push(...bad);
+  if (!S.cal?.ok) l.push('The settings for this speaker have not been measured (Voice).'); if (!S.delay) l.push('The delay of this device has not been measured (Setup). Response latencies cannot be corrected without it.'); if (S.leak?.found) l.push('The microphone picks up the headphones (Setup).'); if (S.io.warnings?.length && live()) l.push(...S.io.warnings);
+  $('ready').textContent = [no.length ? `Before the start:\n${no.join('\n')}` : '', l.length ? `Check:\n${l.join('\n')}` : ''].filter(Boolean).join('\n\n'); $('go').disabled = !!no.length || S.busy; $('go').textContent = S.session?.over ? 'New session' : 'Start';
+  if (!bad.length) { const t = makeTrials(S.design); $('plan').textContent = `Participant ${code() || 'not entered'}. ${S.design.name}, ${t.length} trials, about ${Math.ceil(t.reduce((s, q) => s + q.recordMs + 1200, 0) / 60000)} minutes. Level ${S.gain} dB. ${S.delay ? `Delay ${(S.delay.medianMs + (needsPitch(S.design) ? 500 / S.cfg.f0Floor + .3 : 0)).toFixed(0)} ms.` : 'Delay not measured.'}`; }
+  if (!S.session?.over) { $('prompt').textContent = ''; $('cue').textContent = `${held(S.design)} Your voice may sound different in the headphones. Keep speaking normally. To stop at any time, press Esc.`; } return !no.length;
 }
-const meta = () => ({ participant: S.session.who, started: S.session.started, design: S.session.design, engine: S.io.config, gainDb: S.gain, processingDelayMs: S.io.delayMs, deviceDelay: S.delay, leakage: S.leak, device: S.io.device, calibration: S.cal, soundLevel: S.spl, noiseDb: S.noiseDb, page: { version: 1 } });
+const meta = () => ({ participant: S.session.who, started: S.session.started, design: S.session.design, engine: S.io.config, gainDb: S.gain, processingDelayMs: S.io.delayMs, deviceDelay: S.delay, delaySearch: S.search, leakage: S.leak, device: S.io.device, calibration: S.cal, soundLevel: S.spl, noiseDb: S.noiseDb, page: { version: 2 } });
 async function runSession() {
-  if (!readiness()) return; stopListening(); clearTimeout(brief); S.busy = true; S.io.reset(); await S.io.configure(engineConfig());
+  if (!readiness()) return; stopListening(); hear(false); S.busy = S.running = true; await S.io.configure(engineConfig());
   if (S.cal?.ok) S.noiseDb = Math.max(-60, Math.min(-20, Math.round(S.cal.speechDb + S.gain)));      // masking noise at the level of the voice
-  const who = $('who').value.trim().replace(/[^A-Za-z0-9]/g, '') || '01', started = new Date(), list = makeTrials(S.design), id = started.toISOString();
-  S.session = { id, who, started: id, design: clone(S.design), done: [], stopped: false, paused: false }; let saved = true;
-  const keep = async () => { try { await store.saveSession({ id, who, started: id, name: S.design.name, n: S.session.done.length, total: list.length, meta: meta() }); } catch { saved = false; } }; await keep();
+  const started = new Date(), list = makeTrials(S.design), id = started.toISOString(), who = code(); let info;
+  S.session = { id, who, started: id, design: clone(S.design), total: list.length, done: [], stopped: false, paused: false, over: false }; let saved = true; info = meta();
+  const keep = async () => { info = live() ? meta() : info; S.session.meta = info; try { await store.saveSession({ id, who, started: id, name: S.design.name, n: S.session.done.length, total: list.length, meta: info }); } catch { saved = false; } }; await keep();
   if (!saved) say('This browser does not allow storage, so the session is kept in memory only. Download it before closing the page.');
-  $('go').disabled = true; $('pause').disabled = $('end').disabled = false; let quiet = 0;
+  document.body.classList.add('session'); audioState(); $('go').disabled = true; $('toresults').hidden = true; $('pause').disabled = $('end').disabled = false; $('cue').textContent = ''; let quiet = 0;
   try {
     for (const def of list) {
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        $('phase').textContent = `Trial ${def.index} of ${list.length}`; $('hint').textContent = ''; $('prompt').textContent = '·'; $('bar').firstElementChild.style.width = '0';
-        if (S.session.paused || !$('auto').checked) { $('hint').textContent = 'Press Start or the space bar to go on.'; $('go').disabled = false; await new Promise(r => { S.next = r; }); $('go').disabled = true; S.session.paused = false; } else await sleep(700 + 400 * Math.random());
-        if (S.session.stopped) return;
-        $('prompt').textContent = def.prompt; const t0 = performance.now(), i = $('bar').firstElementChild, tick = setInterval(() => { i.style.width = `${Math.min(100, (performance.now() - t0) / def.recordMs * 100)}%`; }, 50);
-        let rec; try { rec = await S.io.trial(def, S.noiseDb); } finally { clearInterval(tick); }
-        const t = assemble(def, attempt, rec.chunks, rec.events, S.io.ctx.sampleRate, S.io.config.pitchPath ? S.io.delayMs / 1000 * S.io.ctx.sampleRate : 0); S.session.done.push(t);
+      for (let attempt = 1, silent = 0, again = true; again; attempt++) {
+        again = false; $('phase').textContent = `Trial ${def.index} of ${list.length}`; $('prompt').textContent = $('cue').textContent = '';
+        if (S.session.paused || !$('auto').checked) { $('hint').textContent = 'Paused. Press Continue or the space bar.'; const g = $('go'); g.textContent = 'Continue'; g.disabled = false; g.focus(); await new Promise(r => { S.next = r; if (S.session.stopped) { S.next = null; r(); } }); g.disabled = true; g.textContent = 'Start'; S.session.paused = false; if (S.muted && !S.session.stopped) mute(false); } else await sleep(500 + 400 * Math.random());
+        if (S.session.stopped) return; $('hint').textContent = ''; if (S.session.paused) { again = true; attempt--; continue; }
+        const [big, small] = split(def.prompt); $('prompt').textContent = big; $('cue').textContent = small; S.cut = false; const stop = bar('bar', def.recordMs);
+        let rec; try { rec = await S.io.trial(def, S.noiseDb); } finally { stop(); }
+        const t = assemble(def, attempt, rec.chunks, rec.events, S.io.ctx.sampleRate, S.io.config.pitchPath ? S.io.delayMs / 1000 * S.io.ctx.sampleRate : 0), stopped = S.session.stopped; t.muted ||= S.cut || S.muted; $('prompt').textContent = $('cue').textContent = ''; if (stopped && !t.muted) return; S.session.done.push(t);
         if (saved) { try { await store.saveTrial(id, S.session.done.length, t); await keep(); } catch (e) { saved = false; say(`Storage failed (${e?.message ?? 'full'}). The session goes on in memory; download it before closing the page.`); } }
-        if (t.muted) { say('The page muted itself because the output stayed at its limit, as when headphones feed back into the microphone. Lower the level or check the headphones, then press Start.'); S.io.reset(); S.session.paused = true; }
-        if (t.voiceOnset !== null) { quiet = 0; if (t.peak > .98) $('hint').textContent = 'A little softer, please.'; break; }
-        $('hint').textContent = 'No voice was heard.'; if (++quiet >= 4) { say('No voice was heard in four recordings. Check the microphone and the level threshold (Voice), then press Start.'); quiet = 0; S.session.paused = true; } await sleep(900);
+        if (S.session.stopped) return; if (t.muted) { again = true; continue; }
+        // Hints come between trials, so that they do not distract during one.
+        let hint = ''; if (t.voiceOnset !== null) { quiet = 0; const d = S.cal?.ok ? trialLevel(t) - S.cal.speechDb : 0; hint = t.peak > .98 || d > 8 ? 'A little softer, please.' : d < -8 ? 'A little louder, please.' : ''; }
+        else { again = ++silent < 2; hint = again ? 'No voice was heard. The same item comes again.' : 'No voice was heard.'; if (++quiet >= 4) { say('No voice was heard in four recordings. Check the microphone and the level threshold (Voice), then press Continue.'); quiet = 0; S.session.paused = true; } }
+        if (hint) { $('hint').textContent = hint; await sleep(1500); }
       }
     }
-  } finally { S.busy = false; $('pause').disabled = $('end').disabled = true; $('prompt').textContent = S.session.stopped ? 'Stopped' : 'Finished'; $('phase').textContent = ''; $('hint').textContent = `${S.session.done.length} recordings. Download them under Data.`; $('go').disabled = !live(); S.next = null; }
+  } finally {
+    S.busy = S.running = false; S.session.over = true; S.next = null; if (live()) S.io.monitor(null); document.body.classList.remove('session'); $('pause').disabled = $('end').disabled = true; $('end').textContent = 'End session'; $('phase').textContent = ''; $('prompt').textContent = S.session.stopped ? 'Stopped' : 'Finished'; $('cue').textContent = 'Thank you. Please tell the researcher.'; $('hint').textContent = ''; $('toresults').hidden = !S.session.done.length; audioState();
+  }
 }
 $('go').onclick = guard(async () => { if (S.next) { const n = S.next; S.next = null; n(); } else if (!S.busy) await runSession(); });
-$('pause').onclick = () => { if (S.session) S.session.paused = true; $('hint').textContent = 'The session pauses after this trial.'; };
-$('end').onclick = () => { if (!S.session) return; S.session.stopped = true; S.io.cancel(); S.next?.(); S.next = null; };
-document.addEventListener('keydown', e => { if (e.code === 'Space' && S.next && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); $('go').click(); } if (e.key === 'Escape' && live()) $('panic').click(); });
-addEventListener('beforeunload', e => { if (S.busy && S.session && !S.session.stopped) e.preventDefault(); });
+$('pause').onclick = () => { if (S.running) S.session.paused = true; $('hint').textContent = 'The session pauses after this trial.'; };
+$('end').onclick = () => { if (!S.running) return; const b = $('end'); if (b.textContent === 'End session') { b.textContent = 'End now?'; setTimeout(() => { b.textContent = 'End session'; }, 5000); return; } S.session.stopped = true; S.io.cancel(); S.next?.(); S.next = null; };
+$('toresults').onclick = guard(async () => { const id = S.session.id; show('data'); await sessions(id); });
+document.addEventListener('keydown', e => { if (e.code === 'Space' && S.next && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); $('go').click(); } if (e.key === 'Escape' && live() && !S.muted) mute(true); });
+addEventListener('beforeunload', e => { if (S.running) e.preventDefault(); });
 
-// ---------------------------------------------------------------- data
-async function sessions() {
+// ---------------------------------------------------------------- results
+const loadSession = async s => s.memory ? S.session.done : await store.loadTrials(s.id);
+async function sessions(open) {
   const box = $('sessions'); let l = []; try { l = await store.listSessions(); } catch { /* memory only */ }
   if (S.session && !l.some(s => s.id === S.session.id)) l.push({ ...S.session, name: S.session.design.name, n: S.session.done.length, memory: true }); l.sort((a, b) => b.started.localeCompare(a.started));
-  if (!l.length) { box.textContent = 'No sessions yet.'; return; }
+  if (!l.length) { box.textContent = 'No sessions yet.'; $('results').hidden = true; return; }
   box.replaceChildren(...l.map(s => {
-    const d = document.createElement('div'), t = document.createElement('div'), b = document.createElement('button'), x = document.createElement('button'); d.className = 'sess';
-    t.textContent = `Participant ${s.who}, ${s.name}, ${new Date(s.started).toLocaleString()}: ${s.n} recordings`; b.textContent = 'Download'; x.textContent = 'Delete';
-    b.onclick = guard(async () => { b.disabled = true; try { const tr = s.memory ? S.session.done : await store.loadTrials(s.id), m = s.memory ? meta() : s.meta; if (!tr.length) throw new Error('This session holds no recordings.'); download(new Blob(exportZip(m, tr), { type: 'application/zip' }), `sub-${s.who}_${s.started.replace(/[-:]/g, '').slice(0, 15)}.zip`); } finally { b.disabled = false; } });
-    x.onclick = guard(async () => { if (x.textContent === 'Delete') { x.textContent = 'Delete for good'; x.className = 'stop'; setTimeout(() => { x.textContent = 'Delete'; x.className = ''; }, 5000); return; } if (!s.memory) await store.deleteSession(s.id); if (S.session?.id === s.id) S.session = null; sessions(); });
-    d.append(t, b, x); return d;
+    const d = el('div', undefined, 'sess'), t = el('div', `Participant ${s.who}, ${s.name}, ${new Date(s.started).toLocaleString()}: ${s.n} recordings${s.downloaded ? '' : ', not downloaded'}`), r = el('button', 'Results'), b = el('button', 'Download'), x = el('button', 'Delete');
+    r.onclick = guard(() => results(s)); r.disabled = !s.n;
+    b.onclick = guard(async () => { b.disabled = true; try { const tr = await loadSession(s); if (!tr.length) throw new Error('This session holds no recordings.'); download(new Blob(exportZip(s.meta, tr), { type: 'application/zip' }), `sub-${s.who}_${s.started.replace(/[-:]/g, '').slice(0, 15)}.zip`); if (!s.memory) { const { memory, ...q } = s; await store.saveSession({ ...q, downloaded: true }).catch(() => {}); } t.textContent = t.textContent.replace(', not downloaded', ''); } finally { b.disabled = false; } });
+    x.onclick = guard(async () => { if (x.textContent === 'Delete') { x.textContent = 'Delete for good'; x.className = 'stop'; setTimeout(() => { x.textContent = 'Delete'; x.className = ''; }, 5000); return; } if (!s.memory) await store.deleteSession(s.id); if (S.session?.id === s.id) S.session = null; $('results').hidden = true; sessions(); });
+    d.append(t, r, b, x); if (s.id === open) queueMicrotask(() => r.click()); return d;
   }));
 }
-devices(); drawConfig(); drawDesign(); show('setup');
+const pct = v => Number.isFinite(v) ? `${v.toFixed(0)}%` : 'not found', PHASE = { control: 'Control', up: 'Shift up', down: 'Shift down', baseline: 'Baseline', ramp: 'Ramp', hold: 'Hold', washout: 'Washout', probe: 'Noise probe' };
+function table(head, rows, caption) { const t = el('table', undefined, 'data'); if (caption) t.append(el('caption', caption)); if (head) { const h = el('thead'), r = el('tr'); for (const c of head) { const d = el('th', c); d.scope = 'col'; r.append(d); } h.append(r); t.append(h); } const b = el('tbody'); b.append(...rows.map(r => row(r))); t.append(b); return t; }
+async function results(s) {
+  const box = $('results'), ticket = S.ticket = {}; box.hidden = false; const wait = el('p', 'Computing', 'out'); wait.setAttribute('role', 'status'); const h = el('h2', `Participant ${s.who}, ${s.name}`); h.tabIndex = -1; box.replaceChildren(h, wait); h.focus(); await sleep(20);
+  const tr = await loadSession(s), planned = makeTrials(s.meta.design), Q = tally(tr, s.meta, planned.length), want = {}; for (const t of planned) { const k = t.phase === 'test' ? t.condition : t.condition === 'probe' ? 'probe' : t.phase; want[k] = (want[k] ?? 0) + 1; }
+  const share = Q.usable / Math.max(1, Q.planned); wait.textContent = `${share >= .8 ? 'Usable' : 'Check before use'}: ${Q.usable} of ${Q.planned} trials can be used.`; wait.className = 'verdict'; const reasons = Object.entries(Q.count), ul = el('ul', undefined, 'plain'); for (const [k, n] of reasons) ul.append(el('li', `${REASONS[k]}: ${n} ${n === 1 ? 'trial' : 'trials'}`)); for (const n of Q.notes) ul.append(el('li', n)); if (ul.children.length) box.append(ul);
+  box.append(table(['Condition', 'Planned', 'Recorded', 'Usable'], Object.entries(want).map(([k, n]) => [PHASE[k] ?? k, n, Q.cond[k]?.recorded ?? 0, Q.cond[k]?.usable ?? 0])));
+  const busy = el('p', 'Measuring the voice', 'out'); box.append(busy); const R = s.R ??= await analyze(tr, s.meta, f => { if (S.ticket === ticket) busy.textContent = `Measuring the voice, ${Math.round(f * 100)}%`; }); if (S.ticket !== ticket) return; busy.remove(); S.result = R;
+  if (R.few) { box.append(el('p', `${R.few} No response can be shown.`)); return; } draw1(box, R);
+}
+function draw1(box, R) {
+  const c = chart(R, Math.max(420, Math.min(820, box.clientWidth || 720))), fig = el('figure'), cap = el('figcaption', c.title), read = el('p', '', 'note read'); fig.innerHTML = c.svg; fig.prepend(cap); const G = R.groups;
+  if (R.kind === 'within') { const k = el('p', undefined, 'key'); for (const [n, t] of [['up', 'Shift up'], ['down', 'Shift down']]) if (G[n]) k.append(el('span', `${t} (${G[n].n} trials)`, n)); k.append(' Bands: 95% confidence. Positive values oppose the shift.'); fig.append(k); } else fig.append(el('p', 'One point per trial, 50 to 110 ms after voice onset, before feedback of the same trial can act. Positive values oppose the shift.', 'note'));
+  read.textContent = 'Point at the chart for values.'; fig.append(read); box.append(fig); const svg = fig.querySelector('svg'), hit = fig.querySelector('#hit'), cross = fig.querySelector('#cross');
+  hit.onpointermove = e => { const b = svg.getBoundingClientRect(), v = c.at((e.clientX - b.left) / b.width * svg.viewBox.baseVal.width); let at, text; if (R.kind === 'within') { const i = Math.max(0, Math.min(R.timeMs.length - 1, Math.round((v + 300) / 5))); at = R.timeMs[i]; text = `${at} ms: ${['up', 'down'].filter(k => G[k]).map(k => `${k} ${pct(G[k].curve[i])}`).join(', ')}`; } else { const t = R.trials.filter(t => !t.probe).reduce((a, q) => Math.abs(q.index - v) < Math.abs(a.index - v) ? q : a); at = t.index; text = `Trial ${at}, ${t.phase}: ${pct(t.early)} early, ${pct(t.middle)} in the middle of the vowel`; } cross.setAttribute('x1', c.x(at)); cross.setAttribute('x2', c.x(at)); cross.setAttribute('visibility', 'visible'); read.textContent = text; };
+  hit.onpointerleave = () => { cross.setAttribute('visibility', 'hidden'); read.textContent = 'Point at the chart for values.'; };
+  const ci = a => a.every(Number.isFinite) ? ` (${a.map(v => v.toFixed(0)).join(' to ')})` : '', name = { f1: 'F1', f2: 'F2', f0: 'pitch' }[R.which];
+  if (R.kind === 'within') {
+    box.append(table(['Response, % of the shift', 'At 300 ms', 'At 750 to 900 ms', 'Latency'], [['all', 'Both directions'], ['up', 'Shift up'], ['down', 'Shift down']].filter(([k]) => G[k]).map(([k, t]) => [t, pct(G[k].comp300) + ci(G[k].ci300), pct(G[k].compEnd) + ci(G[k].ciEnd), G[k].ci300[0] > 0 && Number.isFinite(G[k].latencyMs) ? `${G[k].latencyMs.toFixed(0)} ms` : 'not clear']), '95% confidence intervals in parentheses')); box.append(el('p', R.corrected ? 'Latency is measured from the time the shift reached the ear.' : 'Latency includes the delay of the device, which was not measured.', 'note'));
+    const d = el('details'); d.append(el('summary', 'Values of the chart'), table(['Time, ms', ...['up', 'down'].filter(k => G[k]).map(k => PHASE[k])], R.timeMs.map((t, i) => [t, i]).filter(([t]) => t % 50 === 0).map(([t, i]) => [t, ...['up', 'down'].filter(k => G[k]).map(k => pct(G[k].curve[i]))]))); box.append(d);
+  } else {
+    box.append(table(['Measure', '% of the shift'], [['Adaptation, last 10 hold trials', pct(R.adaptation)], ['Aftereffect, first 5 washout trials', pct(R.aftereffect)], ['Standard deviation of baseline trials', pct(R.baselineSd)]])); const d = el('details'); d.append(el('summary', 'Values of the chart'), table(['Trial', 'Phase', 'Early', 'Middle'], R.trials.filter(t => !t.probe).map(t => [t.index, PHASE[t.phase], pct(t.early), pct(t.middle)]))); box.append(d);
+  }
+  box.append(el('p', `Responses in ${name}, computed on this device by the method of analysis/analyze.py. For high voices, F1 responses can be off by up to a quarter of their size.`, 'note'));
+}
+devices(); drawConfig(); drawDesign(); audioState(); show('setup'); globalThis.navigator?.mediaDevices?.addEventListener?.('devicechange', devices);
+if (new URLSearchParams(globalThis.location?.search ?? '').has('simulate')) import('../test/page-sim.js?v=9f8351f').then(m => { m.install(S); devices(); readiness(); });       // a simulated speaker, for trying the page

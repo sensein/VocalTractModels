@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Browser check</title><link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Browser check</title><link rel="stylesheet" href="style.css?v=9f8351f">
 </head>
 <body>
 <header><h1>Browser check</h1></header>
@@ -12,7 +12,7 @@
 <p><a href="./">Auditory perturbation of speech</a></p>
 </main>
 <script type="module">
-import { check } from './app/check.js';
+import { check } from './app/check.js?v=9f8351f';
 const done = document.getElementById('done');
 try {
   const rows = await check();
