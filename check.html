@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Browser check</title><link rel="stylesheet" href="style.css?v=9f8351f">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Browser check</title><link rel="stylesheet" href="style.css?v=037e852">
 </head>
 <body>
 <header><h1>Browser check</h1></header>
 <main>
-<p>This page runs the audio code on a synthetic voice in this browser and measures the result. It uses no microphone and plays no sound. It does not measure the delay of the microphone and headphones, which Set-up does.</p>
+<p>This page runs the audio code on a synthetic voice in this browser and measures the result. It uses no microphone and plays no sound. It does not measure the delay of the microphone and headphones, which Setup does.</p>
 <table id="rows"></table>
 <p id="done" role="status">Running</p>
 <p><a href="./">Auditory perturbation of speech</a></p>
 </main>
 <script type="module">
-import { check } from './app/check.js?v=9f8351f';
+import { check } from './app/check.js?v=037e852';
 const done = document.getElementById('done');
 try {
   const rows = await check();

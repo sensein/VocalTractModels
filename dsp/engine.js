@@ -12,8 +12,8 @@
  * level and on the ratio of the levels before and after pre-emphasis also
  * follows Audapter. The rest is written for this project.
  */
-import { FormantTracker } from './formants.js?v=9f8351f';
-import { PitchTracker, PitchShifter } from './pitch.js?v=9f8351f';
+import { FormantTracker } from './formants.js?v=037e852';
+import { PitchTracker, PitchShifter } from './pitch.js?v=037e852';
 
 export const FRAME_FIELDS = ['sample', 'level_db', 'preemph_ratio', 'voiced', 'f0', 'f1', 'f2', 'f1_heard', 'f2_heard',
   'cents', 'state', 'gain_db', 'limiter_db', 'bw1', 'bw2', 'heard_level_db'];

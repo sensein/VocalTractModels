@@ -1,10 +1,10 @@
 /* Runs the worklet of this page in this browser on a synthetic voice, without
  * microphone or sound, and measures the shifts in the returned signal. */
-import { Engine, NF, FRAME_FIELDS } from '../dsp/engine.js?v=9f8351f';
-import { synth, env, median } from '../test/synth.js?v=9f8351f';
+import { Engine, NF, FRAME_FIELDS } from '../dsp/engine.js?v=037e852';
+import { synth, env, median } from '../test/synth.js?v=037e852';
 
 const FS = 48000, DUR = 3, F1 = FRAME_FIELDS.indexOf('f1'), F0 = FRAME_FIELDS.indexOf('f0'), V = FRAME_FIELDS.indexOf('voiced');
-const url = new URL('../worklet/processor.js?v=9f8351f', import.meta.url).href, wait = ms => new Promise(r => setTimeout(r, ms));
+const url = new URL('../worklet/processor.js?v=037e852', import.meta.url).href, wait = ms => new Promise(r => setTimeout(r, ms));
 /* Median F1 and F0 of a signal between 1 and 2.4 s. */
 function measure(x) { const e = new Engine(FS), y = new Float32Array(128), a = [], b = []; for (let k = 0; k + 128 <= x.length; k += 128) { const f = e.process(x.subarray(k, k + 128), y); if (k > FS && k < 2.4 * FS && f[V]) { a.push(f[F1]); b.push(f[F0]); } } return { f1: median(a), f0: median(b) }; }
 async function run(x, trial, pitchPath = false) {

@@ -2,8 +2,8 @@
  * It hears the headphones after `outMs`, tracks F1 and F0 of what it hears, and
  * after `neuralMs` opposes a share of the error. With `rate` above zero it also
  * carries part of its within-trial correction over to the next trial. */
-import { Talker, rng } from './synth.js?v=9f8351f';
-import { Engine } from '../dsp/engine.js?v=9f8351f';
+import { Talker, rng } from './synth.js?v=037e852';
+import { Engine } from '../dsp/engine.js?v=037e852';
 export class Speaker {
   constructor({ fs = 48000, voice = 'low', f0 = 120, f1 = 580, f2 = 1800, f3 = 2600, outMs = 12, inMs = 10, neuralMs = 100, tauMs = 50, gain = 0.35, gainF0 = 0.35, rate = 0, sd = 0.015, sdF0 = 0.03, noise = 1e-4, gainOut = 0.03, seed = 3 }) {
     Object.assign(this, { fs, f0, f1, f2, f3, neuralMs, tauMs, gain, gainF0, rate, sd, sdF0, noise, gainOut }); this.t = new Talker(fs, { voice, seed, jitter: .005, shimmer: .03 }); this.r = rng(seed + 5);
