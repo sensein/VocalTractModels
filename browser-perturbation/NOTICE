@@ -1,0 +1,6 @@
+Parts of dsp/formants.js and dsp/engine.js are adapted from Audapter
+(https://github.com/shanqing-cai/audapter_mex), Copyright 2015 Authors of
+Audapter: Marc Boucek, Shanqing Cai, Satrajit Ghosh, Kevin Reilly, and
+Virgilio Villacorta. Licensed under the Apache License, Version 2.0.
+Changes: rewritten in JavaScript; new root finder, lifter length tied to the
+pitch period, filters at the device sampling rate, and new pitch shifter.
