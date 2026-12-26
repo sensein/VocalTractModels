@@ -6,7 +6,7 @@ pressure source just in front of the tightest constriction. All sources pass thr
 glottal impedance (which widens F1 when the glottis is open), updated every 2.5 ms."""
 import numpy as np, jax, jax.numpy as jnp
 from scipy import signal
-from .geometry import *; from .acoustics import transfer, RHO, C, _chain, _zrad, AMIN, NAS_A, NAS_L
+from .motor import fluctuation; from .geometry import *; from .acoustics import transfer, RHO, C, _chain, _zrad, AMIN, NAS_A, NAS_L
 FS = 16000
 def lf_table(Rd, N=400):
     """One period of the LF flow derivative (unit negative peak), after Fant (1995)."""
@@ -18,9 +18,10 @@ def lf_table(Rd, N=400):
     for _ in range(60):
         al = .5 * (lo + hi); q = np.linspace(0, Te, 600); E0 = -1 / (np.exp(al * Te) * np.sin(wg * Te)); s = np.trapezoid(E0 * np.exp(al * q) * np.sin(wg * q), q) + A2; (lo, hi) = (al, hi) if s > 0 else (lo, al)
     E0 = -1 / (np.exp(al * Te) * np.sin(wg * Te)); return np.where(t < Te, E0 * np.exp(al * t) * np.sin(wg * t), ret(t)), Te
-def voice(f0, amp, rd, sr, jitter=.006, shimmer=.04, seed=0):
-    """LF pulse train at sr; f0, amp, rd are sample-rate tracks."""
-    rng = np.random.default_rng(seed); n = len(f0); out = np.zeros(n); op = np.zeros(n); i = 0.; grid = np.linspace(.4, 2.7, 24); tab = [lf_table(r) for r in grid]
+def voice(f0, amp, rd, sr, jitter=.003, shimmer=.007, drift=.003, seed=0):
+    """LF pulse train at sr; f0, amp, rd are sample-rate tracks. Slow drift stands for firing motor units in the cricothyroid, jitter and
+    shimmer for airflow noise; their sizes are those of the vocal fold model (experiments/voice_variation.py)."""
+    rng = np.random.default_rng(seed); n = len(f0); q = fluctuation(np.full(int(n / sr * 1000) + 2, .25), rng=rng) - 1; f0 = f0 * (1 + drift * np.interp(np.arange(n) / sr, np.arange(len(q)) / 1000, q / q.std())); out = np.zeros(n); op = np.zeros(n); i = 0.; grid = np.linspace(.4, 2.7, 24); tab = [lf_table(r) for r in grid]
     while i < n - 2:
         k = int(i); T = sr / f0[k] * (1 + jitter * rng.normal()); a = amp[k] * (1 + shimmer * rng.normal()); g = tab[int(np.argmin(abs(grid - rd[k])))]; j = np.arange(int(np.ceil(i)), min(int(i + T) + 1, n)); ph = (j - i) / T; ok = ph < 1
         out[j[ok]] = a * np.interp(ph[ok], (np.arange(400) + .5) / 400, g[0]); op[j[ok]] = ph[ok] < g[1]; i += T
@@ -41,10 +42,12 @@ PF = {**P0, 'fa': 600., 'lead': 5, 'asp': .5, 'asp_v': .05, 'fric': 5.}         
 def fold_voice(ct, ps, ga, po, n, dt=.005, ta=.2, lc=.6, an=None, r=3, seed=0, fa=2000., lead=2):
     """Source from the vocal fold model: control tracks per frame -> flow derivative and open flag at FS, and mean flow per frame.
     fa: corner of the closing phase (the folds do not close along their whole length at once). lead: frames by which adduction runs
-    ahead of the threshold-based voicing, because oscillation takes a few cycles to build up. Glottal turbulence shakes the folds."""
+    ahead of the threshold-based voicing, because oscillation takes a few cycles to build up. Glottal turbulence shakes the folds, and the muscles act
+    through firing motor units (vt/motor.py)."""
     from .folds import posture, run, Larynx
-    an = an or Larynx(); k = np.arange(n * r) / FS / r; up = lambda v: np.interp(k, np.arange(len(v)) * dt, v); rng = np.random.default_rng(seed); tq = np.arange(0, len(ct) * dt + .02, .012); w = np.interp(k, tq, rng.normal(size=len(tq)))
-    ga = np.minimum(ga, np.r_[ga[lead:], np.full(lead, ga[-1])]) if lead else ga; P, _ = posture(up(ct) + .004 * w, ta, lc, an); ug, ag, _, _ = run(P, up(ps) * 980., up(po) * 980. + 150. * rng.normal(size=len(k)), FS * r, up(np.maximum(ga - .045, 0)) / 2 / an.L0, np.array([.01, .01, 0., 0., 0., 0., 0., 0.]))
+    an = an or Larynx(); k = np.arange(n * r) / FS / r; up = lambda v: np.interp(k, np.arange(len(v)) * dt, v); rng = np.random.default_rng(seed); ms = np.arange(0, k[-1] + .002, .001)
+    act = lambda a, m: (lambda v: np.interp(k, ms, v * fluctuation(v, muscle=m, rng=rng)))(np.interp(ms, np.arange(len(ct)) * dt, np.broadcast_to(np.asarray(a, float), (len(ct),))))
+    ga = np.minimum(ga, np.r_[ga[lead:], np.full(lead, ga[-1])]) if lead else ga; P, _ = posture(act(ct, 'CT'), act(ta, 'TA'), act(lc, 'LCA'), an); ug, ag, _, _ = run(P, up(ps) * 980., up(po) * 980. + 150. * rng.normal(size=len(k)), FS * r, up(np.maximum(ga - .045, 0)) / 2 / an.L0, np.array([.01, .01, 0., 0., 0., 0., 0., 0.]))
     q = np.exp(-2 * np.pi * fa / FS / r); d = signal.resample_poly(signal.lfilter([1 - q], [1, -q], np.gradient(ug)) * FS * r, 1, r)[:n] / 8e5; mean = np.convolve(ug, np.ones(int(.015 * FS * r)) / int(.015 * FS * r), 'same')[::int(dt * FS * r)][:len(ct)]; return d, (ag[::r][:n] > .01).astype(float), mean
 def synth(X, av, af, ah, m, f0, par=P0, an=KNS, dt=.005, seed=0, gain=None, src=None):
     T = len(X); hop = int(FS * dt / 2); n = 2 * T * hop; tt = np.arange(n) / FS; tk = np.arange(T) * dt; up = lambda v: np.interp(tt, tk, v); rng = np.random.default_rng(seed); g = np.ones(T) if gain is None else gain

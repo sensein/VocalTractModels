@@ -13,6 +13,10 @@ def features():
     b = np.load(f'{DATA}/body.npz')['c']; ja = M['jaw'] - .7; an = KNS                # arc tracker -> tongue body parameters
     M['tb'] = np.c_[4 + (b[:, 0] - 335) / PX - an.c0x + .15 * ja, 1.6 - (b[:, 1] - 70) / PX - an.c0y + .5 * ja]
     M['tb_diff'] = np.hypot(*(M['tb'] - M['tb_contour']).T)
+    import film.outline as OL; from film.track_lip_outline import opening; from film.traced_shapes import fit_tongue          # the whole outline replaces the first traces
+    g, front, fu = opening(OL.Q['Z'], OL.Q['L']); U = OL.LIPS[0]; M['gap'] = g; M['up'] = (70 - np.where((U[..., 0] > 338) & (U[..., 0] < 366), U[..., 1], -99).max(1)) / PX; M['lip_front'] = front; M['port'] = OL.port(); M['larynx'] = -OL.LARX[:, 1] / PX; M['larynx'] = M['larynx'] - np.median(M['larynx'])
+    yr = 70 - (M['ry'] - 1.6) * PX; M['rx'] = np.stack([4 + (np.interp(yr, *(lambda r: (r[::-1, 1], r[::-1, 0]))(OL.TP[k][OL.TT.ANG > 150])) - 335) / PX for k in range(len(OL.TP))])          # tongue root from the whole outline
+    q, res = fit_tongue(M['jaw'], M['larynx']); M['tb'] = q[:, :2]; M['tip'] = q[:, 2:]; M['fit_res'] = res; M['tb_diff'] = res
     M['nas'] = np.array(G[:, 40:100, 92:125]).mean(1).min(1); return M
 def main():
     M = features(); y, fs, (lo, mid, hi), items = segment(); T = len(lo)

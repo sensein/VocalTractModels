@@ -45,10 +45,11 @@ class Anatomy(NamedTuple):
     epi_k: float = 0.10         # share of tongue-body advancement passed to the lower root
 
 GEN = Anatomy()
-# Film speaker: walls, tongue radius, and lower root measured on the film (1 grid square = 1 cm assumed)
-KNS = Anatomy(phar_x=-3.93, body_r=2.45, c0x=-0.10, c0y=0.0, epi_x=-2.75, epi_k=0.6,
+# Film speaker: walls, palate, tongue radius, and lower root measured on the film at 28 px/cm (film/scale_check.py). In the average of
+# frames aligned on the larynx the glottis lies near -7.3 cm, the same as the value fitted to the formants
+KNS = Anatomy(phar_x=-4.18, pal_x=(0., .8, 1.4, 2., 2.6, 3.2, 3.6, 4.), pal_y=(3.59, 3.45, 3.17, 2.66, 2.15, 1.78, 1.56, 1.50), body_r=2.45, c0x=-0.10, c0y=0.0, epi_x=-2.75, epi_k=0.6,
               # next line: mean of the two half-film fits in film/formants_from_film.py
-              glottis_y=-7.50, epi_area=0.80, ph_b=1.02, oral_b=1.10, lip_len=1.05, tip_y=0.18, tip_x=-0.15)
+              glottis_y=-7.30, epi_area=0.64, ph_b=0.87, oral_b=0.98, lip_len=1.17)
 N_PH, N_POL, N_FR, N_LIP = 16, 9, 12, 2
 NSEC = N_PH + N_POL + N_FR + N_LIP
 BETA = 0.04
@@ -106,8 +107,10 @@ def widths(x, an=GEN):
 def area_function(x, an=GEN):
     """(areas, lengths) of NSEC + 3 sections, glottis to lips. Width-to-area
     rules by region follow Rubin et al. (1981)."""
-    w = widths(x, an)
-    y_g = an.glottis_y + x[9]; y0 = y_g + an.epi_len
+    return areas(widths(x, an), an.glottis_y + x[9] + an.epi_len, x[7], an)
+
+def areas(w, y0, p, an=GEN):
+    """Areas and lengths from signed widths on the gridlines, height of the epilarynx top, and lip protrusion."""
     wp = _sp(w)
     i = 0
     b_ax = an.ph_b * jnp.linspace(1.6, 3.0, N_PH)
@@ -119,7 +122,7 @@ def area_function(x, an=GEN):
     xf = 4.0 * (jnp.arange(N_FR) + 0.5) / N_FR
     g = jax.nn.sigmoid((xf - 2.7) / 0.2)
     a_fr = an.oral_b * ((1 - g) * hard + g * alv)
-    sl = wp[i]; p = x[7]
+    sl = wp[i]
     width = 0.6 + _sp(2 + 1.5 * (w[i] - p) - 0.6, 0.1)
     a_li = jnp.pi / 4 * sl * width * jnp.ones(N_LIP)
     A = jnp.concatenate([jnp.full(3, an.epi_area), a_ph, a_po, a_fr, a_li])

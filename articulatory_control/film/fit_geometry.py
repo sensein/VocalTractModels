@@ -8,13 +8,14 @@ from film.paths import DATA
 import jax, jax.numpy as jnp, numpy as np
 from scipy.ndimage import median_filter
 from vt.geometry import *
-PX = 28.0
+PX = 28.0            # film pixels per cm (film/scale_check.py)
+LIP0 = 0.          # opening read from the traces while the lips are closed, cm
 def load(p=f'{DATA}/soft.npz', an=KNS):
-    S = np.load(p); a = S['ang']; cx, cy = S['cxy']; r = S['dors']
+    S = np.load(p); L = np.load(f'{DATA}/lower_lip.npz'); lo, u = median_filter(L['top'], 3), median_filter(np.percentile(S['up'], 80, axis=1), 3); a = S['ang']; cx, cy = S['cxy']; r = S['dors']
     X = 4 + (cx + r * np.cos(a) - 335) / PX; Y = 1.6 - (cy - r * np.sin(a) - 70) / PX
     ry = 1.6 - (S['yy'] - 70) / PX; rx = 4 + (S['root'] - 335) / PX
     jaw = (S['Linc'][:, 1] - 70) / PX; hy = -(median_filter(S['hy'][:, 1], 5)) / PX
-    return dict(t=(np.arange(len(r)) + int(S['S0'])) / 30, X=X, Y=Y, rx=rx, ry=ry, ang=a, jaw=jaw, up=(70 - S['up'].mean(1)) / PX, lo=(70 - S['lo'].mean(1)) / PX, gap=S['gap'] / PX, hy=hy, S=S)
+    return dict(t=(np.arange(len(r)) + int(S['S0'])) / 30, X=X, Y=Y, rx=rx, ry=ry, ang=a, jaw=jaw, up=(70 - S['up'].mean(1)) / PX, lo=(70 - lo) / PX, gap=np.maximum((lo - u) / PX, -.1), hy=hy, S=S)
 def model_res(tb, ja, X, Y, rx, ry, an=KNS):
     x = jnp.zeros(13).at[0].set(ja).at[1].set(tb[0]).at[2].set(tb[1])
     c, _ = tongue(x, an); r = an.body_r

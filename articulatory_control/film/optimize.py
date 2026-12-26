@@ -26,14 +26,14 @@ def make(spec, x0, T, tolv, use_posture=True, wF=1.0):
     return U, loss, nk
 def optimize(spec, x0, T, tolv, n1=700, n2=150, lr=.05, **kw):
     U, loss, nk = make(spec, x0, T, tolv, **kw); g = [jax.jit(jax.value_and_grad(lambda P, t=t: loss(P, t))) for t in (False, True)]
-    ini = np.array(spec.xref) if kw.get('use_posture', True) else np.tile(np.array(x0[:NO]), (T, 1)); ini[:, [3, 4, 7, 8]] = NEUTRAL[[3, 4, 7, 8]]
+    ini = np.array(spec.xref) if kw.get('use_posture', True) else np.tile(np.array(x0[:NO]), (T, 1)); ini[:, [7, 8]] = NEUTRAL[[7, 8]]
     k = np.clip(np.arange(nk) * KN + 8, 0, T - 1); p = np.clip((ini[k] - LO[:NO]) / (HI - LO)[:NO], .02, .98); P = jnp.array(np.log(p / (1 - p))); m = v = jnp.zeros_like(P); h = []
     for i in range(n1 + n2):
         L, G = g[i >= n1](P); m = .9 * m + .1 * G; v = .99 * v + .01 * G * G; s = lr * (.5 * (1 + np.cos(np.pi * i / (n1 + n2))) + .02); P = P - s * (m / (1 - .9 ** (i + 1))) / (jnp.sqrt(v / (1 - .99 ** (i + 1))) + 1e-9); h.append(float(L))
     return U(P), h
 def tolerance(spec, m_ph=None, C=None):
     """Tighter than the learner's; the tongue height is freed where the tracer is weak (velar closures)."""
-    t = np.tile(np.array([.04, .08, .08, 1., 1., .05, .05, 1., 1., .12]), (spec.F.shape[0], 1)); k = np.convolve(np.array(spec.wc)[:, 2], np.ones(13), 'same') > 0; t[k, 2] = .5; t[k, 1] = .25; return jnp.array(t)
+    t = np.tile(np.array([.04, .08, .08, .12, .12, .05, .05, 1., 1., .10]), (spec.F.shape[0], 1)); k = np.convolve(np.array(spec.wc)[:, 2], np.ones(13), 'same') > 0; t[k, 2] = .5; t[k, 1] = .25; return jnp.array(t)
 def finish(S, x0, m, u, T):
     z = jnp.zeros((T, 13)); f = jnp.zeros(T); o = run('DIVA', S, u, x0, z, f, jax.random.PRNGKey(0), G0._replace(aud=0., som=0., tac=0.)); return o
 def pack(o, S, m, u): st = {q: np.array(o[q]) for q in ('x', 'F', 'av', 'af', 'ah', 'm', 'p', 'voi', 'ug', 'uc', 'c')}; st.update(film=m['x'], u=np.array(u), Ft=np.exp(np.array(S.F)), wF=np.array(S.wF), t0=m['t0'], lag=m['lag'], vend=m['vend'], xref=np.array(S.xref), wc=np.array(S.wc)); return st

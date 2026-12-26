@@ -6,12 +6,12 @@ command starts from a schwa posture and is learned from feedback, as in DIVA.
 `audio` mode gives the learner no postures at all."""
 import sys, pathlib, json; sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 from film.paths import DATA
-from control.utter import *; from film.audio import load, lpc_formants
+from film.fit_geometry import LIP0; from control.utter import *; from film.audio import load, lpc_formants
 FT = np.load(f'{DATA}/features.npz'); LAG_S = np.load('results/sync.npz')['lag']; EV = json.load(open('results/film_events.json')); TT = 230
 sm = lambda v: np.convolve(np.pad(v, 1, mode='edge'), [.25, .5, .25], 'valid')
-up = sm(FT['up']); up0 = np.median(up); gap = np.maximum(sm(FT['gap']) - .15, -.15)
-FX = np.zeros((len(up), NO)); FX[:, 0] = sm(FT['jaw']); FX[:, 1] = sm(FT['tb'][:, 0]); FX[:, 2] = sm(FT['tb'][:, 1]); FX[:, 5] = np.clip(up0 - up, -.3, .5); FX[:, 6] = .35 + FX[:, 0] - FX[:, 5] - gap; FX[:, 7] = .1; FX[:, 9] = .6 * (sm(FT['hy']) - np.median(FT['hy']))
-OBS = [0, 1, 2, 5, 6, 9]; TOL = np.array([.05, .12, .12, 9, 9, .08, .08, 9, .05, .15])
+up = sm(FT['up']); up0 = np.median(up); gap = np.maximum(sm(FT['gap']) - LIP0, -.15)
+FX = np.zeros((len(up), NO)); FX[:, 0] = sm(FT['jaw']); FX[:, 1] = sm(FT['tb'][:, 0]); FX[:, 2] = sm(FT['tb'][:, 1]); FX[:, 5] = np.clip(up0 - up, -.3, .5); FX[:, 6] = .35 + FX[:, 0] - FX[:, 5] - gap; FX[:, 3] = sm(FT['tip'][:, 0]); FX[:, 4] = sm(FT['tip'][:, 1]); FX[:, 7] = .1; FX[:, 9] = np.clip(sm(FT['larynx']), -.95, .75)
+OBS = [0, 1, 2, 3, 4, 5, 6, 9]; TOL = np.array([.05, .12, .12, .15, .15, .08, .08, 9, .05, .12])
 Y, FS = load()
 def spec(e, lag, use_posture=True):
     n = e['item'].replace("'", ''); cvc = n[1] != 'ə'; C = n[-1] if cvc else n[2]

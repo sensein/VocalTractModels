@@ -10,8 +10,8 @@ def postures(M, t, an=KNS):
     i = np.array([np.argmin(abs(M['t'] - q)) for q in t]); av = lambda v: np.mean([v[i + d] for d in (-1, 0, 1)], 0); k = np.degrees(M['ang']) > 98
     ja = av(M['jaw']); tb = av(M['tb']); s = av(M['tb_diff'])
     x = np.tile(NEUTRAL, (len(t), 1)); x[:, 0] = ja; x[:, 1:3] = tb
-    gap = np.maximum(av(M['gap']) - 0.15, 0.); x[:, 6] = 0.35 + ja - gap           # lower lip closes to the observed opening
-    x[:, 9] = (av(M['hy']) - np.median(M['hy'])) * 0.6
+    gap = np.maximum(av(M['gap']) - LIP0, 0.); x[:, 6] = 0.35 + ja - gap           # lower lip closes to the observed opening
+    x[:, 9] = av(M['larynx']); x[:, 3:5] = av(M['tip'])
     return x, gap, np.array(s)
 def predict(q, X):
     an = KNS._replace(glottis_y=q[0], epi_area=q[1], ph_b=q[2], oral_b=q[3], lip_len=q[4])

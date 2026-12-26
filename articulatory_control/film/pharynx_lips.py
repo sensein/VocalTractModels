@@ -10,7 +10,7 @@ def signals(M):
     A = np.c_[np.ones(len(t)), M['tb'], M['jaw'], M['tb'] ** 2]; out = {}
     for nm, r in (('upper', (ry > -1.2) & (ry < 0)), ('middle', (ry > -2.4) & (ry <= -1.2)), ('lower', ry <= -2.4)):
         y = rx[:, r].mean(1); w = np.linalg.lstsq(A[use], y[use], rcond=None)[0]; res = y - A @ w; out[nm] = dict(sd=float(y[use].std()), resid=float(res[use].std())); out[nm + '_r'] = res
-    L = np.load(f'{DATA}/lips.npz')['lower']; return out, .5 * (out['middle_r'] + out['lower_r']), L - np.median(L[use]), use
+    L = M['lip_front']; return out, .5 * (out['middle_r'] + out['lower_r']), L - np.median(L[use]), use
 if __name__ == '__main__':
     M = dict(np.load(f'{DATA}/features.npz')); S, root, lp, use = signals(M); print({k: v for k, v in S.items() if not k.endswith('_r')}); lag = np.load('results/sync.npz')['lag']; E = json.load(open('results/film_events.json'))
     for e, l in zip(E, lag): e['lag'] = float(l)
