@@ -12,7 +12,7 @@ sustained designs give E2: for each trial [early, middle], in percent of the shi
 Times: the shift is written at a known sample, reaches the ear after the output
 delay, and the response returns after the input delay. The sum of the two is the
 measured round trip of the device, so subtracting it gives latency from the ear."""
-import argparse, json, os, pathlib, sys
+import argparse, json, os, pathlib, sys, warnings
 os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # small matrices; threads only slow them down
 import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -20,17 +20,25 @@ from read_session import Session
 DT, PRE, POST = .005, .3, .9
 ONLINE_LAG = .015                       # the online tracker is about 15 ms late (test/bench.js, section glide)
 
+def steady(y, v):
+    """Takes single errors out of the live track: running median over 55 ms, and nothing more than 30% from the median of the trial."""
+    p = np.pad(y, 5, constant_values=np.nan); w = np.lib.stride_tricks.sliding_window_view(p, 11)
+    with warnings.catch_warnings(): warnings.simplefilter('ignore'); y = np.nanmedian(w, 1); m = np.nanmedian(np.where(v, y, np.nan))
+    return y, m
+
 def track(S, t, which, method):
     """F1, F2, or F0 of the produced sound every 5 ms, on the time of the recording."""
     fr = S.frames(t); fs = S.info['device']['sampleRate']; grid = np.arange(0, t['duration_s'], DT); v = fr['voiced'] > 0
     if method == 'online':
         y = fr[which]; ok = v & (y > 0); tm = fr['sample'] / fs + 128 / fs - (ONLINE_LAG if which != 'f0' else .012)
         if ok.sum() < 5: return grid, np.full(len(grid), np.nan)
-        out = np.interp(grid, tm[ok], y[ok]); gap = np.interp(grid, tm, v.astype(float)) < .5; out[gap] = np.nan; return grid, out
+        out = np.interp(grid, tm[ok], y[ok]); gap = np.interp(grid, tm, v.astype(float)) < .5
+        if which != 'f0': out, m = steady(np.where((grid < tm[ok][0]) | (grid > tm[ok][-1]), np.nan, out), ~gap); out[np.abs(out / m - 1) > .3] = np.nan
+        out[gap] = np.nan; return grid, out
     if method == 'harmonic' and which != 'f0':
         import harmonic_formants as H
         x, _, fs = S.audio(t); s = lambda k: (lambda ok: np.interp(grid, fr['sample'][ok] / fs + 128 / fs - .015, fr[k][ok], left=np.nan, right=np.nan))(v & (fr[k] > 0)) if (v & (fr[k] > 0)).sum() > 5 else np.full(len(grid), np.nan)
-        f0 = s('f0'); f0[np.interp(grid, fr['sample'] / fs, v.astype(float)) < .5] = np.nan; F = H.formants(x, fs, grid, f0, order=19 if np.nanmedian(f0) < 170 else 17); a, b = H.pick(F, s('f1'), s('f2')); y, ref = (a, s('f1')) if which == 'f1' else (b, s('f2')); y[np.abs(y / ref - 1) > .3] = np.nan; return grid, y
+        f0 = s('f0'); f0[np.interp(grid, fr['sample'] / fs, v.astype(float)) < .5] = np.nan; F = H.formants(x, fs, grid, f0, order=19 if np.nanmedian(f0) < 170 else 17); ref, m = steady(s(which), np.isfinite(f0)); y = H.pick(F, ref, ref)[0]; y[(np.abs(y / ref - 1) > .3) | (np.abs(y / m - 1) > .3)] = np.nan; return grid, y
     import parselmouth
     x, _, fs = S.audio(t); snd = parselmouth.Sound(x, fs); e = S.info['engine']
     if which == 'f0': p = snd.to_pitch_ac(time_step=DT, pitch_floor=e['f0Floor'], pitch_ceiling=e['f0Ceil']); y = np.array([p.get_value_at_time(q) for q in grid])
@@ -122,6 +130,7 @@ def figure(R, S, out, model):
 def main(a=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('session'); p.add_argument('--out'); p.add_argument('--model'); p.add_argument('--formants', choices=['harmonic', 'online', 'praat'], default='harmonic'); p.add_argument('--boot', type=int, default=200); p.add_argument('--no-figure', action='store_true'); a = p.parse_args(a)
     S = Session(a.session); d = S.info['design']; cond = d['conditions'] if d['kind'] == 'within' else [d['shift']]; method = a.formants
+    if method != 'online' and not S.has_sound(): print('This session holds no sound; the live tracks of the page are used.', file=sys.stderr); method = 'online'
     if method == 'praat':
         try: import parselmouth                                            # noqa: F401
         except ImportError: print('praat-parselmouth is not installed; the tracks of the page are used.', file=sys.stderr); method = 'online'

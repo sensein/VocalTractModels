@@ -50,6 +50,7 @@ export class AudioIO {
       if (m.tripped !== this.tripped) { this.tripped = m.tripped; if (m.tripped) this.ontrip?.(); }
       if (m.quanta) this.onframe?.(m.frames.subarray((m.quanta - 1) * NF, m.quanta * NF), m);
     } else if (m.type === 'end') { const w = this.wait; if (w && w.id === m.id) { this.wait = null; w.resolve({ chunks: w.chunks, events: m.events }); } }
+    else if (m.type === 'voice') { if (this.wait?.id === m.id) this.onvoice?.(m); }
     else if (m.type === 'configured') { this.delayMs = m.delayMs; this.config = m.config; this.conf?.(m); this.conf = null; }
   }
   configure(config) { return new Promise(r => { this.conf = r; this.node.port.postMessage({ type: 'configure', config }); }); }
@@ -60,7 +61,8 @@ export class AudioIO {
   reset() { this.tripped = false; this.node?.port.postMessage({ type: 'reset' }); }
   cancel() { this.node?.port.postMessage({ type: 'cancel' }); }
   record(msg) { if (this.wait) throw new Error('A recording is already running.'); const id = ++this.ids; return new Promise((resolve, reject) => { this.wait = { id, chunks: [], resolve, reject }; this.node.port.postMessage({ ...msg, id }); }); }
-  trial(def, noiseDb) { return this.record({ type: 'trial', recordMs: def.recordMs, trial: engineTrial(def, noiseDb) }); }
+  /* after: what is heard once the trial is over, as for monitor(). */
+  trial(def, noiseDb, after = null) { return this.record({ type: 'trial', recordMs: def.recordMs, holdMs: def.holdMs ?? 0, trial: engineTrial(def, noiseDb), after }); }
   async capture(ms) { const { chunks } = await this.record({ type: 'trial', recordMs: ms, trial: { mode: 'silent' } }); return join(chunks); }
   /* Round trip from the samples this page writes to the samples it reads, and the
      gain on the way: level in the recording minus level sent. */

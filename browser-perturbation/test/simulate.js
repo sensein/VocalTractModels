@@ -15,7 +15,7 @@ export async function simulate(design, opt = {}, voice = 'low') {
     const t = assemble(d, 1, rec.chunks, rec.events, 48000, needsPitch(design) ? io.delayMs * 48 : 0); done.push(t); truth.push({ trial: d.index, ff, log: sp.log.map(q => [(q[0] - rec.events.trialStart) / 48000, q[1], q[2]]) });
   }
   const meta = { participant: 'sim', started: new Date().toISOString(), design, engine: io.config, processingDelayMs: io.delayMs, deviceDelay: delay, leakage: null, device: io.device, calibration: { ...cal, voice }, soundLevel: null, noiseDb: -30, page: { version: 1 } };
-  await io.stop(); return { zip: Buffer.concat(exportZip(meta, done)), truth, meta, done, speaker: sp };
+  await io.stop(); return { zip: Buffer.concat(await exportZip(meta, done)), truth, meta, done, speaker: sp };
 }
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const [, , name, out, gain, rate, blocks, voice = 'low', more = '{}'] = process.argv, d = JSON.parse(JSON.stringify(PRESETS[name])); if (blocks) d.blocks = +blocks;

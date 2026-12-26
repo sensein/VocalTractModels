@@ -1,10 +1,11 @@
 # Session files
 
-A session downloads as one ZIP file, `sub-<code>_<UTC time>.zip`. Tables are tab-separated with a header row, and missing values are `n/a`. `analysis/read_session.py` reads the file with numpy alone.
+A session downloads as one ZIP file, `sub-<code>_<UTC time>.zip`. Tables are tab-separated with a header row, and missing values are `n/a`. A download without sound ends in `_no-sound`, has no folder `audio`, and has `sound: false` in `session.json`; formants then come from the live tracks, which are less accurate. `analysis/read_session.py` reads the file with numpy alone.
 
 | File | Content |
 |---|---|
 | `session.json` | All settings: design, engine settings, calibration of the speaker, delay of the device, sound level, and what the browser reported about the device |
+| `results.json` | Counts of usable trials and, if they were computed in the page, its measures and curves |
 | `trials.tsv`, `trials.json` | One row per recording, and the meaning of each column |
 | `audio/trial-001_audio.wav` | 32-bit float, two channels: 1 is the produced sound (microphone), 2 is the heard sound (sent to the headphones) |
 | `frames/trial-001_frames.tsv`, `frames.json` | One row per 128 samples: level, voicing, F0, produced and heard F1 and F2, state of the trial, gain; and the meaning of each column |
@@ -16,6 +17,10 @@ A session downloads as one ZIP file, `sub-<code>_<UTC time>.zip`. Tables are tab
 - The heard sound reaches the ear after the output delay of the device. The response enters the recording after the input delay. The sum of the two is `deviceDelay.medianMs` in `session.json`. **Latency from the ear is the latency in the recording minus this value.**
 - `processingDelayMs` is the delay inside the page. The delay from mouth to ear is about `deviceDelay.medianMs + processingDelayMs`.
 
+## Trials that count
+
+Of several recordings of one trial, the one with the fewest problems is used. A recording is excluded if no voice was found, the voice ended before 300 ms after the shift, the microphone was overloaded (above 0.98), or the sound was muted. The page also reports, without excluding: a voice that ended 300 to 900 ms after the shift, a median reduction by the limiter of more than 3 dB (`limiter_median_db`), a voice that was on when the recording started, a soft voice, and possible loss of sound. `noise_level_db` is the level of noise in the heard channel.
+
 ## Fields of `session.json`
 
 | Field | Content |
@@ -25,6 +30,7 @@ A session downloads as one ZIP file, `sub-<code>_<UTC time>.zip`. Tables are tab
 | `gainDb` | Output gain at the end of the session |
 | `deviceDelay` | Median, range, and number of sweeps; `gainDb`, the gain from headphones to microphone (`null` with a cable); `gapMs`, sound lost during the test; `before`, the test before it. `null` if not measured |
 | `delaySearch` | Round trip of each connection in the search for the shortest delay |
+| `levels` | Voice check: speech, background, and peak level in dB full scale, the highest useful gain at that time, and `gateDb`, the level below which the voice path is lowered |
 | `leakage` | Result of the leakage check |
 | `calibration` | Levels, median F0, F1, and F2, and the prediction orders that were compared |
 | `soundLevel` | Reading of the sound level meter and the largest level allowed; `null` if not calibrated |

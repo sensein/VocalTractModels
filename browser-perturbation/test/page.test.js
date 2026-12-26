@@ -10,7 +10,7 @@ let made; URL.createObjectURL = b => { made = b; return 'blob:x'; }; URL.revokeO
 const $ = id => w.document.getElementById(id), until = async (f, what, ms = 40000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('timed out: ' + what + ' | ' + $('msg').textContent + ' | ' + $('hint').textContent); await new Promise(r => real(r, 5)); } }, change = (e, v) => { e.value = v; e.dispatchEvent(new w.Event('change', { bubbles: true })); };
 const sp = new Speaker({ gain: .35 }), PROMPTS = new Set(['bed', 'head']); let mode = '', next = 0;
 const { S: A, env } = fakeAudio(h => {
-  if (mode === 'cal' && sp.n >= next) { sp.finish(); sp.utter(60, 800); next = sp.n + 45000; }
+  if ((mode === 'cal' || mode === 'check') && sp.n >= next) { sp.finish(); sp.utter(60, 800); next = sp.n + 45000; }
   if (mode === 'run') { const on = PROMPTS.has($('prompt').textContent); if (on && !sp.speak && !sp.was) sp.utter(200, 700); if (!on && sp.speak) sp.finish(); sp.was = on; }
   return sp.room(h);
 });
@@ -19,6 +19,10 @@ await import('../app/main.js'); const S = globalThis.bp; S.io.env = env;
 test('audio does not start without headphones', () => { assert.equal($('start').disabled, true); $('phones').click(); assert.equal($('start').disabled, false); });
 test('audio starts quietly and the level moves in small steps', async () => {
   $('start').click(); await until(() => !$('delay').disabled, 'start'); assert.match($('devinfo').textContent, /48000 Hz/); assert.equal($('gain').textContent, '-30 dB'); $('up').click(); assert.equal($('gain').textContent, '-28 dB');
+});
+test('the voice check sets the highest level, and the level stops there', async () => {
+  const p = $('checkprompt'); $('check').click(); await until(() => /Now speak/.test(p.textContent), 'speak'); mode = 'check'; next = 0; await until(() => !S.busy, 'check'); mode = ''; sp.finish(); assert.ok(S.levels, $('checkout').textContent); assert.match($('checkout').textContent, /dB apart\. Highest useful level/); assert.ok(S.levels.snrDb > 30 && S.levels.gateDb < S.levels.speechDb - 14);
+  const was = S.gain, top = S.levels.topGain; for (let i = 0; i < 40; i++) $('up').click(); assert.equal(S.gain, top); assert.match($('limited').textContent, /highest useful level/); while (S.gain > was) $('down').click(); assert.equal($('limited').textContent, ''); if ($('hearme').textContent === 'Stop') $('hearme').click(); await until(() => S.io.config.gateDb === S.levels.gateDb, 'gate');
 });
 test('delay test finds the known delay, and says so when there is no path', async () => {
   $('delay').click(); await until(() => /not found/.test($('delayout').textContent), 'no path'); assert.equal(S.delay, null);
@@ -34,8 +38,13 @@ test('a sustained design runs to the end and downloads', async () => {
   w.document.querySelector('[data-step=run]').click(); mode = 'run'; assert.match($('ready').textContent, /participant code/); assert.ok($('go').disabled); $('who').value = '01'; w.document.querySelector('[data-step=run]').click(); assert.match($('ready').textContent, /^Check:\nAt this level.*may not be heard \(Setup\)\.$/); assert.match($('plan').textContent, /Participant 01.*11 trials/); $('go').click(); await until(() => $('prompt').textContent === 'Finished', 'session'); mode = '';
   const d = S.session.done; assert.equal(d.length, 11 + d.filter(t => t.attempt > 1).length); const probes = d.filter(t => t.def.condition === 'probe'); assert.equal(probes.length, 2);
   for (const t of d.filter(t => t.def.condition === 'shifted')) { assert.ok(t.voiceOnset > 0 && t.voiceOnset < .3, String(t.voiceOnset)); assert.ok(t.shiftOnset !== null); }
-  w.document.querySelector('[data-step=data]').click(); await until(() => $('sessions').querySelector('button'), 'list'); $('sessions').querySelectorAll('button')[1].click(); await until(() => blobs.length, 'zip'); const [name, b] = blobs[0]; assert.match(name, /^sub-01_\d+T\d+\.zip$/);
+  w.document.querySelector('[data-step=data]').click(); await until(() => $('sessions').querySelector('button'), 'list'); $('sessions').querySelectorAll('button')[1].click(); await until(() => blobs.length, 'zip'); await until(() => !$('sessions').querySelectorAll('button')[2].disabled, 'ready'); $('sessions').querySelectorAll('button')[2].click(); await until(() => blobs.length > 1, 'zip without sound'); assert.match(blobs[1][0], /_no-sound\.zip$/); assert.ok(blobs[1][1].size < blobs[0][1].size / 3, `${blobs[1][1].size} ${blobs[0][1].size}`); fs.writeFileSync('/tmp/page-small.zip', Buffer.from(await blobs[1][1].arrayBuffer())); const [name, b] = blobs[0]; assert.match(name, /^sub-01_\d+T\d+\.zip$/);
   fs.writeFileSync('/tmp/page.zip', Buffer.from(await b.arrayBuffer())); assert.ok(b.size > 1e6);
+});
+test('a held vowel: wait for silence, the bar follows the voice, short holds are repeated, and noise goes on', async () => {
+  change($('preset'), 'F1 within trials'); change($('d_prompts'), 'bed'); change($('d_blocks'), 1); change($('d_noise'), -20); assert.match($('dsum').textContent, /4 trials/); w.document.querySelector('[data-step=run]').click(); let n = 0, gap = 1, between = []; const long = sp.utter.bind(sp), f0 = S.io.onframe; S.io.onframe = (f, m) => { if (S.running && m.trial === null && S.session.done.length && !S.next) between.push(f[15]); f0(f, m); };
+  sp.utter = (a, d) => long(a, n++ === 0 ? 500 : 2600); let bar = 0; const seen = setInterval(() => { bar = Math.max(bar, parseFloat($('bar').firstElementChild.style.width) || 0); }, 1); long(0, 1e6); sp.speak.v = 1; mode = 'hum'; $('go').click(); await until(() => /stop speaking/.test($('hint').textContent), 'asked to stop'); assert.equal(S.session.done.length, 0); sp.finish(); sp.was = false; mode = 'run';
+  await until(() => $('prompt').textContent === 'Finished', 'session'); clearInterval(seen); mode = ''; sp.utter = long; S.io.onframe = f0; const d = S.session.done; assert.equal(d.length, 5); assert.equal(d[1].def.index, 1); assert.equal(d[1].attempt, 2); for (const t of d.slice(1)) { assert.ok(t.voiceOnset > .02, String(t.voiceOnset)); assert.ok(Math.abs(t.duration - t.voiceOnset - t.def.holdMs / 1000 - .25) < .05, `${t.duration} ${t.voiceOnset} ${t.def.holdMs}`); assert.ok(Number.isFinite(t.noiseDb)); } between.sort((a, b) => a - b); assert.ok(Math.abs(between[between.length >> 1] - d[1].noiseDb) < 2, `${between[between.length >> 1]} ${d[1].noiseDb}`);
 });
 test('trials without a voice are repeated once and the session pauses after four', async () => {
   $('go').click(); await until(() => /four recordings/.test($('msg').textContent), 'pause'); assert.equal(S.session.done.length, 4); assert.equal(S.session.done[1].attempt, 2); await until(() => S.next, 'waiting'); $('end').click(); $('end').click(); await until(() => $('prompt').textContent === 'Stopped', 'stop');

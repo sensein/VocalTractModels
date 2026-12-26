@@ -29,8 +29,27 @@
   <div class="row"><button id="start" class="main" disabled>Start audio</button><span id="why" class="note">Tick the box above to start audio.</span></div>
   <div id="devinfo" class="facts" hidden></div>
 
+  <h2>Sound level</h2>
+  <p><strong>1. Microphone.</strong> Place it about 5 cm from the corner of the mouth and put the headphones on. The page records 1.5 seconds of silence and 5 seconds of speech. Speak as in the experiment.</p>
+  <div class="row"><button id="check" disabled>Check my voice</button><span id="checkprompt" role="status"></span></div>
+  <div class="bar wide" id="checkbar"><i></i></div>
+  <p id="checkout" class="out" role="status"></p>
+  <div class="meter" data-meter></div>
+  <p><strong>2. Level of the page.</strong> Press Hear my voice, speak, and raise the level in small steps until your voice is clear and comfortable. The output starts low.</p>
+  <div class="row"><button id="hearme" disabled>Hear my voice</button><button id="down" disabled>Lower</button><output id="gain">-30 dB</output><button id="up" disabled>Raise</button></div>
+  <p id="heardout" class="out"></p>
+  <p id="limited" class="out" role="status"></p>
+  <p><strong>3. System volume.</strong> If you still hear your own voice through the bones of the head more than through the headphones, raise the system volume in small steps while you listen. Stop when it is no longer comfortable. Noise in all trials can cover the rest (Design).</p>
+  <label class="tick"><input type="checkbox" id="gaps" checked> Lower the sound by 20 dB between words, so that amplified background noise is less audible. It returns within 1 ms when the voice starts. This needs the check above.</label>
+  <details>
+    <summary>Calibration with a sound level meter (optional)</summary>
+    <p>Without it, levels are known only relative to full scale. Place the meter at the earpiece, play the noise, and enter the reading. The page then limits its output to the level below.</p>
+    <div class="fields"><button id="calnoise" disabled>Play noise for 6 s</button><label>Reading, dB(A) <input id="spl" type="number" min="20" max="110" step="0.5"></label><label>Largest level allowed, dB(A) <input id="splmax" type="number" min="50" max="90" value="85"></label></div>
+    <p id="splout" class="out"></p>
+  </details>
+
   <h2>Delay and gain</h2>
-  <p>Take the headphones off first. Set the system volume and the microphone level as they will be in the experiment, and do not change them afterward. Hold one earpiece against the microphone, or connect output to input with a cable, then start. The page plays short sweeps.</p>
+  <p>Do this last, after the sound level is set, and do not change the system volume or the microphone level afterward. Take the headphones off. Hold one earpiece against the microphone, or connect output to input with a cable, then start. The page plays short sweeps.</p>
   <div class="fields"><label>Connection <select id="loop"><option value="ear">Earpiece at the microphone</option><option value="cable">Cable</option></select></label></div>
   <div class="row"><button id="delay" disabled>Measure delay and gain</button><button id="short" disabled>Find the shortest delay</button><button id="leak" disabled>Check for leakage</button></div>
   <p id="delayout" class="out" role="status"></p>
@@ -40,25 +59,13 @@
     <table id="parts" class="data"><tbody></tbody></table>
     <ul class="plain">
       <li>The page adds no delay to formant shifts. Pitch shifts add the time shown above.</li>
-      <li>Chrome keeps microphone sound in a queue. Its length differs from one start to the next and then stays. The search above reconnects the microphone until the queue is short.</li>
+      <li>Chrome keeps microphone sound in a queue. Its length differs from one start to the next and then stays. The search above reconnects the microphone until the queue is short. Firefox has no such queue, so the search rarely helps there, and what remains comes from the devices and their drivers.</li>
       <li>Use one device for microphone and headphones, such as a wired headset or an audio interface. Separate devices run on separate clocks and need more buffering.</li>
-      <li>Try Firefox as well. In a published test on one laptop, Firefox had a shorter round trip than Chrome (14 and 19 ms).</li>
+      <li>Compare browsers. In a published test on one laptop, Firefox had a shorter round trip than Chrome (14 and 19 ms).</li>
       <li>On a Mac, set both devices to 48 kHz in Audio MIDI Setup. On Windows, turn off audio enhancements.</li>
       <li>Close other programs and browser tabs that use audio.</li>
     </ul>
     <table id="tries" class="data" hidden><caption>Search for the shortest delay</caption><thead><tr><th scope="col">Connection</th><th scope="col">Sampling rate</th><th scope="col">Round trip</th><th scope="col">Lost sound</th></tr></thead><tbody></tbody></table>
-  </details>
-
-  <h2>Sound level</h2>
-  <p>Put the headphones on and press Hear my voice. Speak, and raise the level in small steps until your voice is clear and comfortable. The output starts low.</p>
-  <div class="row"><button id="hearme" disabled>Hear my voice</button><button id="down" disabled>Lower</button><output id="gain">-30 dB</output><button id="up" disabled>Raise</button></div>
-  <p id="heardout" class="out"></p>
-  <div class="meter" data-meter></div>
-  <details>
-    <summary>Calibration with a sound level meter (optional)</summary>
-    <p>Without it, levels are known only relative to full scale. Place the meter at the earpiece, play the noise, and enter the reading. The page then limits its output to the level below.</p>
-    <div class="fields"><button id="calnoise" disabled>Play noise for 6 s</button><label>Reading, dB(A) <input id="spl" type="number" min="20" max="110" step="0.5"></label><label>Largest level allowed, dB(A) <input id="splmax" type="number" min="50" max="90" value="85"></label></div>
-    <p id="splout" class="out"></p>
   </details>
 </section>
 
@@ -98,7 +105,7 @@
 
 <section id="data" hidden>
   <h2>Sessions on this device</h2>
-  <p>Sessions are kept only in this browser until they are deleted. Download each one after the session. A download is one ZIP file with the produced and heard sound, the measurements, and all settings, and <code>analysis/analyze.py</code> reads it.</p>
+  <p>Sessions are kept only in this browser until they are deleted. Download each one after the session. A download is one ZIP file with the produced and heard sound, the measurements, and all settings, and <code>analysis/analyze.py</code> reads it. A download without sound is far smaller. It holds the results, but formants cannot be measured again from it.</p>
   <div id="sessions"></div>
   <div id="results" hidden></div>
 </section>
