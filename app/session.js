@@ -1,15 +1,15 @@
 /* A session: settings, calibration, and trials, and their export. FORMAT.md
  * describes the files. */
-import { FRAME_FIELDS, NF } from '../dsp/engine.js?v=c24ae3c';
-import { wav, zip, tsv } from './files.js?v=c24ae3c';
-import { limiting } from './results.js?v=c24ae3c';
+import { FRAME_FIELDS, NF } from '../dsp/engine.js?v=ab72a07';
+import { wav, zip, tsv } from './files.js?v=ab72a07';
+import { limiting } from './results.js?v=ab72a07';
 export const FORMAT = 'browser-perturbation session', VERSION = 1;
 
 export const TRIAL_COLUMNS = {
   trial: 'Number in the trial list, from 1', attempt: 'Attempt at this trial, from 1; a trial without a voice is repeated once',
   phase: 'test, baseline, ramp, hold, or washout', condition: 'control, a label of the design, shifted, or probe (noise in place of the voice)', prompt: 'Text shown',
   mode: 'What was heard: voice, voice+noise, noise, speech-noise, or silent',
-  f1_shift: 'Requested shift of F1 as a ratio (0.25 is +25%)', f2_shift: 'Requested shift of F2 as a ratio', pitch_shift_cents: 'Requested pitch shift',
+  shift_unit: 'Unit of the formant shifts: ratio (0.25 is +25%) or mel', f1_shift: 'Requested shift of F1', f2_shift: 'Requested shift of F2', pitch_shift_cents: 'Requested pitch shift',
   whole_trial: '1 if the shift covered every voiced part of the trial', planned_onset_ms: 'Planned shift onset after voice onset; also given for control trials', planned_duration_ms: 'Planned length of the shift; n/a is to the end', ramp_ms: 'Length of the ramp at onset and offset',
   voice_onset_s: 'Voice onset, from the start of the recording', shift_onset_s: 'First shifted sample in the heard channel; for control trials, the planned time', shift_offset_s: 'End of the shift in the heard channel', voice_offset_s: 'Voice offset',
   false_starts: 'Short sounds before the voice that were not taken as the voice', duration_s: 'Length of the recording', input_peak: 'Largest microphone sample (1 is full scale)', limiter_db: 'Largest reduction by the limiter', limiter_median_db: 'Median reduction by the limiter in the analyzed voiced part', limiter_share: 'Share of that part lowered by more than 3 dB', noise_level_db: 'Level of noise in the heard signal, dB full scale; n/a is none', clock_jump_ms: 'Largest jump between the audio clock and the computer clock; above about 20 it suggests lost sound', gap_ms: 'Microphone sound missing in the recording, where the browser gave zeros', muted: '1 if the sound was muted, by a person or by the page',
@@ -39,7 +39,7 @@ const pad = n => String(n).padStart(3, '0');
 export const fileBase = t => `trial-${pad(t.def.index)}${t.attempt > 1 ? `_attempt-${t.attempt}` : ''}`;
 export function trialRow(t) {
   const d = t.def, S = d.shift, b = fileBase(t), L = limiting(t);
-  return [d.index, t.attempt, d.phase, d.condition, d.prompt, d.mode, S.f1, S.f2, S.cents, S.whole ? 1 : 0, S.onsetMs, S.durMs, S.rampMs, t.voiceOnset, t.shiftOnset, t.shiftOffset, t.voiceOffset, t.restarts ?? 0, t.duration, t.peak, t.limiterDb, L.median, L.share, t.noiseDb ?? null, t.clockJump, t.gapMs ?? 0, t.muted ? 1 : 0, `audio/${b}_audio.wav`, `frames/${b}_frames.tsv`];
+  return [d.index, t.attempt, d.phase, d.condition, d.prompt, d.mode, S.unit ?? 'ratio', S.f1, S.f2, S.cents, S.whole ? 1 : 0, S.onsetMs, S.durMs, S.rampMs, t.voiceOnset, t.shiftOnset, t.shiftOffset, t.voiceOffset, t.restarts ?? 0, t.duration, t.peak, t.limiterDb, L.median, L.share, t.noiseDb ?? null, t.clockJump, t.gapMs ?? 0, t.muted ? 1 : 0, `audio/${b}_audio.wav`, `frames/${b}_frames.tsv`];
 }
 export function trialFiles(t, sound = true) {
   const b = fileBase(t), rows = []; for (let k = 0; k < t.frames.length; k += NF) rows.push(Array.from(t.frames.subarray(k, k + NF), v => Math.round(v * 1000) / 1000));

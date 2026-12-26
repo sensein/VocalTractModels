@@ -1,16 +1,17 @@
-import { AudioIO, findShortest } from './audio.js?v=c24ae3c';
-import { VOICES, calibrate } from './calibrate.js?v=c24ae3c';
-import { PRESETS, trials as makeTrials, check, needsPitch, trialMs } from './design.js?v=c24ae3c';
-import { levels, topGain, advice } from './levels.js?v=c24ae3c';
-import { assemble, exportZip } from './session.js?v=c24ae3c';
-import { Meter } from './meter.js?v=c24ae3c';
-import { analyze, summary as tally, trialLevel, chart, quality, limiting, EXCLUDE, CHECK } from './results.js?v=c24ae3c';
-import * as store from './store.js?v=c24ae3c';
-import { NF } from '../dsp/engine.js?v=c24ae3c';
+import { AudioIO, findShortest } from './audio.js?v=ab72a07';
+import { VOICES, calibrate } from './calibrate.js?v=ab72a07';
+import { PRESETS, trials as makeTrials, check, needsPitch, trialMs } from './design.js?v=ab72a07';
+import { VOWELS, resolve, measureVowel, summarize, mel } from './vowels.js?v=ab72a07';
+import { levels, topGain, advice } from './levels.js?v=ab72a07';
+import { assemble, exportZip } from './session.js?v=ab72a07';
+import { Meter } from './meter.js?v=ab72a07';
+import { analyze, summary as tally, trialLevel, chart, quality, limiting, EXCLUDE, CHECK } from './results.js?v=ab72a07';
+import * as store from './store.js?v=ab72a07';
+import { NF } from '../dsp/engine.js?v=ab72a07';
 
 const $ = id => document.getElementById(id), clone = o => JSON.parse(JSON.stringify(o)), sleep = ms => new Promise(r => setTimeout(r, ms)), QUIET = -30;
 const S = { io: new AudioIO(), gain: QUIET, levelSet: false, muted: false, voice: 'low', cfg: { order: 17, prior: [591, 1314], thresholdDb: -45, f0Floor: 70, f0Ceil: 260, lookaheadMs: 0, winMs: 20, liftMs: -0.65, analysisHz: 16000, levelMatch: true },
-  design: clone(PRESETS['F1 within trials']), cal: null, delay: null, leak: null, levels: null, search: null, spl: null, session: null, running: false, busy: false, frames: [], noiseDb: -40, listening: false, hearing: false };
+  design: clone(PRESETS['F1 within trials']), cal: null, delay: null, leak: null, levels: null, vowels: null, search: null, spl: null, session: null, running: false, busy: false, frames: [], noiseDb: -40, listening: false, hearing: false };
 globalThis.bp = S;                                          // for inspection in the console
 
 const say = (t, warn = true) => { const m = $('msg'); m.hidden = !t; m.textContent = t ?? ''; m.classList.toggle('info', !!t && !warn); };
@@ -24,7 +25,7 @@ const bar = (id, ms, from = 0) => { const i = $(id).firstElementChild, t0 = perf
 function show(step) {
   for (const b of $('steps').children) b.setAttribute('aria-current', b.dataset.step === step);
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== step;
-  if (step !== 'listen') stopListening(); if (step !== 'setup') hear(false); if (step === 'data') sessions(); if (step === 'run') readiness(); if (step === 'design') drawDesign(); if (step === 'voice') drawConfig();
+  if (step !== 'listen') stopListening(); if (step !== 'setup') hear(false); if (step === 'data') sessions(); if (step === 'run') readiness(); if (step === 'design') drawDesign(); if (step === 'voice') { drawConfig(); drawVowels(); }
 }
 $('steps').onclick = e => { if (e.target.dataset.step && !S.busy) { say(''); show(e.target.dataset.step); } };
 
@@ -32,6 +33,8 @@ $('steps').onclick = e => { if (e.target.dataset.step && !S.busy) { say(''); sho
 async function devices() {
   try { const { inputs, outputs } = await AudioIO.devices(S.io.env); for (const [id, l] of [['input', inputs], ['output', outputs]]) { const was = $(id).value; $(id).replaceChildren(new Option('Default', ''), ...l.filter(d => d.deviceId && d.deviceId !== 'default').map(d => new Option(d.label || 'Unnamed device', d.deviceId))); $(id).value = was; if ($(id).selectedIndex < 0) $(id).value = ''; } $('output').closest('label').hidden = !('setSinkId' in (globalThis.AudioContext?.prototype ?? {})); } catch { /* names appear after permission */ }
 }
+/* The design with its shifts set from the vowels of the speaker, where it needs them. */
+const active = () => resolve(S.design, S.vowels?.vowels);
 const engineConfig = () => ({ ...S.cfg, holdMs: S.design.kind === 'within' ? 50 : 20, gateDb: $('gaps').checked && S.levels ? S.levels.gateDb : null, gainDb: S.gain, ceilingDb: ceiling(), pitchPath: needsPitch(S.design) }), devicesNow = () => ({ inputId: $('input').value, outputId: $('output').value });
 const ceiling = () => S.spl ? Math.min(-6, S.spl.max - S.spl.offset + 3) : -12;       // peak of a sine at the largest level allowed
 $('phones').onchange = () => { audioState(); };
@@ -41,11 +44,11 @@ async function startAudio() {
 $('start').onclick = guard(async () => { if (live()) { hear(false); stopListening(); await S.io.stop(); audioState(); return; } await startAudio(); if (S.io.warnings.length) say(S.io.warnings.join('\n')); });
 $('input').onchange = $('output').onchange = guard(async () => { if (!live() || S.busy) return; hear(false); await startAudio(); say(['Device changed. Measure delay and gain again, and set the level again.', ...S.io.warnings].join('\n')); });
 S.io.onerror = m => { S.hearing = S.listening = false; $('hearon').textContent = 'Start listening'; if (S.running) { S.session.stopped = true; S.next?.(); S.next = null; } S.io.stop().then(() => { audioState(); say(m); }); };
-const ON = ['check', 'delay', 'short', 'leak', 'up', 'down', 'hearme', 'calnoise', 'cal', 'hearon', 'panic', 'apply'];
+const ON = ['recvow', 'check', 'delay', 'short', 'leak', 'up', 'down', 'hearme', 'calnoise', 'cal', 'hearon', 'panic', 'apply'];
 function audioState() {
   const on = live(), idle = on && !S.busy; $('start').textContent = on ? 'Stop audio' : 'Start audio'; $('start').disabled = S.busy || !(on || $('phones').checked); $('why').hidden = on || $('phones').checked; for (const id of ON) $(id).disabled = id === 'panic' ? !on : !idle; for (const e of document.querySelectorAll('.needs')) e.hidden = on;
   $('hearme').textContent = S.hearing ? 'Stop' : 'Hear my voice'; $('devinfo').hidden = !on; readiness(); if (!on) { $('line').textContent = 'Audio is off'; meter.off(); return; }
-  const d = S.io.device; if (d) $('devinfo').textContent = `Microphone: ${d.input || 'unnamed'}\nHeadphones: ${d.output}\nSampling rate: ${d.sampleRate} Hz\nEcho cancellation, noise suppression, and gain control: ${S.io.warnings.length ? 'on' : 'off'}`;
+  const d = S.io.device; if (d) $('devinfo').textContent = `Microphone: ${d.input || 'unnamed'}\nHeadphones: ${d.output}\nSampling rate: ${d.sampleRate} Hz\nAutomatic gain control: ${S.io.agc === 'off' ? 'off, as the browser reports' : S.io.agc}\nEcho cancellation and noise suppression: ${['echoCancellation', 'noiseSuppression', 'voiceIsolation'].some(k => d.inputSettings[k]) ? 'on' : 'off'}`;
 }
 /* Mute stops every sound of the page. During a session it also pauses it, and the trial is repeated. */
 function mute(on, why = 'Muted. Press Unmute to restore the sound.') {
@@ -81,6 +84,8 @@ $('hearme').onclick = guard(async () => { if (!S.hearing) S.levelSet = true; hea
 async function sweeps(f, text) {
   if (S.muted) throw new Error('The sound is muted. Press Unmute first.'); hear(false); stopListening(); S.busy = true; audioState(); try { $('delayout').textContent = text; return await f(); } finally { S.busy = false; audioState(); }
 }
+/* Part of the measured round trip: sound comes and goes in blocks. The window is used only to measure formants, and the sound does not wait for it. */
+const inside = () => { const fs = S.io.ctx?.sampleRate ?? 48000; return [row(['Block of the page, contained in the round trip', `128 samples, ${(128 / fs * 1000).toFixed(1)} ms`]), row(['Analysis window for formants, not a delay of the sound', `${S.cfg.winMs} ms; the shift follows a moving formant 13 to 17 ms late`])]; };
 const NOTFOUND = r => `The sweeps were not found in the microphone signal${r ? ` (match ${r.match.toFixed(2)})` : ''}. Move the earpiece onto the microphone or raise the system volume, and repeat.`;
 async function full() { const r = await S.io.delayTest(-24); if (r.ok) Object.assign(S.io.device, await S.io.latencies()); return r; }
 function keepDelay(r) {
@@ -104,12 +109,13 @@ function drawTests() {
     const p = 500 / S.cfg.f0Floor + .3, was = d.before, pitch = needsPitch(S.design);
     l.push(['Round trip of the device', `${ms(d.medianMs)} (${d.minMs.toFixed(1)} to ${d.maxMs.toFixed(1)}, ${d.used} of ${d.count} sweeps)`, `Measured ${clock(d.when)}`], [`Mouth to ear, formant shifts${pitch ? '' : ' (this design)'}`, ms(d.medianMs), verdict(d.medianMs)], [`Mouth to ear, pitch shifts${pitch ? ' (this design)' : ''}`, ms(d.medianMs + p), `${verdict(d.medianMs + p)}. The page adds ${ms(p)}, half the longest pitch period`]);
     if (Number.isFinite(d.gainDb)) { const c = was && Number.isFinite(was.gainDb) ? d.gainDb - was.gainDb : null; l.push(['Gain, headphones to microphone', `${sign(d.gainDb)} dB`, c === null ? `Measured ${clock(d.when)}` : Math.abs(c) > 2 ? `Changed by ${sign(c)} dB since ${clock(was.when)}: check the volume and the position of the earpiece` : `Within 2 dB of the test at ${clock(was.when)}`], ['Page level for equal level at earpiece and microphone', `${sign(-d.gainDb)} dB`, `Now at ${S.gain} dB, ${Math.abs(S.gain + d.gainDb).toFixed(0)} dB ${S.gain + d.gainDb < 0 ? 'lower' : 'higher'}`]); }
-    else if (d.loop === 'cable') l.push(['Gain, headphones to microphone', 'Not measured', 'A cable leaves out the headphones and the microphone']);
+    if (Number.isFinite(d.driftDb)) l.push(['Change of the gain during the test', `${d.driftDb < 0 ? '−' : '+'}${Math.abs(d.driftDb).toFixed(1)} dB`, Math.abs(d.driftDb) < 1 ? 'Constant, so no automatic gain control is at work' : 'Not constant: the earpiece moved, or the computer or the microphone changes its gain by itself. Switch such a setting off, and repeat']);
+    if (d.loop === 'cable') l.push(['Gain, headphones to microphone', 'Not measured', 'A cable leaves out the headphones and the microphone']);
   }
   if (S.leak) l.push(['Leakage while worn', S.leak.found ? `${sign(S.leak.returnDb)} dB` : 'None found', S.leak.found ? 'Use closed headphones, or place the microphone farther from them' : 'Suitable']);
-  b.replaceChildren(...l.map(r => row(r))); $('tests').hidden = !l.length; const v = S.io.device, q = $('parts').tBodies[0]; if (!d || !v) { q.replaceChildren(); return; }
-  const n = x => Number.isFinite(x) ? ms(x) : 'not reported', input = Number.isFinite(v.inputLatencyMs) ? v.inputLatencyMs : v.inputBufferMs, rest = d.medianMs - [v.baseLatencyMs, v.outputLatencyMs, input].filter(Number.isFinite).reduce((a, x) => a + x, 0);
-  q.replaceChildren(row(['Output buffer of the browser', n(v.baseLatencyMs)]), row(['Output of the system and device, as reported', n(v.outputLatencyMs)]), row([Number.isFinite(v.inputLatencyMs) ? 'Microphone input, as reported' : 'Microphone buffer, as reported', n(input)]), row(['Not reported: microphone queue, converters, drivers', rest > 0 ? ms(rest) : 'none']));
+  b.replaceChildren(...l.map(r => row(r))); $('tests').hidden = !l.length; const v = S.io.device, q = $('parts').tBodies[0]; if (!v || !live()) { q.replaceChildren(...inside()); return; }
+  const n = x => Number.isFinite(x) ? ms(x) : 'not reported', input = Number.isFinite(v.inputLatencyMs) ? v.inputLatencyMs : v.inputBufferMs, rest = (d?.medianMs ?? NaN) - [v.baseLatencyMs, v.outputLatencyMs, input].filter(Number.isFinite).reduce((a, x) => a + x, 0);
+  q.replaceChildren(row(['Output buffer of the browser', n(v.baseLatencyMs)]), row(['Output of the system and device, as reported', n(v.outputLatencyMs)]), row([Number.isFinite(v.inputLatencyMs) ? 'Microphone input, as reported' : 'Microphone buffer, as reported', n(input)]), row(['Not reported: microphone queue, converters, drivers', rest > 0 ? ms(rest) : d ? 'none' : 'measure the delay first']), ...inside());
 }
 function drawTries() { const l = S.search?.log ?? []; $('tries').hidden = !l.length; $('tries').tBodies[0].replaceChildren(...l.map((r, i) => row([`${i + 1}, ${r.setting}`, `${r.rate} Hz`, r.ms === null ? 'not found' : `${r.ms.toFixed(1)} ms`, r.gapMs === null ? 'not known' : r.gapMs > 0 ? `${r.gapMs.toFixed(0)} ms` : 'none']))); }
 $('calnoise').onclick = guard(async () => { await sweeps(async () => { await S.io.configure({ ...engineConfig(), ceilingDb: -12 }); S.io.monitor({ mode: 'noise', noiseDb: -40 }); await sleep(6000); S.io.monitor(null); await S.io.configure(engineConfig()); }, 'Playing noise, 6 s'); $('delayout').textContent = ''; });
@@ -122,7 +128,7 @@ $('spl').onchange = $('splmax').onchange = guard(async () => {
 $('kind').replaceChildren(...Object.entries(VOICES).map(([k, v]) => new Option(v.label, k)));
 $('kind').onchange = () => { S.voice = $('kind').value; const v = VOICES[S.voice]; Object.assign(S.cfg, { order: v.order, prior: [...v.prior], f0Floor: v.f0[0], f0Ceil: v.f0[1] }); forget(); };
 /* The settings belong to one speaker and one kind of voice. */
-function forget() { S.cal = null; $('calout').textContent = ''; meter.reference(null); drawConfig(); readiness(); if (live()) S.io.configure(engineConfig()); }
+function forget() { S.cal = null; S.vowels = null; drawVowels(); $('calout').textContent = ''; meter.reference(null); drawConfig(); readiness(); if (live()) S.io.configure(engineConfig()); }
 $('who').onchange = () => { if (S.levels) { S.levels = null; $('checkout').textContent = ''; drawTop(); } if (S.cal) { $('kind').onchange(); say('The participant changed, so the voice settings were cleared.', false); } readiness(); };
 const CFG = [['order', 'Prediction order', 1], ['prior0', 'F1 prior, Hz', 1], ['prior1', 'F2 prior, Hz', 1], ['thresholdDb', 'Level threshold, dB full scale', .5], ['f0Floor', 'Lowest pitch, Hz', 1], ['f0Ceil', 'Highest pitch, Hz', 1], ['lookaheadMs', 'Look-ahead for moving formants, ms', 1], ['winMs', 'Analysis window, ms', 1], ['analysisHz', 'Analysis rate, Hz (16000 or 12000)', 4000]];
 const LIM = { order: [8, 20], prior0: [150, 1200], prior1: [500, 3500], thresholdDb: [-90, -5], f0Floor: [50, 400], f0Ceil: [100, 700], lookaheadMs: [0, 20], winMs: [10, 40], analysisHz: [12000, 16000] };
@@ -131,6 +137,23 @@ function drawConfig() { $('cfg').replaceChildren(...CFG.map(([k, t, step]) => { 
 $('apply').onclick = guard(async () => {
   const c = clone(S.cfg); for (const i of $('cfg').querySelectorAll('input')) { const k = i.dataset.k, v = parseFloat(i.value), [a, b] = LIM[k]; if (!(v >= a && v <= b)) throw new Error(`${i.parentNode.firstChild.textContent} must be between ${a} and ${b}.`); if (k.startsWith('prior')) c.prior[+k[5]] = v; else c[k] = v; }
   if (c.f0Ceil < c.f0Floor * 1.3) throw new Error('The highest pitch must be well above the lowest.'); S.cfg = c; await S.io.configure(engineConfig()); say('These values are in use.', false);
+});
+/* The speaker's own vowels, for shifts toward the neighbors. */
+function drawVowels() {
+  const box = $('vowels'), V = S.vowels; box.hidden = !S.design.toward; const t = $('vowtable'), D = active(); t.hidden = !V?.ok; if (!V) { $('vowout').textContent = ''; return; } if (!V.ok) { $('vowout').textContent = `Repeat: ${V.warn.join(' ')}`; return; }
+  t.tBodies[0].replaceChildren(...['ih', 'eh', 'ae'].map(k => { const c = D.conditions?.find(c => c.vowel === k), v = V.vowels[k]; return row([`${k} (${VOWELS[k].word})`, `${v.f1} Hz`, `${v.f2} Hz`, c?.distance ? `${c.distance} mels` : '', c?.distance ? `F1 ${sign(c.f1)}, F2 ${sign(c.f2)} mels: ${Math.round(D.mels / c.distance * 100)}% of the way` : '']); }));
+  const far = D.conditions.filter(c => c.distance && D.mels > 1.2 * c.distance); $('vowout').textContent = [V.warn.length ? `Repeat: ${V.warn.join(' ')}` : 'Suitable.', far.length ? `The shift goes beyond the vowel in ${far.map(c => `"${VOWELS[c.vowel].word}"`).join(' and ')}. A smaller distance can be set in Design.` : ''].filter(Boolean).join('\n');
+}
+$('recvow').onclick = guard(async () => {
+  if (S.busy) return; if (S.muted) throw new Error('The sound is muted. Press Unmute first.'); if (!S.cal?.ok) throw new Error('Record the settings for this speaker first (above).'); hear(false); stopListening(); S.busy = true; audioState(); const p = $('vowprompt'), h = $('vowhint'), tok = { ih: [], eh: [], ae: [] }; let stop = () => {}; $('vowout').textContent = '';
+  try {
+    S.io.monitor(null); await S.io.configure({ ...engineConfig(), holdMs: 50 }); const list = [0, 1, 2, 3].flatMap(() => ['ih', 'eh', 'ae'].sort(() => Math.random() - .5)); let n = 0;
+    for (const k of list) {
+      p.textContent = ''; await sleep(500); if (!await silence('vowhint')) throw new Error('The recording of the vowels was stopped.'); p.textContent = `${k} (as in "${VOWELS[k].word}")`; h.textContent = `${++n} of ${list.length}. Hold it until the bar is full.`; S.io.onvoice = m => { stop(); stop = m.on ? bar('vowbar', m.holdMs, m.sinceMs) : () => {}; };
+      const def = { index: n, phase: 'vowel', condition: k, recordMs: 3000, holdMs: 900, mode: 'silent', shift: { f1: 0, f2: 0, cents: 0, unit: 'ratio', whole: false, onsetMs: 600, durMs: null, rampMs: 0 } }, r = await S.io.trial(def, -90), t = assemble(def, 1, r.chunks, r.events, S.io.ctx.sampleRate); stop(); if (S.muted) throw new Error('Muted. Record the vowels again.'); tok[k].push(t.voiceOnset === null ? null : measureVowel(t.fs, t.produced, t.frames));
+    }
+    S.vowels = { ...summarize(tok), when: new Date().toISOString() };
+  } finally { stop(); S.io.onvoice = null; S.busy = false; p.textContent = h.textContent = ''; if (live()) S.io.configure(engineConfig()); audioState(); drawVowels(); drawDesign(); }
 });
 const words = () => `Say several times, holding each vowel for about a second: ${S.design.prompts.map(p => p.replace(/,?\s*held$/, '')).join(', ')}`;
 $('cal').onclick = guard(async () => {
@@ -171,7 +194,7 @@ $('preset').onchange = () => setDesign(clone(PRESETS[$('preset').value]));
 $('dfile').onchange = guard(async () => { const f = $('dfile').files[0]; if (!f) return; let d; try { d = JSON.parse(await f.text()); } catch { throw new Error('This file is not a design: it does not hold JSON.'); } const bad = check(d); if (bad.length) throw new Error(bad.join('\n')); setDesign(d); });
 function setDesign(d) { S.design = d; drawDesign(); readiness(); if (live()) S.io.configure(engineConfig()); }
 const F = {
-  within: [['prompts', 'Prompts, separated by semicolons'], ['blocks', 'Blocks'], ['control', 'Control trials per block'], ['c.f1', 'F1 shift, % (one up and one down trial per block)'], ['c.f2', 'F2 shift, %'], ['c.cents', 'Pitch shift, cents'], ['on0', 'Earliest onset after voice onset, ms'], ['on1', 'Latest onset, ms'], ['durMs', 'Shift length, ms (empty: to the end)'], ['rampMs', 'Ramp at onset, ms'], ['followMs', 'Voice needed after the onset, ms'], ['recordMs', 'Time to start speaking, ms'], ['noise', 'Masking noise in all trials, dB relative to the voice (empty: none)'], ['seed', 'Seed of the random order']],
+  within: [['prompts', 'Prompts, separated by semicolons'], ['blocks', 'Blocks'], ['control', 'Control trials per block'], ['mels', 'Distance of the shift toward each neighboring vowel, mels'], ['c.f1', 'F1 shift, % (one up and one down trial per block)'], ['c.f2', 'F2 shift, %'], ['c.cents', 'Pitch shift, cents'], ['on0', 'Earliest onset after voice onset, ms'], ['on1', 'Latest onset, ms'], ['durMs', 'Shift length, ms (empty: to the end)'], ['rampMs', 'Ramp at onset, ms'], ['followMs', 'Voice needed after the onset, ms'], ['recordMs', 'Time to start speaking, ms'], ['noise', 'Masking noise in all trials, dB relative to the voice (empty: none)'], ['seed', 'Seed of the random order']],
   sustained: [['prompts', 'Prompts, separated by semicolons'], ['baseline', 'Baseline trials'], ['ramp', 'Ramp trials'], ['hold', 'Hold trials'], ['washout', 'Washout trials'], ['s.f1', 'F1 shift, %'], ['s.f2', 'F2 shift, %'], ['s.cents', 'Pitch shift, cents'], ['probeEvery', 'Noise probe after every … trials (0: none)'], ['recordMs', 'Recording per trial, ms'], ['noise', 'Masking noise in all trials, dB relative to the voice (empty: none)'], ['seed', 'Seed of the random order']],
 };
 const getD = (d, k) => k === 'prompts' ? d.prompts.join('; ') : k === 'on0' ? d.onsetMs[0] : k === 'on1' ? d.onsetMs[1] : k[1] === '.' ? (o => k[2] === 'f' ? Math.round(o[k.slice(2)] * 1000) / 10 : o[k.slice(2)])(k[0] === 'c' ? d.conditions[0] : d.shift) : d[k] ?? (k === 'followMs' ? 1000 : '');
@@ -181,12 +204,12 @@ function setD(d, k, v) {
 }
 function drawDesign() {
   const d = S.design, simple = d.kind === 'sustained' || (d.conditions.length === 2 && d.conditions[0].label === 'up' && d.conditions[1].label === 'down' && ['f1', 'f2', 'cents'].every(k => Math.abs(d.conditions[0][k] + d.conditions[1][k]) < 1e-9));
-  $('dform').replaceChildren(...F[d.kind].filter(([k]) => simple || k[1] !== '.').map(([k, t]) => { const l = document.createElement('label'), i = document.createElement('input'); i.type = k === 'prompts' ? 'text' : 'number'; i.step = 'any'; i.value = getD(d, k); i.id = 'd_' + k.replace('.', '_'); i.onchange = () => { setD(d, k, i.value); summary(); if (live()) S.io.configure(engineConfig()); }; l.append(t, i); return l; })); summary();
+  $('dform').replaceChildren(...F[d.kind].filter(([k]) => k === 'mels' ? d.toward : (simple && !d.toward) || k[1] !== '.').map(([k, t]) => { const l = document.createElement('label'), i = document.createElement('input'); i.type = k === 'prompts' ? 'text' : 'number'; i.step = 'any'; i.value = getD(d, k); i.id = 'd_' + k.replace('.', '_'); i.onchange = () => { setD(d, k, i.value); summary(); if (live()) S.io.configure(engineConfig()); }; l.append(t, i); return l; })); summary();
 }
 function summary() {
-  const d = S.design, bad = check(d); $('strip').replaceChildren(); if (bad.length) { $('dsum').textContent = bad.join('\n'); return; }
+  const d = active(), bad = check(d); $('strip').replaceChildren(); if (bad.length) { $('dsum').textContent = bad.join('\n'); return; }
   const l = makeTrials(d), min = l.reduce((s, t) => s + trialMs(t), 0) / 60000; const n = {}; for (const t of l) n[t.phase === 'test' ? t.condition : t.phase] = (n[t.phase === 'test' ? t.condition : t.phase] ?? 0) + 1;
-  $('dsum').textContent = `${l.length} trials, about ${Math.ceil(min)} minutes of recording: ${Object.entries(n).map(([k, v]) => `${v} ${k}`).join(', ')}.${needsPitch(d) ? ` The pitch shift adds ${(500 / S.cfg.f0Floor + .3).toFixed(1)} ms of delay to every trial, control trials included.` : ''}`;
+  $('dsum').textContent = `${l.length} trials, about ${Math.ceil(min)} minutes of recording: ${Object.entries(n).map(([k, v]) => `${v} ${k}`).join(', ')}.${needsPitch(d) ? ` The pitch shift adds ${(500 / S.cfg.f0Floor + .3).toFixed(1)} ms of delay to every trial, control trials included.` : ''}${d.toward ? ` Shifts move F1 and F2 together, toward "bad" or toward "bid". The directions come from the speaker's own vowels${S.vowels?.ok ? '.' : ', which are recorded in Voice.'}` : ''}`;
   $('strip').append(...l.map(t => { const i = document.createElement('i'), v = t.shift.f1 || t.shift.f2 || t.shift.cents; i.className = t.condition === 'probe' ? 'pr' : v > 0 ? 'up' : v < 0 ? 'dn' : ''; return i; }));
 }
 $('dsave').onclick = () => download(new Blob([JSON.stringify(S.design, null, 1)], { type: 'application/json' }), `design_${S.design.name.replace(/\W+/g, '-').toLowerCase()}.json`);
@@ -198,18 +221,18 @@ function split(p) { const m = /^\s*([^(]+?)\s*(\(.*)?$/.exec(p); return m ? [m[1
 const code = () => $('who').value.trim().replace(/[^A-Za-z0-9]/g, '');
 const held = d => d.kind === 'within' ? 'A sound to say will appear here. Wait for it, then say it in your normal voice and hold it until the bar is full.' : 'A word will appear here. Say it once, at once, in your normal voice.';
 function readiness() {
-  if (S.running) return true; const no = [], l = [], bad = check(S.design); if (!live()) no.push('Start audio (Setup).'); else { if (S.muted) no.push('The sound is muted. Press Unmute.'); if (!S.levelSet) no.push('Set the sound level (Setup).'); } if (!code()) no.push('Enter a participant code (Voice).'); no.push(...bad);
+  if (S.running) return true; const no = [], l = [], bad = check(S.design); if (!live()) no.push('Start audio (Setup).'); else { if (S.muted) no.push('The sound is muted. Press Unmute.'); if (!S.levelSet) no.push('Set the sound level (Setup).'); } if (!code()) no.push('Enter a participant code (Voice).'); no.push(...bad); if (S.design.toward && !S.vowels?.ok) no.push('Record the vowels of this speaker (Voice).'); if (live() && S.io.agc === 'on') no.push('The browser keeps automatic gain control on, which changes the level of the voice. Use another browser or microphone.');
   if (!S.cal?.ok) l.push('The settings for this speaker have not been measured (Voice).'); if (!S.levels) l.push('The voice level has not been checked (Setup), so background noise is not lowered between words.'); else if (S.gain > highest()) l.push(`The level of the page is above the highest useful level for this voice, ${highest()} dB (Setup). The page will limit the sound.`); if (!S.delay) l.push('The delay of this device has not been measured (Setup). Response latencies cannot be corrected without it.'); const soft = S.gain + (S.delay?.gainDb ?? NaN); if (soft < -20) l.push(`At this level, the voice at the earpiece is about ${-soft.toFixed(0)} dB softer than at the microphone and may not be heard (Setup).`); if (S.leak?.found) l.push('The microphone picks up the headphones (Setup).'); if (S.io.warnings?.length && live()) l.push(...S.io.warnings);
   $('ready').textContent = [no.length ? `Before the start:\n${no.join('\n')}` : '', l.length ? `Check:\n${l.join('\n')}` : ''].filter(Boolean).join('\n\n'); $('go').disabled = !!no.length || S.busy; $('go').textContent = S.session?.over ? 'New session' : 'Start';
-  if (!bad.length) { const t = makeTrials(S.design); $('plan').textContent = `Participant ${code() || 'not entered'}. ${S.design.name}, ${t.length} trials, about ${Math.ceil(t.reduce((s, q) => s + trialMs(q), 0) / 60000)} minutes. Level ${S.gain} dB. ${S.delay ? `Delay ${(S.delay.medianMs + (needsPitch(S.design) ? 500 / S.cfg.f0Floor + .3 : 0)).toFixed(0)} ms.` : 'Delay not measured.'}`; }
+  if (!bad.length) { const t = makeTrials(active()); $('plan').textContent = `Participant ${code() || 'not entered'}. ${S.design.name}, ${t.length} trials, about ${Math.ceil(t.reduce((s, q) => s + trialMs(q), 0) / 60000)} minutes. Level ${S.gain} dB. ${S.delay ? `Delay ${(S.delay.medianMs + (needsPitch(S.design) ? 500 / S.cfg.f0Floor + .3 : 0)).toFixed(0)} ms.` : 'Delay not measured.'}`; }
   if (!S.session?.over) { $('prompt').textContent = ''; $('cue').textContent = `${held(S.design)} Your voice may sound different in the headphones. Keep speaking normally. To stop at any time, press Esc.`; } return !no.length;
 }
-const meta = () => ({ participant: S.session.who, started: S.session.started, design: S.session.design, engine: S.io.config, gainDb: S.gain, processingDelayMs: S.io.delayMs, deviceDelay: S.delay, delaySearch: S.search, leakage: S.leak, device: S.io.device, calibration: S.cal, soundLevel: S.spl, levels: S.levels, noiseDb: S.noiseDb, page: { version: 3 } });
+const meta = () => ({ participant: S.session.who, started: S.session.started, design: S.session.design, engine: S.io.config, gainDb: S.gain, processingDelayMs: S.io.delayMs, deviceDelay: S.delay, delaySearch: S.search, leakage: S.leak, device: S.io.device, calibration: S.cal, vowels: S.vowels, soundLevel: S.spl, levels: S.levels, noiseDb: S.noiseDb, page: { version: 3 } });
 async function runSession() {
   if (!readiness()) return; if (!S.delay && !S.skip) { S.skip = true; say('The delay of this device has not been measured. Measure it first (Setup, Delay and gain, 6 s), since it changes when the voice or the devices change. To go on without it, press Start again.'); return; } S.skip = false; stopListening(); hear(false); S.busy = S.running = true; await S.io.configure(engineConfig());
   const said = S.cal?.ok ? S.cal.speechDb : S.levels?.speechDb; if (Number.isFinite(said)) S.noiseDb = Math.max(-60, Math.min(-20, Math.round(said + S.gain)));      // masking noise at the level of the voice
-  const started = new Date(), list = makeTrials(S.design), id = started.toISOString(), who = code(); let info;
-  S.session = { id, who, started: id, design: clone(S.design), total: list.length, done: [], stopped: false, paused: false, over: false }; let saved = true; info = meta();
+  const started = new Date(), list = makeTrials(active()), id = started.toISOString(), who = code(); let info;
+  S.session = { id, who, started: id, design: clone(active()), total: list.length, done: [], stopped: false, paused: false, over: false }; let saved = true; info = meta();
   const keep = async () => { info = live() ? meta() : info; S.session.meta = info; try { await store.saveSession({ id, who, started: id, name: S.design.name, n: S.session.done.length, total: list.length, meta: info }); } catch { saved = false; } }; await keep();
   if (!saved) say('This browser does not allow storage, so the session is kept in memory only. Download it before closing the page.');
   document.body.classList.add('session'); audioState(); $('go').disabled = true; $('toresults').hidden = true; $('pause').disabled = $('end').disabled = false; $('cue').textContent = ''; let quiet = 0, limited = 0; const hold = S.design.kind === 'within', noise = Number.isFinite(S.design.noise) ? { mode: 'noise', noiseDb: Math.max(-70, Math.min(-20, S.noiseDb + S.design.noise)) } : null; S.io.monitor(noise);
@@ -243,12 +266,12 @@ $('pause').onclick = () => { if (S.running) S.session.paused = true; $('hint').t
 $('end').onclick = () => { if (!S.running) return; const b = $('end'); if (b.textContent === 'End session') { b.textContent = 'End now?'; setTimeout(() => { b.textContent = 'End session'; }, 5000); return; } S.session.stopped = true; S.io.cancel(); S.next?.(); S.next = null; };
 $('toresults').onclick = guard(async () => { const id = S.session.id; show('data'); await sessions(id); });
 /* Waits until no voice has been heard for 250 ms, so that a trial never starts within a sound. */
-async function silence() {
+async function silence(id = 'hint') {
   const c0 = S.clock, fs = S.io.ctx?.sampleRate ?? 48000, long = s => S.clock - c0 > s * fs; let asked = false;
-  while (live() && !S.session.stopped && !S.session.paused) {
-    if (!(S.clock - (S.voicedAt ?? -Infinity) < .25 * fs)) { if (asked) { $('hint').textContent = ''; await sleep(400); } return true; }
-    if (!asked && long(1)) { asked = true; $('hint').textContent = 'Please stop speaking, and wait for the next sound.'; }
-    if (long(8)) { say('The page hears a voice between the trials. If nobody is speaking, record the settings for this speaker again (Voice). Press Continue to go on.'); S.session.paused = true; } await sleep(40);
+  const run = S.running ? S.session : {}; while (live() && !run.stopped && !run.paused) {
+    if (!(S.clock - (S.voicedAt ?? -Infinity) < .25 * fs)) { if (asked) { $(id).textContent = ''; await sleep(400); } return true; }
+    if (!asked && long(1)) { asked = true; $(id).textContent = 'Please stop speaking, and wait for the next sound.'; }
+    if (long(8)) { say('The page hears a voice between the trials. If nobody is speaking, record the settings for this speaker again (Voice). Press Continue to go on.'); run.paused = true; } await sleep(40);
   } return false;
 }
 document.addEventListener('keydown', e => { if (e.code === 'Space' && S.next && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); $('go').click(); } if (e.key === 'Escape' && live() && !S.muted) mute(true); });
@@ -275,29 +298,30 @@ async function sessions(open) {
   }));
 }
 const pct = v => Number.isFinite(v) ? `${v.toFixed(0)}%` : 'not found', PHASE = { control: 'Control', up: 'Shift up', down: 'Shift down', baseline: 'Baseline', ramp: 'Ramp', hold: 'Hold', washout: 'Washout', probe: 'Noise probe' };
+let names = PHASE; const namesOf = d => d.toward ? { ...PHASE, ...Object.fromEntries(d.conditions.map(c => [c.label, `Toward "${VOWELS[c.vowel].word}"`])) } : PHASE;
 function table(head, rows, caption) { const t = el('table', undefined, 'data'); if (caption) t.append(el('caption', caption)); if (head) { const h = el('thead'), r = el('tr'); for (const c of head) { const d = el('th', c); d.scope = 'col'; r.append(d); } h.append(r); t.append(h); } const b = el('tbody'); b.append(...rows.map(r => row(r))); t.append(b); return t; }
 async function results(s) {
-  const box = $('results'), ticket = S.ticket = {}; box.hidden = false; const wait = el('p', 'Computing', 'out'); wait.setAttribute('role', 'status'); const h = el('h2', `Participant ${s.who}, ${s.name}`); h.tabIndex = -1; box.replaceChildren(h, wait); h.focus(); await sleep(20);
+  const box = $('results'), ticket = S.ticket = {}; names = namesOf(s.meta.design); box.hidden = false; const wait = el('p', 'Computing', 'out'); wait.setAttribute('role', 'status'); const h = el('h2', `Participant ${s.who}, ${s.name}`); h.tabIndex = -1; box.replaceChildren(h, wait); h.focus(); await sleep(20);
   const tr = await loadSession(s), planned = makeTrials(s.meta.design), Q = tally(tr, s.meta, planned.length), want = {}; for (const t of planned) { const k = t.phase === 'test' ? t.condition : t.condition === 'probe' ? 'probe' : t.phase; want[k] = (want[k] ?? 0) + 1; }
   const share = Q.usable / Math.max(1, Q.planned); wait.textContent = `${share >= .8 ? 'Usable' : 'Check before use'}: ${Q.usable} of ${Q.planned} trials can be used.`; wait.className = 'verdict'; for (const [head, L] of [['Excluded', EXCLUDE], ['Kept, but check', CHECK], ['Notes', null]]) { const ul = el('ul', undefined, 'plain'), items = L ? Object.keys(L).filter(k => Q.count[k]).map(k => `${L[k]}: ${Q.count[k]} ${Q.count[k] === 1 ? 'trial' : 'trials'}`) : Q.notes; if (items.length) { ul.append(...items.map(n => el('li', n))); box.append(el('h3', head), ul); } }
-  box.append(table(['Condition', 'Planned', 'Recorded', 'Usable'], Object.entries(want).map(([k, n]) => [PHASE[k] ?? k, n, Q.cond[k]?.recorded ?? 0, Q.cond[k]?.usable ?? 0])));
+  box.append(table(['Condition', 'Planned', 'Recorded', 'Usable'], Object.entries(want).map(([k, n]) => [names[k] ?? k, n, Q.cond[k]?.recorded ?? 0, Q.cond[k]?.usable ?? 0])));
   const busy = el('p', 'Measuring the voice', 'out'); box.append(busy); const R = s.R ??= await analyze(tr, s.meta, f => { if (S.ticket === ticket) busy.textContent = `Measuring the voice, ${Math.round(f * 100)}%`; }); if (S.ticket !== ticket) return; busy.remove(); S.result = R;
   if (R.few) { box.append(el('p', `${R.few} No response can be shown.`)); return; } draw1(box, R);
 }
 function draw1(box, R) {
-  const c = chart(R, Math.max(420, Math.min(820, box.clientWidth || 720))), fig = el('figure'), cap = el('figcaption', c.title), read = el('p', '', 'note read'); fig.innerHTML = c.svg; fig.prepend(cap); const G = R.groups;
-  if (R.kind === 'within') { const k = el('p', undefined, 'key'); for (const [n, t] of [['up', 'Shift up'], ['down', 'Shift down']]) if (G[n]) k.append(el('span', `${t} (${G[n].n} trials)`, n)); k.append(' Bands: 95% confidence. Positive values oppose the shift.'); fig.append(k); } else fig.append(el('p', 'One point per trial, 50 to 110 ms after voice onset, before feedback of the same trial can act. Positive values oppose the shift.', 'note'));
+  const c = chart(R, Math.max(420, Math.min(820, box.clientWidth || 720)), 320, R.which === 'vector' ? { up: 'bad', down: 'bid' } : undefined), fig = el('figure'), cap = el('figcaption', c.title), read = el('p', '', 'note read'); fig.innerHTML = c.svg; fig.prepend(cap); const G = R.groups;
+  if (R.kind === 'within') { const k = el('p', undefined, 'key'); for (const [n, t] of [['up', names.up], ['down', names.down]]) if (G[n]) k.append(el('span', `${t} (${G[n].n} trials)`, n)); k.append(' Bands: 95% confidence. Positive values oppose the shift.'); fig.append(k); } else fig.append(el('p', 'One point per trial, 50 to 110 ms after voice onset, before feedback of the same trial can act. Positive values oppose the shift.', 'note'));
   read.textContent = 'Point at the chart for values.'; fig.append(read); box.append(fig); const svg = fig.querySelector('svg'), hit = fig.querySelector('#hit'), cross = fig.querySelector('#cross');
-  hit.onpointermove = e => { const b = svg.getBoundingClientRect(), v = c.at((e.clientX - b.left) / b.width * svg.viewBox.baseVal.width); let at, text; if (R.kind === 'within') { const i = Math.max(0, Math.min(R.timeMs.length - 1, Math.round((v + 300) / 5))); at = R.timeMs[i]; text = `${at} ms: ${['up', 'down'].filter(k => G[k]).map(k => `${k} ${pct(G[k].curve[i])}`).join(', ')}`; } else { const t = R.trials.filter(t => !t.probe).reduce((a, q) => Math.abs(q.index - v) < Math.abs(a.index - v) ? q : a); at = t.index; text = `Trial ${at}, ${t.phase}: ${pct(t.early)} early, ${pct(t.middle)} in the middle of the vowel`; } cross.setAttribute('x1', c.x(at)); cross.setAttribute('x2', c.x(at)); cross.setAttribute('visibility', 'visible'); read.textContent = text; };
+  hit.onpointermove = e => { const b = svg.getBoundingClientRect(), v = c.at((e.clientX - b.left) / b.width * svg.viewBox.baseVal.width); let at, text; if (R.kind === 'within') { const i = Math.max(0, Math.min(R.timeMs.length - 1, Math.round((v + 300) / 5))); at = R.timeMs[i]; text = `${at} ms: ${['up', 'down'].filter(k => G[k]).map(k => `${names[k].toLowerCase()} ${pct(G[k].curve[i])}`).join(', ')}`; } else { const t = R.trials.filter(t => !t.probe).reduce((a, q) => Math.abs(q.index - v) < Math.abs(a.index - v) ? q : a); at = t.index; text = `Trial ${at}, ${t.phase}: ${pct(t.early)} early, ${pct(t.middle)} in the middle of the vowel`; } cross.setAttribute('x1', c.x(at)); cross.setAttribute('x2', c.x(at)); cross.setAttribute('visibility', 'visible'); read.textContent = text; };
   hit.onpointerleave = () => { cross.setAttribute('visibility', 'hidden'); read.textContent = 'Point at the chart for values.'; };
-  const ci = a => a.every(Number.isFinite) ? ` (${a.map(v => v.toFixed(0)).join(' to ')})` : '', name = { f1: 'F1', f2: 'F2', f0: 'pitch' }[R.which];
+  const ci = a => a.every(Number.isFinite) ? ` (${a.map(v => v.toFixed(0)).join(' to ')})` : '', name = { f1: 'F1', f2: 'F2', f0: 'pitch', vector: 'F1 and F2, in mels along the direction of each shift,' }[R.which];
   if (R.kind === 'within') {
-    box.append(table(['Response, % of the shift', 'At 300 ms', 'At 750 to 900 ms', 'Latency'], [['all', 'Both directions'], ['up', 'Shift up'], ['down', 'Shift down']].filter(([k]) => G[k]).map(([k, t]) => [t, pct(G[k].comp300) + ci(G[k].ci300), pct(G[k].compEnd) + ci(G[k].ciEnd), G[k].ci300[0] > 0 && Number.isFinite(G[k].latencyMs) ? `${G[k].latencyMs.toFixed(0)} ms` : 'not clear']), '95% confidence intervals in parentheses')); box.append(el('p', R.corrected ? 'Latency is measured from the time the shift reached the ear.' : 'Latency includes the delay of the device, which was not measured.', 'note'));
-    const d = el('details'); d.append(el('summary', 'Values of the chart'), table(['Time, ms', ...['up', 'down'].filter(k => G[k]).map(k => PHASE[k])], R.timeMs.map((t, i) => [t, i]).filter(([t]) => t % 50 === 0).map(([t, i]) => [t, ...['up', 'down'].filter(k => G[k]).map(k => pct(G[k].curve[i]))]))); box.append(d);
+    box.append(table(['Response, % of the shift', 'At 300 ms', 'At 750 to 900 ms', 'Latency'], [['all', 'Both directions'], ['up', names.up], ['down', names.down]].filter(([k]) => G[k]).map(([k, t]) => [t, pct(G[k].comp300) + ci(G[k].ci300), pct(G[k].compEnd) + ci(G[k].ciEnd), G[k].ci300[0] > 0 && Number.isFinite(G[k].latencyMs) ? `${G[k].latencyMs.toFixed(0)} ms` : 'not clear']), '95% confidence intervals in parentheses')); box.append(el('p', R.corrected ? 'Latency is measured from the time the shift reached the ear.' : 'Latency includes the delay of the device, which was not measured.', 'note'));
+    const d = el('details'); d.append(el('summary', 'Values of the chart'), table(['Time, ms', ...['up', 'down'].filter(k => G[k]).map(k => names[k])], R.timeMs.map((t, i) => [t, i]).filter(([t]) => t % 50 === 0).map(([t, i]) => [t, ...['up', 'down'].filter(k => G[k]).map(k => pct(G[k].curve[i]))]))); box.append(d);
   } else {
     box.append(table(['Measure', '% of the shift'], [['Adaptation, last 10 hold trials', pct(R.adaptation)], ['Aftereffect, first 5 washout trials', pct(R.aftereffect)], ['Standard deviation of baseline trials', pct(R.baselineSd)]])); const d = el('details'); d.append(el('summary', 'Values of the chart'), table(['Trial', 'Phase', 'Early', 'Middle'], R.trials.filter(t => !t.probe).map(t => [t.index, PHASE[t.phase], pct(t.early), pct(t.middle)]))); box.append(d);
   }
   box.append(el('p', `Responses in ${name}, computed on this device by the method of analysis/analyze.py. For high voices, F1 responses can be off by up to a quarter of their size.`, 'note'));
 }
-devices(); drawConfig(); drawDesign(); audioState(); show('setup'); globalThis.navigator?.mediaDevices?.addEventListener?.('devicechange', devices);
-if (new URLSearchParams(globalThis.location?.search ?? '').has('simulate')) import('../test/page-sim.js?v=c24ae3c').then(m => { m.install(S); devices(); readiness(); });       // a simulated speaker, for trying the page
+$('preset').value = S.design.name; devices(); drawConfig(); drawDesign(); audioState(); show('setup'); globalThis.navigator?.mediaDevices?.addEventListener?.('devicechange', devices);
+if (new URLSearchParams(globalThis.location?.search ?? '').has('simulate')) import('../test/page-sim.js?v=ab72a07').then(m => { m.install(S); devices(); readiness(); });       // a simulated speaker, for trying the page

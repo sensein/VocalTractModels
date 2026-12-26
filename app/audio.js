@@ -1,7 +1,7 @@
 /* Microphone, headphones, and the worklet. */
-import { NF } from '../dsp/engine.js?v=c24ae3c';
-import { makeProbe, measureDelay } from '../dsp/delay.js?v=c24ae3c';
-import { engineTrial } from './design.js?v=c24ae3c';
+import { NF } from '../dsp/engine.js?v=ab72a07';
+import { makeProbe, measureDelay } from '../dsp/delay.js?v=ab72a07';
+import { engineTrial } from './design.js?v=ab72a07';
 
 const pause = ms => new Promise(r => setTimeout(r, ms));
 export class AudioIO {
@@ -19,7 +19,7 @@ export class AudioIO {
     let err; for (const r of [rate, null, s.sampleRate]) { if (r === undefined) continue; try { this.ctx = make(r); this.ctx.createMediaStreamSource(this.stream).disconnect(); err = null; break; } catch (e) { err = e; await this.ctx?.close?.(); this.ctx = null; } }
     if (err) { await this.stop(); throw err; }
     if (this.ctx.sampleRate < 40000) { const r = this.ctx.sampleRate; await this.stop(); throw new Error(`The audio device runs at ${r} Hz, as Bluetooth headsets do in calls. Use wired headphones and a wired or built-in microphone.`); }
-    await this.ctx.audioWorklet.addModule(new URL('../worklet/processor.js?v=c24ae3c', import.meta.url).href);
+    await this.ctx.audioWorklet.addModule(new URL('../worklet/processor.js?v=ab72a07', import.meta.url).href);
     this.node = new env.AudioWorkletNode(this.ctx, 'perturb', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit', processorOptions: { config } });
     this.node.port.onmessage = m => this.message(m.data);
     this.node.onprocessorerror = () => this.fail('The audio code stopped with an error. Reload the page.');
@@ -28,7 +28,9 @@ export class AudioIO {
     // The microphone is connected last. A browser queues microphone sound for the page, and what
     // piles up while audio starts stays in the queue as delay.
     this.connect(); await pause(150);
-    const on = ['echoCancellation', 'noiseSuppression', 'autoGainControl', 'voiceIsolation'].filter(k => s[k]);
+    // A setting that stayed on is asked for once more. The state is read again, since what counts is what the browser does.
+    const KEYS = ['echoCancellation', 'noiseSuppression', 'autoGainControl', 'voiceIsolation']; if (KEYS.some(k => s[k])) { try { await track.applyConstraints({ ...audio, deviceId: undefined }); Object.assign(s, track.getSettings()); } catch { /* reported below */ } }
+    const on = KEYS.filter(k => s[k]); this.agc = s.autoGainControl === undefined ? 'not reported' : s.autoGainControl ? 'on' : 'off';
     const out = outputId ? (await AudioIO.devices(env).catch(() => null))?.outputs.find(d => d.deviceId === outputId)?.label : null;
     this.device = { input: track.label, output: out || 'system default', inputSettings: s, sampleRate: this.ctx.sampleRate, userAgent: env.navigator.userAgent, ...await this.latencies() };
     this.warnings = on.length ? [`The browser kept ${on.join(', ')} on. These change the voice before this page receives it, so recordings with them are not usable.`] : [];

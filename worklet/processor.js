@@ -1,8 +1,8 @@
 /* AudioWorklet wrapper of the engine. The page sends commands; the processor
  * returns the produced signal, the heard signal, and one row of measurements
  * per render quantum, in chunks. Trials are timed here, in samples. */
-import { Engine, NF } from '../dsp/engine.js?v=c24ae3c';
-import { makeProbe } from '../dsp/delay.js?v=c24ae3c';
+import { Engine, NF } from '../dsp/engine.js?v=ab72a07';
+import { makeProbe } from '../dsp/delay.js?v=ab72a07';
 
 /* A block of exact zeros is what a browser gives when the microphone queue ran empty. */
 const blank = x => { for (let i = 0; i < x.length; i++) if (x[i] !== 0) return false; return true; };

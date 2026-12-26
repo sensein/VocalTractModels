@@ -5,11 +5,16 @@
  *            followMs after that time; recordMs is the time to start speaking.
  * sustained: baseline, ramp, hold, and washout; the shift covers whole trials.
  *
+ * toward:    a within design whose shifts are set from the speaker's own vowels
+ *            (vowels.js), in mels along the line to a neighboring vowel.
+ *
  * Shifts are ratios for F1 and F2 (0.25 is +25%) and cents for pitch. noise is
  * the level of masking noise in dB relative to the heard voice; null is none. */
 export const PRESETS = {
   'F1 within trials': { name: 'F1 within trials', kind: 'within', prompts: ['eh (as in "bed"), held'], blocks: 15, control: 2, recordMs: 3000, followMs: 1000, noise: null,
     conditions: [{ label: 'up', f1: 0.25, f2: 0, cents: 0, count: 1 }, { label: 'down', f1: -0.25, f2: 0, cents: 0, count: 1 }], onsetMs: [300, 600], durMs: null, rampMs: 0, seed: 1 },
+  'F1 and F2 toward neighboring vowels': { name: 'F1 and F2 toward neighboring vowels', kind: 'within', toward: 'eh', mels: 120, prompts: ['eh (as in "bed"), held'], blocks: 15, control: 2, recordMs: 3000, followMs: 1000, noise: null,
+    conditions: [{ label: 'up', vowel: 'ae', f1: 0, f2: 0, cents: 0, count: 1 }, { label: 'down', vowel: 'ih', f1: 0, f2: 0, cents: 0, count: 1 }], onsetMs: [300, 600], durMs: null, rampMs: 0, seed: 1 },
   'Pitch within trials': { name: 'Pitch within trials', kind: 'within', prompts: ['ah (as in "father"), held'], blocks: 15, control: 2, recordMs: 3000, followMs: 1000, noise: null,
     conditions: [{ label: 'up', f1: 0, f2: 0, cents: 100, count: 1 }, { label: 'down', f1: 0, f2: 0, cents: -100, count: 1 }], onsetMs: [300, 600], durMs: null, rampMs: 0, seed: 1 },
   'F1 sustained': { name: 'F1 sustained', kind: 'sustained', prompts: ['bed', 'dead', 'head'], baseline: 20, ramp: 0, hold: 40, washout: 20, recordMs: 1800, noise: null,
@@ -26,7 +31,7 @@ export function check(d) {
   if (!d.prompts?.length) bad.push('At least one prompt is needed.');
   num(d.recordMs, 500, 15000, 'Recording length in ms');
   if (d.noise !== null && d.noise !== undefined) num(d.noise, -40, 0, 'Masking noise in dB relative to the voice');
-  if (d.kind === 'within') { num(d.followMs ?? FOLLOW, 300, 5000, 'Voice after the shift onset in ms'); num(d.blocks, 1, 200, 'Number of blocks'); num(d.control, 1, 20, 'Control trials per block'); num(d.onsetMs?.[0], 0, 10000, 'Earliest onset'); num(d.onsetMs?.[1], d.onsetMs?.[0] ?? 0, 10000, 'Latest onset'); if (d.durMs !== null) num(d.durMs, 10, 10000, 'Shift length'); d.conditions.forEach(shift); if (!d.conditions.length) bad.push('At least one shifted condition is needed.'); }
+  if (d.kind === 'within') { num(d.followMs ?? FOLLOW, 300, 5000, 'Voice after the shift onset in ms'); num(d.blocks, 1, 200, 'Number of blocks'); num(d.control, 1, 20, 'Control trials per block'); num(d.onsetMs?.[0], 0, 10000, 'Earliest onset'); num(d.onsetMs?.[1], d.onsetMs?.[0] ?? 0, 10000, 'Latest onset'); if (d.durMs !== null) num(d.durMs, 10, 10000, 'Shift length'); if (d.toward) num(d.mels, 30, 250, 'Distance of the shift in mels'); else d.conditions.forEach(shift); if (!d.conditions.length) bad.push('At least one shifted condition is needed.'); }
   else if (d.kind === 'sustained') { for (const k of ['baseline', 'ramp', 'hold', 'washout']) num(d[k], 0, 500, k); shift(d.shift); if (!d.hold) bad.push('The hold phase needs at least one trial.'); }
   else bad.push('Unknown kind of design.');
   return bad;
@@ -45,7 +50,7 @@ export function trials(d) {
     const list = [...Array(d.control).fill(null), ...d.conditions.flatMap(c => Array(c.count ?? 1).fill(c))];
     for (const c of shuffle(list, r)) {
       const on = Math.round(d.onsetMs[0] + r() * (d.onsetMs[1] - d.onsetMs[0]));        // control trials get an onset too, for alignment
-      push('test', c ? c.label : 'control', { f1: c?.f1 ?? 0, f2: c?.f2 ?? 0, cents: c?.cents ?? 0, whole: false, onsetMs: on, durMs: d.durMs, rampMs: d.rampMs ?? 0 }, { holdMs: on + (d.followMs ?? FOLLOW) });
+      push('test', c ? c.label : 'control', { f1: c?.f1 ?? 0, f2: c?.f2 ?? 0, cents: c?.cents ?? 0, unit: d.conditions[0].unit ?? 'ratio', whole: false, onsetMs: on, durMs: d.durMs, rampMs: d.rampMs ?? 0 }, { holdMs: on + (d.followMs ?? FOLLOW) });
     }
   } else {
     const at = k => ({ f1: d.shift.f1 * k, f2: d.shift.f2 * k, cents: d.shift.cents * k, whole: true, onsetMs: 0, durMs: null, rampMs: 0 });
