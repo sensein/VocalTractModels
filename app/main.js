@@ -19,7 +19,7 @@ function show(step) {
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== step;
   if (step !== 'listen') stopListening(); if (step === 'data') sessions(); if (step === 'run') readiness(); if (step === 'design') drawDesign(); if (step === 'voice') drawConfig();
 }
-$('steps').onclick = e => { if (e.target.dataset.step && !S.busy) show(e.target.dataset.step); };
+$('steps').onclick = e => { if (e.target.dataset.step && !S.busy) { say(''); show(e.target.dataset.step); } };
 
 // ---------------------------------------------------------------- set-up
 async function devices() {
