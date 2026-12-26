@@ -2,11 +2,11 @@
 
 A page that shifts F1, F2, and pitch of a person's own voice in real time, runs perturbation experiments, and exports recordings for comparison with simulated perturbations of a control model. Sound is processed and stored in the browser; nothing is uploaded.
 
-**State, December 26, 2026.** Tested with synthetic voices, recorded voices, and simulated speakers. Not yet tested in a browser with a microphone, headphones, and a person, because the machine used has none of these. The appearance of the page has not been checked.
+**State, December 26, 2026.** Tested with synthetic voices, recorded voices, and simulated speakers. The published page loads in Chromium, and the audio code passes `check.html` there (F1 shift 24.4% for 25%, pitch shift 99.9 cents for 100, 4.4% of real time). Not yet tested with a microphone, headphones, and a person.
 
 ## Start
 
-The page is meant to be served at https://sensein.group/VocalTractModels/ from the branch `gh-pages`, which holds only the files that the page needs. `sh publish.sh` updates that branch. The page `check.html` beside it runs the audio code on a synthetic voice in the browser at hand and reports whether the shifts come out as set. To run it on your own computer instead:
+The page is served at https://sensein.group/VocalTractModels/ from the branch `gh-pages`, which holds only the files that the page needs. `sh publish.sh` updates that branch. The page `check.html` beside it runs the audio code on a synthetic voice in the browser at hand and reports whether the shifts come out as set. To run it on your own computer instead:
 
 ```
 python3 serve.py
