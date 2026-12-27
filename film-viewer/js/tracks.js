@@ -19,7 +19,7 @@ function drawRow(row, st) {
   row.series = [];
   if (sig.get) for (const s of sig.get(u)) { curve(g, s, X, Y, INK[sig.src], { dots: s.frames && W / (b - a) / 30 > 5, dash: s.dotted ? [1.5, 4] : null }); row.series.push(s); }
   row.model = [0, 1].map(src);
-  if (st.showModel || sig.own) row.model.forEach((s, k) => { if (s) curve(g, s, X, Y, INK.model, { w: sig.own ? 2 : 1.5, dash: k ? [5, 4] : null, area: sig.area && !k ? h - 5 : 0 }); });
+  if (st.showModel || sig.own) row.model.forEach((s, k) => { if (s) curve(g, s, X, Y, INK.model, { w: sig.own ? 2 : 1.5, dash: k ? [5, 4] : null, area: sig.solid && !k ? h - 5 : 0 }); });
   g.fillStyle = INK.soft; g.font = '10.5px "Source Sans 3", system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText(tick(sig.hi, sig), W - 3, 2); if (h > 40) { g.textBaseline = 'bottom'; g.fillText(tick(sig.lo, sig), W - 3, h - 1); }
 }
 const tick = (v, s) => s.d === 2 ? v.toFixed(1) : String(v);
@@ -27,7 +27,7 @@ const KEYEV = { closure: 1, release: 1, 'voicing onset': 1, 'nasal closure': 1, 
 function curve(g, s, X, Y, c, o) {
   g.strokeStyle = g.fillStyle = c; g.lineWidth = o.w || 2.4; g.lineJoin = g.lineCap = 'round'; g.setLineDash(o.dash || []); let open = 0, x0 = 0; g.beginPath();
   s.v.forEach((v, i) => { if (v == null) { open = 0; return; } const x = X(s.t0 + i * s.dt), y = Y(v); open ? g.lineTo(x, y) : g.moveTo(x, y); open = 1; }); g.stroke(); g.setLineDash([]);
-  if (o.area) { g.globalAlpha = .18; g.beginPath(); let on = 0; s.v.forEach((v, i) => { const x = X(s.t0 + i * s.dt); if (!on) { g.moveTo(x, o.area); on = 1; } g.lineTo(x, Y(v || 0)); x0 = x; }); g.lineTo(x0, o.area); g.fill(); g.globalAlpha = 1; }
+  if (o.area) { g.globalAlpha = .55; g.beginPath(); let on = 0; s.v.forEach((v, i) => { const x = X(s.t0 + i * s.dt); if (!on) { g.moveTo(x, o.area); on = 1; } g.lineTo(x, Y(v || 0)); x0 = x; }); g.lineTo(x0, o.area); g.fill(); g.globalAlpha = 1; }
   if (o.dots) s.v.forEach((v, i) => { if (v != null) { g.beginPath(); g.arc(X(s.t0 + i * s.dt), Y(v), 2.6, 0, 7); g.fill(); } });
 }
 function spec(g, W, h, st, X) {
