@@ -75,6 +75,10 @@ These values rose by 0.1 to 0.4 dB when the sound events were marked again and t
 
 **Update, December 27.** The sentences are now computed in time, with pressure, voicing, and noise following from the airway and the vocal folds, and the deformable tongue gets a muscle command every 25 ms. On an intelligibility measure from 0 to 1 against the film's sound, they went from .27 and .26 to .45 with the tongue taken from the picture alone, and to .50 and .51 when it is fitted to the sentences' own sound as well; the film's own sound rebuilt from pulses, noise, and a filter reaches .83. See [docs/tongue.md](docs/tongue.md#sound-of-the-sentences-corrected-vttimedomainpy-filmsaypy-filmtongue_fit_soundpy).
 
+### New sentences and listeners
+
+The controller can say sentences that no film or recording shows (`control/learn_targets.py`, `control/speak.py`). In a blind test, one person recognized 11 of 29 content words of eight random sentences, against none by chance, and a strong recognizer found 24. Given the same airways, `vt/timedomain.py` was easier to recognize than VTsynth. SPARC, with the voice code of the film's speaker, speaks from the model's airway, velum, larynx, and breathing. Results, limits, and the tools used are in [docs/listening.md](docs/listening.md).
+
 ### From items to sentences
 One command per phoneme, 17 muscle activations or nine positions, was learned from the single items and then used for the two sentences without refitting (`film/shared_targets.py`; predictions T1 to T6 were written first).
 

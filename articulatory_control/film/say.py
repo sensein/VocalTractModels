@@ -7,7 +7,7 @@ BAND = signal.butter(2, 3000, fs=FS, output='sos')          # the recording's up
 EQ = signal.firwin2(257, np.r_[0, np.array([150, 300, 476, 700, 952, 1200, 1511, 1904, 2400, 3023, 3809, 4800]) / 8000, 1.], 10 ** (np.r_[0, 0, 1.5, 0, -4, -1.6, .7, 4, 6.5, 2.5, 3.7, 0, -4.5, -4.5] / 20))          # what is left between the model's and the film's average spectrum in vowels: one fixed filter for both sentences, for the recording and the voice together
 def band(s): return signal.fftconvolve(signal.sosfilt(BAND, s), EQ, 'same')
 PLACE = dict(p='lip', b='lip', v='lip', t='tip', d='tip', n='tip', s='tip', z='tip', l='tip', k='body', g='body'); PLACE['ʃ'] = PLACE['ð'] = 'tip'; CELLS = dict(lip=slice(40, 42), tip=slice(30, 40), body=slice(21, 34)); RATE = dict(lip=80., tip=40., body=25.)          # opening speed, cm^2 per s (Stevens, 1998)
-NARROW = dict(s=.09, z=.10, v=.06); NARROW['ʃ'] = .26; NARROW['ð'] = .14; FLOOR = dict(w=.20, i=.40, u=.35, j=.35, l=.30)
+NARROW = dict(s=.09, z=.10, v=.06); NARROW['ʃ'] = .2; NARROW['ð'] = .25; FLOOR = dict(w=.20, i=.40, u=.35, j=.35, l=.30)
 def limits(A, si, side=.4):
     """Smallest and largest area of each tube at each step (constrict). The place of a consonant is where the tongue's own airway is narrowest, so it depends on A."""
     q = Q_[si]; T = len(A); t = q['t0'] + np.arange(T) * .005; A = np.maximum(A - .006, 0.); fl = np.full(T, .30); S_ = SEG[si]
@@ -44,7 +44,7 @@ def larynx(si, wide=.30, early=.010):
 PUSH = 130.; SLEW, GAIN = 14, .35
 def push(si, rate=90.):
     """Enlarging of the throat in voiced stops (cm^3 per s), which keeps air flowing through the folds."""
-    q = Q_[si]; t = q['t0'] + np.arange(len(q['x'])) * .005; return ndimage.gaussian_filter1d(sum(((t >= a) & (t < b)) * rate for p, a, b in SEG[si] if p in 'bdg'), 1.)
+    q = Q_[si]; t = q['t0'] + np.arange(len(q['x'])) * .005; return ndimage.gaussian_filter1d(sum(((t >= a) & (t < b)) * rate for p, a, b in SEG[si] if p in 'bdg') + np.zeros(len(t)), 1.)
 def rigid(si): A, L = jax.vmap(lambda x: area_function(x, KNS))(jnp.array(Q_[si]['x'])); return np.array(A), np.array(L)
 def slow(si, p, w=.15):
     """Breathing pressure cannot dip within one consonant: take its value in vowels, join those, and smooth over about 0.15 s."""

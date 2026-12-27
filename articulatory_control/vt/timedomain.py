@@ -9,7 +9,7 @@ from scipy import signal, ndimage
 from .folds import posture, Larynx, RHO_A as RHO, C_A as C
 MU = 1.86e-4; UP = 9; FS = 16000; SRT = UP * FS; NV = 23; STEP = .001          # NV: tube where the nose joins
 NOSE_A = np.array([1.0, 1.6, 3.0, 4.0, 3.5, 2.5, 2.0, 1.8, 1.5, 1.2, .9]); NOSE_L = np.full(11, 1.0)
-SET = dict(rec=1800., fric=5e-8, asp=4.5e-8, zip=.010, bite=2.5, bright=3500., hold=.6, wall=1.2, close=.004, wide=1.0, teeth=1.0, loss=1.0, nose_loss=4.0, wall_m=1.5, wall_r=1600., wall_k=1.5e5, fa=0.)
+SET = dict(rec=1800., fric=5e-8, asp=4.5e-8, zip=.010, bite=2.5, bright=3500., hold=.6, wall=1.2, close=.004, wide=1.0, teeth=1.0, loss=1.0, nose_loss=4.0, wall_m=1.5, wall_r=1600., wall_k=1.5e5, fa=0., move=0.)
 @nb.njit(cache=True, error_model='numpy')
 def _run(P, ps, abd, A, L, D, sub, vel, n1, n1h, n2, teeth, An, Ln, nv, dt, rec, kf, kg, zp, bite, hold, close, wide, lossf, nloss, wm, wr, wk, y0, out):
     """P: fold parameters per control step; ps, abd, vel per control step; A, L areas and lengths per control step (sub samples each); n1, n2 unit noise per sample (mouth, glottis)."""
@@ -68,7 +68,8 @@ def synth(A, L, ps, ct, ga, vel, an=None, ta=.2, lc=.6, dt=.005, par=None, seed=
     """A, L: areas and lengths per control step, glottis to lips. ps lung pressure (cm H2O), ct cricothyroid activation, ga glottal opening set by the arytenoids (cm^2, .045 = shut for voicing), vel area of the velum's port.
     Returns sound pressure at 30 cm, 16 kHz (dyn/cm^2)."""
     s = {**SET, **(par or {})}; an = an or Larynx(); r = int(round(dt / STEP)); T = len(A); tc = np.arange(T) * r; tf = np.arange(T * r + 1); fine = lambda v: np.stack([np.interp(tf, tc, x) for x in np.asarray(v, float).reshape(T, -1).T], 1); A, L = fine(A), np.maximum(fine(L), .27)
-    A = ndimage.gaussian_filter1d(np.maximum(A, 0.), 2.0 * .001 / STEP, axis=0, mode='nearest'); ps, ct, ga, vel = (ndimage.gaussian_filter1d(fine(v)[:, 0], 2.0 * .001 / STEP, mode='nearest') for v in (ps, ct, ga, vel)); T, N = A.shape; D = np.zeros((T, N))          # the air pushed by the moving tongue and lips themselves is left out
+    A = ndimage.gaussian_filter1d(np.maximum(A, 0.), 2.0 * .001 / STEP, axis=0, mode='nearest'); ps, ct, ga, vel = (ndimage.gaussian_filter1d(fine(v)[:, 0], 2.0 * .001 / STEP, mode='nearest') for v in (ps, ct, ga, vel)); T, N = A.shape; D = np.zeros((T, N))
+    if s['move']: D += s['move'] * np.gradient(ndimage.gaussian_filter1d(A * L, 2., axis=0), STEP, axis=0) * (np.maximum(A, 0) > s['close'])          # cm^3 per s taken up by a part that opens, pushed out by one that closes
     if grow is not None: D[:, 3:NV - 4] += ndimage.gaussian_filter1d(np.interp(tf, tc, grow), 2.)[:, None] / (NV - 7)          # walls of the throat drawn outward, cm^3 per s
     sub = int(round(STEP * SRT)); rng = np.random.default_rng(seed); A[A < s['close']] = 0.; n = (T - 1) * sub; P, _ = posture(ct, ta, lc, an); An, Ln = (NOSE_A, NOSE_L) if nose is None else nose
     b = signal.firwin(255, 7000, fs=SRT); wn = lambda: signal.fftconvolve(rng.normal(size=n + 254), b, 'valid') * np.sqrt(SRT / 2 / 7000); teeth = np.array([N - int(np.searchsorted(np.cumsum(l[::-1]), s['teeth'] + l[-1] + l[-2] - .8)) for l in L]); out = np.zeros((n, 7))
