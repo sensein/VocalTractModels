@@ -6,12 +6,12 @@
 <meta name="description" content="Interactive viewer for a 1962 x-ray film of speech. Plays 31 short utterances and two sentences with the traced vocal tract, spectrogram, formants, pitch, movement of the jaw, tongue, lips, soft palate, and larynx, and muscle activity estimated by a model, on one timeline. Has guided examples for newcomers to phonetics, a free explorer, and an about page with sources. Dark film frame beside stacked line plots.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=3a0b5d3">
+<link rel="stylesheet" href="style.css?v=e8f97da">
 </head>
 <body>
 <header>
   <h1>Speech in an x-ray film</h1>
-  <nav aria-label="Pages"><a href="#guide">Guide</a><a href="#explore">Explorer</a><a href="#about">About</a></nav>
+  <nav aria-label="Pages"><a href="#guide">Guide</a><a href="#explore">Explorer</a><a href="#sounds">Sounds</a><a href="#about">About</a></nav>
 </header>
 
 <main id="stage">
@@ -47,6 +47,7 @@
         <label class="chk" id="pullbox"><input type="checkbox" id="opull"> Tongue muscles</label>
         <button id="hold">Hold this outline</button>
       </div>
+      <details id="keybox"><summary>Key to the lines on the film</summary><div id="partkey"></div><p>Solid: visible in this frame. Dashed: inferred. The jaw is one shape that moves with the tracked jaw, and is not traced again in each frame.</p></details>
       <p id="loading" role="status"></p>
     </div>
 
@@ -73,6 +74,15 @@
   <section id="symbols"><h2>Speech symbols on this page</h2><p>Phonetic symbols stand for sounds, not letters. The film's items are nonsense words such as hə'tɛ, said "huh-TEH".</p><dl></dl></section>
 </main>
 
+<main id="sounds" hidden>
+  <h2>Muscles by sound</h2>
+  <p class="intro">Each column is one sound. The drawing shows the tongue, jaw, and lips at that moment in every item that has the sound, laid over each other between the hard palate and the back wall of the throat (dark lines). The bars show how active the model makes each muscle, averaged over those items. A thin line marks the range from the lowest to the highest item. Select a drawing to see the film at that moment, or a muscle to read what it does.</p>
+  <div class="bar"><label class="sel">Model <select id="C"></select></label><span class="key film">Traced from the film</span><span class="key model">Estimated by the model</span></div>
+  <p id="ctext"></p>
+  <div id="compare"></div>
+  <p class="hint">Bars can be compared along a row. The scale differs between muscles and is given under each name, and the largest value of a row is in bold. Vowels: the middle third of the stressed vowel. Consonants: from closure to release, or the length of the noise in /s/ and /z/, in the consonant before that vowel. The number of items per sound differs, and the vowels next to a consonant affect it. The 26 items that the model covers are used, without the sentences.</p>
+</main>
+
 <article id="about" hidden>
   <h2>About this page</h2>
   <p class="lead">The page puts three kinds of information on one clock: what the film shows, what the microphone recorded, and what a model of the speaker estimates. Colors keep them apart throughout.</p>
@@ -84,6 +94,7 @@
   <h3>How the measurements were made</h3>
   <ul>
     <li><b>Outline and movement:</b> an AI system traced the vocal tract in every frame with image processing programs, and checked the traces against points that it had marked itself. The median distance was 0.5 to 0.8 mm for the tongue, soft palate, throat wall, and larynx. No person has checked the tracings.</li>
+    <li><b>Jaw:</b> <span id="jawnote">its outline is one shape, moved with the tracked jaw.</span></li>
     <li><b>Lips:</b> <span id="lipnote">the front of the lips is faint in the film, so it was traced a second time with thresholds set by the local contrast. In test frames, the trace was within 0.2 mm of the marked points at the median, and within 0.7 mm in nine frames of ten. The film is a side view and does not show the corners of the mouth, so the muscles that spread the lips cannot be estimated from it.</span></li>
     <li><b>Events in the sound:</b> an AI system marked them with one written rule per event, read twice. The two readings differ by 0.3 ms for releases and 2.5 ms for closures at the median. No trained labeler has checked them.</li>
     <li><b>Length scale:</b> 28 film pixels are taken as 1 cm, from a calibration grid at the end of the film that the database report describes as 1 cm. Two lengths compared with published anatomy give 26 and 28. All lengths carry an uncertainty of about 7%.</li>
@@ -96,6 +107,8 @@
     <li><b>What the film settles:</b> the pattern of tongue muscle activity across the utterances. Five solutions found from different starting points agreed on it (correlations of 0.90 to 0.99).</li>
     <li><b>What it does not settle:</b> the overall level. Tensing opposing muscles together gives the same movement with more activity. For the jaw muscles, even the pattern is less certain (0.56 and 0.58).</li>
     <li><b>Agreement with recordings from tongue muscles:</b> two of four published patterns appear in the model, those of the rear genioglossus and the hyoglossus. Those of the styloglossus and the front genioglossus do not. The model's tongue is a rigid body, which is a likely reason.</li>
+    <li><b>Two muscle models:</b> "Muscles fitted to the film" works backward from the movement and has ten muscles of the jaw and tongue. "DIVA, muscle commands" is a controller that learned each item by practice and adds seven muscles of the lips. The two agree on most differences between vowels, but the levels differ.</li>
+    <li><b>What has no muscles yet:</b> the soft palate and the height of the larynx in both models, and the lips in the first model and in the sentences.</li>
     <li><b>What it covers:</b> 26 of the 31 items and both sentences. The five items without a model have /i/ in the first syllable.</li>
   </ul>
   <p>Code for the tracing and the model is in the repository <a href="https://github.com/sensein/VocalTractModels">sensein/VocalTractModels</a>, which also holds Shinji Maeda's vocal tract model and synthesizer. The model of this film is in <a href="https://github.com/sensein/VocalTractModels/pull/8">pull request 8</a>, and the code and data of this page are in <a href="https://github.com/sensein/VocalTractModels/pull/9">pull request 9</a>.</p>
@@ -109,12 +122,13 @@
   <p id="stamp"></p>
 </article>
 
-<script src="js/signals.js?v=3a0b5d3"></script>
-<script src="js/guide.js?v=3a0b5d3"></script>
-<script src="js/refs.js?v=3a0b5d3"></script>
-<script src="js/media.js?v=3a0b5d3"></script>
-<script src="js/film.js?v=3a0b5d3"></script>
-<script src="js/tracks.js?v=3a0b5d3"></script>
-<script src="js/app.js?v=3a0b5d3"></script>
+<script src="js/signals.js?v=e8f97da"></script>
+<script src="js/guide.js?v=e8f97da"></script>
+<script src="js/refs.js?v=e8f97da"></script>
+<script src="js/media.js?v=e8f97da"></script>
+<script src="js/film.js?v=e8f97da"></script>
+<script src="js/tracks.js?v=e8f97da"></script>
+<script src="js/sounds.js?v=e8f97da"></script>
+<script src="js/app.js?v=e8f97da"></script>
 </body>
 </html>
