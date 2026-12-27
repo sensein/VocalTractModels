@@ -40,8 +40,8 @@ const SIGNALS = [
     text: 'Air pressure behind the closure of a consonant. It builds up while the mouth is closed and drives the burst at the release.', how: 'Computed from the model\'s airflow. Nothing in the film measures it.' },
 
   mu('GGp', 'Genioglossus, rear part', 'tongue', 'Runs from the chin to the root of the tongue. It pulls the root forward, which pushes the body of the tongue up and forward.', 'Recordings from tongue muscles agree: it is most active in high vowels, mainly front ones.'),
-  mu('GGa', 'Genioglossus, front part', 'tongue', 'Runs from the chin to the upper surface of the tongue. It pulls the middle of the tongue down and forward.', 'Recordings disagree with the model here: they show it most active in front vowels, and the model uses it most in /ɑ/.'),
-  mu('SG', 'Styloglossus', 'tongue', 'Runs from the base of the skull to the side of the tongue. It pulls the tongue up and back.', 'Recordings disagree with the model in part: they show it most active in high back vowels. The model uses it most in /ɑ/, and next in /ʊ/ and /u/.'),
+  mu('GGa', 'Genioglossus, front part', 'tongue', 'Runs from the chin to the upper surface of the tongue. It pulls the middle of the tongue down and forward.', 'Recordings disagree with the model here: they show it most active in front vowels, and the model uses it most in /ɑ/. A tongue model that changes shape (Perrier and others, 2003) also uses it in /ɑ/.'),
+  mu('SG', 'Styloglossus', 'tongue', 'Runs from the base of the skull to the side of the tongue. It pulls the tongue up and back.', 'Recordings disagree with the model in part: they show it most active in high back vowels. The model uses it most in /ɑ/ and /k/, and next in /ʊ/ and /u/. A tongue model that changes shape (Perrier and others, 2003) uses it for /u/ and /k/.'),
   mu('HG', 'Hyoglossus', 'tongue', 'Runs from the hyoid bone, above the larynx, up into the tongue. It pulls the tongue down and back.', 'Recordings agree: it is active in low and back vowels.'),
   mu('MH', 'Mylohyoid', 'tongue', 'The floor of the mouth. It lifts the tongue as a whole.'),
   mu('SL', 'Superior longitudinal', 'tongue', 'Runs along the top of the tongue and curls the tip up.'),
@@ -63,10 +63,10 @@ function line(o, k) { return { t0: o.t0, dt: o.dt, v: o[k] }; }
 function film(u, k, label, dotted) { return { t0: u.frames[0] / FPS + u.lag, dt: 1 / FPS, v: u.move[k], frames: 1, label, dotted }; }
 
 const MODELS = {
-  inverse: { name: 'Muscles fitted to the film', text: 'Ten muscles whose activity was found by working backward from the movement of the jaw and tongue. It follows the film closely by construction.' },
-  diva_muscle: { name: 'DIVA, muscle commands', text: 'A controller that learned the item from feedback, as in the DIVA model, by commanding 17 muscles. Shown with feedback off, after learning.' },
-  diva_position: { name: 'DIVA, position commands', text: 'The same controller, commanding positions of the jaw, tongue, and lips instead of muscles.' },
-  whole: { name: 'Whole path optimized', text: 'Commands for the whole utterance were adjusted together until movement, formants, and closures matched.' } };
+  inverse: { name: 'Muscles fitted to the film', text: 'Ten muscles whose activity was found by working backward from the movement of the jaw and tongue. It follows the film closely by construction.', lack: 'No muscles yet for the lips, the soft palate, or the height of the larynx.' },
+  diva_muscle: { name: 'DIVA, muscle commands', text: 'A controller that learned the item from feedback, as in the DIVA model, by commanding 17 muscles. Shown with feedback off, after learning.', lack: 'No muscles yet for the soft palate or the height of the larynx, which follow position commands.' },
+  diva_position: { name: 'DIVA, position commands', text: 'The same controller, commanding positions of the jaw, tongue, and lips instead of muscles.', lack: 'It has no muscles.' },
+  whole: { name: 'Whole path optimized', text: 'Commands for the whole utterance were adjusted together until movement, formants, and closures matched.', lack: 'The commands are positions, so it has no muscles.' } };
 
 const VOW = { 'ɛ': ['eh', 'bed'], 'ɑ': ['ah', 'father'], 'i': ['ee', 'see'], 'ɪ': ['ih', 'sit'], 'æ': ['a', 'cat'], 'ʊ': ['uu', 'book'], 'u': ['oo', 'boot'], 'ə': ['uh', 'about'] };
 function gloss(n) { if (n.length > 8) return ''; const s = n.split("'"); const f = p => [...p].map(c => VOW[c] ? VOW[c][0] : c).join(''); return s.length > 1 ? f(s[0]) + '-' + f(s[1]).toUpperCase() : f(n); }

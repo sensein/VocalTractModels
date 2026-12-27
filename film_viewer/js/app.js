@@ -1,7 +1,7 @@
 {
 const FRAME = 1 / 30.00517, $ = id => document.getElementById(id), KEYS = SIGNALS.map(s => s.id), SIG = Object.fromEntries(SIGNALS.map(s => [s.id, s]));
 const DEFAULT = ['spec', 'marks', 'F0', 'level', 'lip_gap_cm', 'lipfront', 'jaw_opening_cm', 'tongue_body_y_cm', 'tongue_body_x_cm', 'tongue_tip_y_cm', 'velum_port_cm', 'larynx_height_cm', 'ps', 'ct', 'oral', ...SIGNALS.filter(s => s.g === 'tongue' || s.g === 'face').map(s => s.id)];
-const st = { mode: 'guide', view: [0, 1], t: 0, A: 'inverse', B: '', lines: true, showModel: true, rows: DEFAULT, soundNote: 'Loading the sound', ghost: null, pull: false };
+const st = { C: 'inverse', mode: 'guide', view: [0, 1], t: 0, A: 'inverse', B: '', lines: true, showModel: true, rows: DEFAULT, soundNote: 'Loading the sound', ghost: null, pull: false };
 let D, U, O, media, rows = [], playing = false, clock = null, audio = new Audio(), clipFor = null, lesson = 0, step = 0, seen = {}, dirty = true, userRows = [...DEFAULT], raf = 0;
 audio.preservesPitch = audio.webkitPreservesPitch = true;
 window.FPS = 30.00517;
@@ -42,7 +42,7 @@ function modelLessons() {
     m.steps = [
       { t: 26.7, band: i, text: `Orange lines on the film show the pull of four tongue muscles. A thicker line means more activity. In /i/, the rear part of the genioglossus draws the root of the tongue toward the chin (${A('item18', 'GGp', ...i)}%), and the body of the tongue bulges up and forward.` },
       { u: 'item5', t: 9.54, band: o, text: `In /ɑ/, the hyoglossus takes over (${A('item5', 'HG', ...o)}%, against ${A('item18', 'HG', ...i)}% in /i/) and pulls the tongue down and back, while the jaw openers lower the jaw. The rear genioglossus falls to ${A('item5', 'GGp', ...o)}%.` },
-      { u: 'item5', t: 9.54, band: o, text: 'Recordings from tongue muscles in other speakers show both of these patterns. For the styloglossus and the front genioglossus they differ from the model, which uses both most in /ɑ/. Speakers used the first in high back vowels and the second in front vowels.' }];
+      { u: 'item5', t: 9.54, band: o, text: 'Recordings from tongue muscles in other speakers show both of these patterns. For the styloglossus and the front genioglossus they differ from the model, which uses both most in /ɑ/. Speakers used the first in high back vowels and the second in front vowels. To see every vowel and consonant side by side, open **Sounds** at the top.' }];
     m.note = 'These are estimates. The film settles how activity changes from sound to sound, but not how strong it is overall.';
   }
 }
@@ -62,11 +62,14 @@ function build() {
   on('zin', 'click', () => zoom(.5)); on('zout', 'click', () => zoom(2)); on('zfit', 'click', () => look([st.u.t0, st.u.t1])); on('lines', 'change', () => { st.lines = $('lines').checked; dirty = true; });
   on('A', 'change', () => { st.A = $('A').value; models(); }); on('B', 'change', () => { st.B = $('B').value; models(); }); on('overlay', 'change', () => { st.showModel = $('overlay').checked; dirty = true; });
   for (const k of ['ofilm', 'ooutline', 'onames', 'opull']) on(k, 'change', () => { dirty = true; });
+  on('C', 'change', () => { st.C = $('C').value; compare(); });
+  PART.forEach(([n, c]) => { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = c; s.append(i, n); $('partkey').append(s); });
+  if (D.meta.jaw_weak != null) say($('jawnote'), `its outline was read once, from one clear frame, and is moved as one rigid piece with the jaw, which was tracked in every frame. It is not traced again in each frame. In ${D.meta.jaw_weak} of the ${D.meta.frames.toLocaleString('en-US')} frames on this page the tracking is less certain, and the line is dashed.`);
   on('hold', 'click', () => { st.ghost = st.ghost ? null : O.get(nearest(st.t)); holdLabel(); });
   on('prev', 'click', () => go(step - 1)); on('next', 'click', () => { const g = GUIDE[lesson]; if (step < g.steps.length - 1) go(step + 1); else { const n = GUIDE.findIndex((q, i) => i > lesson && q.steps.length); location.hash = n < 0 ? 'explore-' + st.u.id : 'guide-' + GUIDE[n].id; } });
   document.addEventListener('click', e => { if (!$('sigs').contains(e.target)) $('sigs').open = false; });
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || $('about').hidden === false || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; const k = e.key;
+    if (e.ctrlKey || e.metaKey || e.altKey || $('stage').hidden || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; const k = e.key;
     if (k === ' ' && !/^(BUTTON|SUMMARY|A)$/.test(e.target.tagName)) toggle(); else if (k === 'ArrowLeft') e.shiftKey ? move(st.t - .005) : hop(-1); else if (k === 'ArrowRight') e.shiftKey ? move(st.t + .005) : hop(1); else if (k === '+' || k === '=') zoom(.5); else if (k === '-') zoom(2); else if (k === '0') look([st.u.t0, st.u.t1]); else if (k === '[' || k === ']') { if (st.mode === 'explore') other(k === '[' ? -1 : 1); else return; } else return; e.preventDefault();
   });
   const R = $('rows'), T = e => { const c = $('axis').firstElementChild.getBoundingClientRect(); return st.view[0] + (e.clientX - c.left) / c.width * (st.view[1] - st.view[0]); }; let drag = false;
@@ -78,11 +81,13 @@ const holdLabel = () => { say($('hold'), st.ghost ? 'Release the held outline' :
 
 /* ---------- where we are */
 function route() {
-  const [m, ...r] = (location.hash.slice(1) || 'guide').split('-'), rest = r.join('-'), mode = { explore: 'explore', about: 'about' }[m] || 'guide'; stop();
-  document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + mode ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); $('about').hidden = mode !== 'about'; $('stage').hidden = mode === 'about'; document.body.className = mode; st.mode = mode; if (mode === 'about') { scrollTo(0, 0); return; }
+  const [m, ...r] = (location.hash.slice(1) || 'guide').split('-'), rest = r.join('-'), mode = { explore: 'explore', about: 'about', sounds: 'sounds' }[m] || 'guide'; stop();
+  document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + mode ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); $('about').hidden = mode !== 'about'; $('sounds').hidden = mode !== 'sounds'; $('stage').hidden = mode === 'about' || mode === 'sounds'; document.body.className = mode; st.mode = mode; if (mode === 'about') { scrollTo(0, 0); return; }
+  if (mode === 'sounds') { scrollTo(0, 0); compare(); return; }
   if (mode === 'guide') { const i = Math.max(0, GUIDE.findIndex(g => g.id === rest && g.steps.length)); lesson = i; const g = GUIDE[i]; st.rows = g.rows; st.A = 'inverse'; st.B = ''; st.showModel = false; $('opull').checked = !!g.pull; $('onames').checked = i === 0; go(0, true); }
-  else { st.band = st.ghost = null; holdLabel(); st.rows = userRows; st.showModel = $('overlay').checked; $('opull').checked = false; select(U[rest] ? rest : st.u ? st.u.id : 'item1'); }
+  else { st.band = st.ghost = null; holdLabel(); st.rows = userRows; st.showModel = $('overlay').checked; $('opull').checked = false; const [id, at] = rest.split('@'); select(U[id] ? id : st.u ? st.u.id : 'item1'); if (+at) move(+at); if (at) scrollTo(0, 0); }
 }
+function compare() { buildSounds(D, O, st, seen, (w, k) => { st.A = k; location.hash = `explore-${w.id}@${((w.a + w.b) / 2).toFixed(3)}`; }); }
 function go(i, fresh) {
   const g = GUIDE[lesson], s = g.steps[step = Math.max(0, Math.min(g.steps.length - 1, i))]; stop(); document.querySelectorAll('#lessons button').forEach(b => { const on = +b.dataset.i === lesson; b.setAttribute('aria-selected', on); if (on && fresh) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
   const id = s.u || g.u; if (!st.u || st.u.id !== id || fresh) select(id); const u = st.u; st.view = [...(s.view || (id === g.u && g.view) || [u.t0, u.t1])]; st.band = s.band || null; st.ghost = s.ghost ? O.get(Math.round((s.ghost[1] - U[s.ghost[0]].lag) * FPS)) : null; holdLabel();
@@ -94,7 +99,7 @@ function select(id) {
   const p = st.u.phones.find(p => 'iɪɛæɑʊuɔa'.includes(p.p[0]) && p.b > p.a + .1) || st.u.phones[0]; st.t = (p.a + p.b) / 2; if (st.u.kind === 'item') { const q = st.u.phones.filter(p => 'iɪɛæɑʊu'.includes(p.p[0])).pop(); if (q) st.t = (q.a + q.b) / 2; }
   models(true); hear(); cache();
 }
-function models(quiet) { const u = st.u, a = MODELS[st.A], b = MODELS[st.B]; say($('modeltext'), a ? a.text + (b ? ' Dashed: ' + b.name + '. ' + b.text : '') : 'The model was fitted to 26 of the 31 items and to both sentences, but not to this item.'); $('pullbox').hidden = !(u.model && u.model[st.A] && u.model[st.A].act); layout(); }
+function models(quiet) { const u = st.u, a = MODELS[st.A], b = MODELS[st.B]; say($('modeltext'), a ? a.text + ' ' + a.lack + (b ? ' Dashed: ' + b.name + '. ' + b.text : '') : 'The model was fitted to 26 of the 31 items and to both sentences, but not to this item.'); $('pullbox').hidden = !(u.model && u.model[st.A] && u.model[st.A].act); layout(); }
 function other(d) { const L = D.utterances, i = L.indexOf(st.u); location.hash = 'explore-' + L[(i + d + L.length) % L.length].id; }
 function cache() { if (media && media.state === 'ready' && st.u) { const u = st.u; media.hold = null; media.want(u.frames[0], u.frames[1], () => frameAt(st.t)); } }
 function hear() { if (!media || !media.sound || !st.u) return; const u = st.u; if (clipFor !== u) { if (audio.src) URL.revokeObjectURL(audio.src); audio.src = media.clip(u.t0, u.t1 + .05); clipFor = u; } st.spec = media.spectrogram(u.t0, u.t1); dirty = true; }
@@ -105,7 +110,7 @@ function layout() {
   for (const g of GROUPS) {
     const S = SIGNALS.filter(s => s.g === g.id && st.rows.includes(s.id)); if (!S.length) continue;
     const have = S.filter(s => !s.own || [m[st.A], m[st.B]].some(q => q && s.model(q)) || (g.id === 'voice' && (s.id === 'oral' ? m.whole : m.voice)));
-    if (st.mode === 'explore' || g.src === 'model') { const h = document.createElement('div'); h.className = 'group'; h.textContent = g.name; if (g.src === 'model') { const q = document.createElement('span'); q.textContent = '   estimated by a model, not recorded'; h.append(q); } out.push(h); }
+    if (st.mode === 'explore' || g.src === 'model') { const h = document.createElement('div'); h.className = 'group'; h.textContent = g.name; if (g.src === 'model') { const q = document.createElement('span'); q.textContent = '   estimated, not recorded. Model: ' + (g.id === 'voice' ? 'vocal folds fitted to the sound' : [st.A, st.B].filter(k => k && m[k]?.act).map(k => MODELS[k].name).join(' and ') || 'none'); h.append(q); } out.push(h); }
     if (!have.length) { const n = document.createElement('p'); n.className = 'none'; n.textContent = !D.meta.model_files.length ? 'No model output in this data file yet.' : !Object.keys(m).length ? 'The model was not fitted to this item.' : g.id === 'face' ? 'Lip muscles are part of the model "' + MODELS.diva_muscle.name + '" only' + (m.diva_muscle ? '. Choose it above to see them.' : ', which has not been run on this utterance.') : 'This model commands positions, so it has no muscle activity.'; out.push(n); continue; }
     for (const s of have) {
       const r = document.createElement('div'), b = document.createElement('button'), i = document.createElement('i'), v = document.createElement('b'), c = document.createElement('canvas'), w = document.createElement('div'); r.className = 'row c-' + s.src; b.className = 'lab'; i.textContent = s.name; b.append(i, v); const h = Math.round(s.h * (st.mode === 'guide' && s.kind !== 'marks' ? 1.35 : 1)); c.style.height = h + 'px'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', s.name + ' over time');
@@ -113,6 +118,7 @@ function layout() {
       r.append(b, c, w); out.push(r); rows.push({ sig: s, cv: c, val: v, h });
     }
   }
+  if (st.mode === 'explore' && m[st.A] && st.rows.some(k => SIG[k].g === 'tongue' || SIG[k].g === 'face')) { const h = document.createElement('div'), n = document.createElement('p'); h.className = 'group'; h.textContent = 'Parts without muscles'; n.className = 'none'; n.textContent = MODELS[st.A].lack; out.push(h, n); }
   L.replaceChildren(...out); dirty = true;
 }
 
@@ -136,7 +142,7 @@ function tickTime() {
 /* ---------- drawing */
 let drawn = '';
 function loop() {
-  raf = requestAnimationFrame(loop); if (playing) tickTime(); if (!dirty || st.mode === 'about' || !st.u) return; dirty = false;
+  raf = requestAnimationFrame(loop); if (playing) tickTime(); if (!dirty || st.mode === 'about' || st.mode === 'sounds' || !st.u) return; dirty = false;
   const u = st.u, f = frameAt(st.t), W = document.documentElement.clientWidth, key = [u.id, st.view, st.band, st.A, st.B, st.lines, st.showModel, st.rows.length, !!st.spec, st.soundNote, W, INK.bg, rows.length, st.mode].join('|');
   if (key !== drawn || rows.some(r => !r.done)) { rows.forEach(r => { drawRow(r, st); r.done = true; }); axis(); drawn = key; } else { const m = rows.find(r => r.sig.kind === 'marks'); if (m) drawRow(m, st); }
   const c = $('axis').firstElementChild, x = c.offsetLeft + (st.t - st.view[0]) / (st.view[1] - st.view[0]) * c.clientWidth; $('cursor').style.transform = `translateX(${x}px)`;

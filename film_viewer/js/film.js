@@ -1,6 +1,6 @@
 /* The film frame with the traced outline, a held outline for comparison, names of the parts, and the pull of four tongue muscles. */
 const CROP = [34, 0, 400, 344];
-const PART = [['Tongue', '#7fe3a8', 2.6], ['Lips and chin', '#ff9ec4', 2.2], ['Soft palate', '#ffd45e', 2.2], ['Hard palate', '#cfd6dd', 1.8], ['Back wall of the throat', '#8fc7ff', 1.8], ['Epiglottis', '#e2b6ff', 1.8], ['Larynx', '#ff8d7a', 2], ['Vocal folds (from an average)', '#ffffff', 2]];
+const PART = [['Tongue', '#7fe3a8', 2.6], ['Lips and chin', '#ff9ec4', 2.2], ['Soft palate', '#ffd45e', 2.2], ['Hard palate', '#cfd6dd', 1.8], ['Back wall of the throat', '#8fc7ff', 1.8], ['Epiglottis', '#e2b6ff', 1.8], ['Larynx', '#ff8d7a', 2], ['Vocal folds (from an average)', '#ffffff', 2], ['Jaw (one shape, moved with the jaw)', '#4fd8e0', 1.8]];
 /* Attachments in centimeters from the origin of the upper jaw, x to the lips and y up: articulatory_control/vt/muscles.py */
 const CHIN = [2.5, -1.8], HYO = [-1.6, -3.9], STY = [-4.8, 5.0], INS = { GGp: [-2.2, -1.0], GGa: [1.2, 2.1], SG: [-.5, 1.5], HG: [-.8, .5] }, MNAME = { GGp: 'Genioglossus, rear', GGa: 'Genioglossus, front', SG: 'Styloglossus', HG: 'Hyoglossus' };
 
@@ -9,9 +9,9 @@ function drawFilm(cv, o) {
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   const g = cv.getContext('2d'), z = W / CROP[2]; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#15181b'; g.fillRect(0, 0, W, H); g.setTransform(z, 0, 0, z, -CROP[0] * z, -CROP[1] * z); g.lineJoin = g.lineCap = 'round';
   if (o.img && o.film) { g.imageSmoothingQuality = 'high'; g.globalAlpha = o.outline ? .86 : 1; g.drawImage(o.img, 0, 0, 480, 360); g.globalAlpha = 1; }
-  if (o.ghost) { g.setLineDash([]); for (const l of o.ghost.L) if (l[0] < 3) path(g, l, '#ffffff', 1.5, .8); }
+  if (o.ghost) { g.setLineDash([]); for (const l of o.ghost.L) if (l[0] < 3 || l[0] === 8) path(g, l, '#ffffff', 1.5, .8); }
   if (o.rec && o.outline) {
-    for (const l of o.rec.L) { const [, c, w] = PART[l[0]]; g.setLineDash(l[1] ? [] : [3, 4]); path(g, l, '#000000', w + 1.6, .45); path(g, l, c, w, 1); } g.setLineDash([]);
+    for (const l of [...o.rec.L].sort((a, b) => (b[0] === 8) - (a[0] === 8))) { const [, c, w] = PART[l[0]]; g.setLineDash(l[1] ? [] : [3, 4]); path(g, l, '#000000', w + 1.6, .45); path(g, l, c, w, 1); } g.setLineDash([]);
   }
   if (o.rec && o.pull) pulls(g, o.rec, o.pull);
   if (o.rec && o.names && o.outline) names(g, o.rec, z);
@@ -27,6 +27,7 @@ function names(g, rec) {
   say(g, 'Hard palate', 258, 10, 'center', c(3));
   const B = pts(rec, 4); if (B.length) { const p = B[Math.floor(B.length * .62)]; say(g, 'Back wall', p[0] - 7, p[1] - 12, 'right', c(4)); say(g, 'of the throat', p[0] - 7, p[1] + 1, 'right', c(4)); }
   if (E.length) { const m = E.reduce((a, p) => p[1] < a[1] ? p : a, [0, 999]); say(g, 'Epiglottis', m[0] + 26, m[1] + 14, 'left', c(5)); }
+  const J = pts(rec, 8); if (J.length) { const p = J[Math.min(10, J.length - 1)]; say(g, 'Jaw', p[0] - 4, p[1] + 13, 'center', c(8)); }
   if (X.length) { const m = mid(X); say(g, 'Larynx', m[0] + 30, m[1] + 4, 'left', c(6)); }
 }
 function pulls(g, rec, p) {

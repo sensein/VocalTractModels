@@ -7,6 +7,7 @@ A web page that shows the 1962 x-ray film of Kenneth Stevens with its sound, the
 | `index.html`, `style.css`, `js/` | The page. Plain JavaScript, no build step, no libraries |
 | `js/guide.js` | Text and settings of the guided examples |
 | `js/refs.js` | Sources on the About page |
+| `js/sounds.js` | Comparison of muscles across vowels and consonants |
 | `data/film.json` | Signals, events, and model output for each utterance |
 | `data/outlines.json` | Outline of the vocal tract, one record per film frame, in tenths of a film pixel |
 | `tools/export.py` | Writes both data files |
@@ -27,7 +28,7 @@ python -m http.server 8000      # in this folder, then open http://localhost:800
 ```
 python tools/export.py --film DATASET_FOLDER --model ../articulatory_control --inputs MODEL_OUTPUT_FOLDER
 ```
-Needs Python 3 with NumPy and SciPy, and FFmpeg. `--inputs` holds the time series written by the fits in `articulatory_control` (`muscles.pkl`, `voice.pkl`, `opt_*.pkl`, `fit_film.pkl`, `mc_*.pkl`). Whatever is missing is left out of the page. Numbers in the examples on pitch and muscles are computed from the data when the page opens. The other examples have their numbers in `js/guide.js`, to be checked after a change of the traces.
+Needs Python 3 with NumPy and SciPy, and FFmpeg. `--inputs` holds the time series written by the fits in `articulatory_control` (`muscles.pkl`, `voice.pkl`, `opt_*.pkl`, `fit_film.pkl`, `mc_*.pkl`) and the jaw tracking (`rigid.npz` from `film/track_rigid.py`), which is used only while the outline table has no jaw. Whatever is missing is left out of the page. Numbers in the examples on pitch and muscles are computed from the data when the page opens. The other examples have their numbers in `js/guide.js`, to be checked after a change of the traces.
 
 ## One clock
 All times are on the clock of the sound track. The picture of this copy drifts against the sound, so film frame `f` is shown at `f / 30.00517 + sound_minus_picture_s` of its utterance. Browsers also differ in how they cut the start of compressed sound. The page measures that offset against the level curve in `data/film.json` and corrects it.
@@ -38,4 +39,6 @@ In Chromium: frames match the film, 406 displayed movement values and their fram
 ## Limits
 - An AI system made the tracings and the sound marks. No person has checked them.
 - The film does not show the corners of the mouth, so the muscles that spread the lips are not constrained by it.
+- The jaw is one shape, read once and moved with the tracked jaw. It is not traced in each frame.
+- The comparison of sounds rests on one item for some sounds, and leaves out consonants after the vowel, which lie beyond the stretch that the model was fitted to.
 - Muscle activity, lung pressure, and pressure in the mouth are model estimates, not recordings.

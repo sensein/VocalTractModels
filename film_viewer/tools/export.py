@@ -190,7 +190,7 @@ def add_model(U):
     return used
 
 # ---------------------------------------------------------------- outlines
-ORDER = ['tongue', 'lips_and_chin', 'velum', 'hard_palate', 'rear_pharyngeal_wall', 'epiglottis', 'larynx', 'glottis']
+ORDER = ['tongue', 'lips_and_chin', 'velum', 'hard_palate', 'rear_pharyngeal_wall', 'epiglottis', 'larynx', 'glottis', 'jaw']
 def thin(P, eps=.35):
     """Fewest points that keep a line within eps pixels (Douglas and Peucker)."""
     keep = np.zeros(len(P), bool); keep[[0, -1]] = True; st = [(0, len(P) - 1)]
@@ -220,6 +220,26 @@ def outlines(need):
                 if len(P) == 1: break
         R.append(dict(f=k, L=L))
     return R, tip, pal
+def add_jaw(R):
+    """The jaw as one shape, read once and moved with the tracked jaw as in articulatory_control/film/overlay.py. Skipped when the outline table
+    already holds it. rigid.npz (film/track_rigid.py) has two points of the jaw and the quality of the match in every frame."""
+    if any(l[0] == ORDER.index('jaw') for r in R for l in r['L']): return sum(l[0] == ORDER.index('jaw') and not l[1] for r in R for l in r['L'])
+    p, o = INP / 'rigid.npz', MODEL / 'film/overlay.py'
+    if not p.exists() or not o.exists(): print('No jaw outline: rigid.npz or overlay.py is missing'); return None
+    import re; J = np.array([[float(v) for v in q] for q in re.findall(r'\((\d+), (\d+)\)', re.search(r'^JAW = np\.array\(\[(.*?)\]', o.read_text(), re.M).group(1))]); q = np.load(p); L, M, cc = q['Linc'], q['menton'], q['cc']; ang = lambda f: np.arctan2(*(M[f] - L[f])[::-1]); weak = 0
+    for r in R:
+        f = r['f']; a = ang(f) - ang(100); c, s = np.cos(a), np.sin(a); P = (J - L[100]) @ np.array([[c, s], [-s, c]]) + L[f]; ok = int(cc[f] > .9); weak += not ok; r['L'].append([ORDER.index('jaw'), ok, *np.round(P * 10).astype(int).ravel().tolist()])
+    return weak
+def sounds(U):
+    """Where each item's vowel and consonant are held, with the windows of articulatory_control/film/muscle_fit.py: the middle third of the vowel, and the closure or constriction.
+    Consonants after the vowel are left out: their closure runs past the end of the stretch that the model was fitted to."""
+    q = pick('muscles.pkl'); T = starts(); out = []
+    for i, d in enumerate((q or {}).get('items', [])):
+        u = U[i]; at = lambda k: round(T[u['id']] + k * DT, 4)
+        for kind, s, (a, b) in (('vowel', d['vowel'], d['v']), ('consonant', d['C'], d['c'])):
+            if b > d['end']: continue
+            a, b = at(a), at(b); out.append(dict(s=s, kind=kind, id=u['id'], a=a, b=b, f=int(np.clip(round(((a + b) / 2 - u['lag']) * FPS), *u['frames']))))
+    return out
 def head(R, tip, pal):
     """Where the upper jaw sits in each frame: angle and offset from centimeters (x to the lips, y up) to film pixels. The hard palate, which
     is rigid, gives the movement from frame to frame; the tongue tip, given both in centimeters and in pixels, gives the origin."""
@@ -250,8 +270,8 @@ if __name__ == '__main__':
             if len(r) > 2: G[r] = formant_track(T[r])
         u['sound'].update({k: r_(G[:, j], 0) for j, k in enumerate(('F1', 'F2', 'F3'))})
     used = add_model(U) if INP.exists() else []; need = {f for u in U for f in range(u['frames'][0], u['frames'][1] + 1)}
-    R, tip, pal = outlines(need); head(R, tip, pal)
-    al = np.arange(0, len(Y) / FS, DT); meta = dict(fps=FPS, px_per_cm=PX, made=datetime.date.today().isoformat(), model_files=used, structures=ORDER, align=dict(dt=DT, db=[int(x) for x in np.round(np.maximum(rms_db(al) - TOP, -60))]))
+    R, tip, pal = outlines(need); head(R, tip, pal); weak = add_jaw(R)
+    al = np.arange(0, len(Y) / FS, DT); meta = dict(fps=FPS, px_per_cm=PX, made=datetime.date.today().isoformat(), model_files=used, structures=ORDER, jaw_weak=weak, frames=len(R), sounds=sounds(U), align=dict(dt=DT, db=[int(x) for x in np.round(np.maximum(rms_db(al) - TOP, -60))]))
     with open(OUT / 'film.json', 'w', encoding='utf-8') as f: f.write('{"meta":' + json.dumps(meta) + ',\n"utterances":[\n' + ',\n'.join(json.dumps(u, ensure_ascii=False, separators=(',', ':')) for u in U) + '\n]}\n')
     with open(OUT / 'outlines.json', 'w') as f: f.write('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in R) + '\n]\n')
     print(len(U), 'utterances,', len(R), 'frames,', 'model files:', ', '.join(used) or 'none', '|', *(f'{p.name} {p.stat().st_size / 1e6:.2f} MB' for p in sorted(OUT.glob('*.json'))))
