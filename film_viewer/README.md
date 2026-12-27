@@ -10,6 +10,7 @@ A web page that shows the 1962 x-ray film of Kenneth Stevens with its sound, the
 | `data/film.json` | Signals, events, and model output for each utterance |
 | `data/outlines.json` | Outline of the vocal tract, one record per film frame, in tenths of a film pixel |
 | `tools/export.py` | Writes both data files |
+| `publish.sh` | Puts the page on GitHub Pages |
 
 ## The film is not here
 Its rights holder is not known, so the picture and the sound are not in this repository. The page looks for `media/film.mp4` (ignored by git) and then for the public dataset [satrajit/ken-stevens-xray-film](https://huggingface.co/datasets/satrajit/ken-stevens-xray-film). Without the film, the outline and all plots still work. The spectrogram is computed in the browser from the film's sound.
@@ -18,6 +19,9 @@ Its rights holder is not known, so the picture and the sound are not in this rep
 ```
 python -m http.server 8000      # in this folder, then open http://localhost:8000
 ```
+
+## Publish
+`sh publish.sh` copies the page to the folder `film-viewer/` of the branch `gh-pages`, which GitHub serves at https://sensein.group/VocalTractModels/film-viewer/. Other files on that branch are left as they are. The film is never copied: the public page loads it from the dataset.
 
 ## Refresh the data
 ```
@@ -29,7 +33,7 @@ Needs Python 3 with NumPy and SciPy, and FFmpeg. `--inputs` holds the time serie
 All times are on the clock of the sound track. The picture of this copy drifts against the sound, so film frame `f` is shown at `f / 30.00517 + sound_minus_picture_s` of its utterance. Browsers also differ in how they cut the start of compressed sound. The page measures that offset against the level curve in `data/film.json` and corrects it.
 
 ## Checked
-In Chromium: frames match the film, 399 displayed movement values and their frame times match `tracks.csv`, and the cursor stays within 6 ms of the sound at full, half, and quarter speed. Not tested in Safari or Firefox.
+In Chromium: frames match the film, 406 displayed movement values and their frame times match `tracks.csv`, and the cursor stays within about 6 ms of the sound at full, half, and quarter speed. Not tested in Safari or Firefox.
 
 ## Limits
 - An AI system made the tracings and the sound marks. No person has checked them.

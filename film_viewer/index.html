@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Speech in an x-ray film</title>
-<meta name="claude:search" content="Interactive viewer for a 1962 x-ray film of speech. Plays 31 short utterances and two sentences with the traced vocal tract, spectrogram, formants, pitch, movement of the jaw, tongue, lips, soft palate, and larynx, and muscle activity estimated by a model, on one timeline. Has guided examples for newcomers to phonetics, a free explorer, and an about page with sources. Dark film frame beside stacked line plots.">
+<meta name="description" content="Interactive viewer for a 1962 x-ray film of speech. Plays 31 short utterances and two sentences with the traced vocal tract, spectrogram, formants, pitch, movement of the jaw, tongue, lips, soft palate, and larynx, and muscle activity estimated by a model, on one timeline. Has guided examples for newcomers to phonetics, a free explorer, and an about page with sources. Dark film frame beside stacked line plots.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Source+Sans+3:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -79,7 +79,7 @@
 
   <h3>The film</h3>
   <p>The film was made in 1962 at the Wenner-Gren Research Laboratory, Norrtull's Hospital, Stockholm, by Kenneth N. Stevens and Sven Öhman. The speaker is Stevens, then 38 years old, from Ontario. Contrast paint was put on the middle of his lips and tongue, and small lead pellets on the corner of the mouth and on the tongue. Joseph Perkell published detailed measurements from it in 1969.</p>
-  <p>The copy used here has 1,741 frames at 30 per second and is kept in the public dataset <a href="https://huggingface.co/datasets/satrajit/ken-stevens-xray-film">satrajit/ken-stevens-xray-film</a>. The film database report of 1994 gives 45 frames per second for the original. How the two relate is not known. No statement of copyright was found, and the rights holder is not known. The film is not part of the code of this page.</p>
+  <p>The copy used here has 1,741 frames at 30 per second and is kept in the public dataset <a href="https://huggingface.co/datasets/satrajit/ken-stevens-xray-film">satrajit/ken-stevens-xray-film</a>. The film database report of 1994 gives 45 frames per second for the original. How the two relate is not known. No statement of copyright was found, and the rights holder is not known. The film is not part of the code of this page, which loads it from the dataset when it opens.</p>
 
   <h3>How the measurements were made</h3>
   <ul>
@@ -98,7 +98,7 @@
     <li><b>Agreement with recordings from tongue muscles:</b> two of four published patterns appear in the model, those of the rear genioglossus and the hyoglossus. Those of the styloglossus and the front genioglossus do not. The model's tongue is a rigid body, which is a likely reason.</li>
     <li><b>What it covers:</b> 26 of the 31 items and both sentences. The five items without a model have /i/ in the first syllable.</li>
   </ul>
-  <p>Code for the tracing and the model is in the repository <a href="https://github.com/sensein/VocalTractModels">sensein/VocalTractModels</a>, which also holds Shinji Maeda's vocal tract model and synthesizer. The model of this film is in <a href="https://github.com/sensein/VocalTractModels/pull/8">pull request 8</a>.</p>
+  <p>Code for the tracing and the model is in the repository <a href="https://github.com/sensein/VocalTractModels">sensein/VocalTractModels</a>, which also holds Shinji Maeda's vocal tract model and synthesizer. The model of this film is in <a href="https://github.com/sensein/VocalTractModels/pull/8">pull request 8</a>, and the code and data of this page are in <a href="https://github.com/sensein/VocalTractModels/pull/9">pull request 9</a>.</p>
 
   <h3>Sources</h3>
   <p>Each entry was checked at its publisher, in PubMed, in a library catalog, or on the author's page.</p>
