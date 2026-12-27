@@ -106,6 +106,11 @@
  "sentence 1, half-width 1 sd": {
   "constant commands": {
    "mm": 3.079,
+   "highest_activation_percent": [
+    32.0,
+    38.0,
+    50.0
+   ],
    "learned_sounds": {
     "vowel": 2.58,
     "consonant": 2.31
@@ -119,6 +124,11 @@
   },
   "regions": {
    "mm": 3.556,
+   "highest_activation_percent": [
+    12.0,
+    19.0,
+    21.0
+   ],
    "learned_sounds": {
     "vowel": 2.85,
     "consonant": 2.67
@@ -132,6 +142,11 @@
   },
   "regions, planned ahead": {
    "mm": 3.614,
+   "highest_activation_percent": [
+    11.0,
+    18.0,
+    21.0
+   ],
    "learned_sounds": {
     "vowel": 2.89,
     "consonant": 2.74
@@ -145,6 +160,11 @@
   },
   "points": {
    "mm": 3.057,
+   "highest_activation_percent": [
+    22.0,
+    30.0,
+    36.0
+   ],
    "learned_sounds": {
     "vowel": 2.65,
     "consonant": 2.28
@@ -158,6 +178,11 @@
   },
   "points, planned ahead": {
    "mm": 3.03,
+   "highest_activation_percent": [
+    22.0,
+    29.0,
+    31.0
+   ],
    "learned_sounds": {
     "vowel": 2.6,
     "consonant": 2.24
@@ -171,6 +196,11 @@
   },
   "formant regions for vowels": {
    "mm": 3.724,
+   "highest_activation_percent": [
+    12.0,
+    20.0,
+    21.0
+   ],
    "learned_sounds": {
     "vowel": 3.2,
     "consonant": 2.68
@@ -184,6 +214,11 @@
   },
   "constriction regions": {
    "mm": 3.588,
+   "highest_activation_percent": [
+    12.0,
+    20.0,
+    21.0
+   ],
    "learned_sounds": {
     "vowel": 2.89,
     "consonant": 2.69
@@ -197,6 +232,11 @@
   },
   "regions, planned ahead, smallest movement of the surface": {
    "mm": 3.276,
+   "highest_activation_percent": [
+    15.0,
+    21.0,
+    26.0
+   ],
    "learned_sounds": {
     "vowel": 2.8,
     "consonant": 2.44
@@ -209,20 +249,48 @@
    "closed_under_1mm": "9 of 12"
   },
   "nearest to the film inside the regions": {
-   "mm": 1.968,
+   "mm": 2.048,
+   "highest_activation_percent": [
+    15.0,
+    24.0,
+    28.0
+   ],
    "learned_sounds": {
-    "vowel": 1.53,
-    "consonant": 1.23
+    "vowel": 1.63,
+    "consonant": 1.35
    },
    "F": [
     6.0,
-    9.3,
-    4.4
+    9.9,
+    4.6
    ],
    "closed_under_1mm": "10 of 12"
   },
+  "nearest to the film without regions": {
+   "mm": 1.579,
+   "highest_activation_percent": [
+    16.0,
+    21.0,
+    38.0
+   ],
+   "learned_sounds": {
+    "vowel": 1.22,
+    "consonant": 1.3
+   },
+   "F": [
+    7.5,
+    8.1,
+    4.8
+   ],
+   "closed_under_1mm": "11 of 12"
+  },
   "regions, cost of a miss grows with time": {
    "mm": 3.542,
+   "highest_activation_percent": [
+    11.0,
+    16.0,
+    17.0
+   ],
    "learned_sounds": {
     "vowel": 2.81,
     "consonant": 2.69
@@ -236,6 +304,11 @@
   },
   "regions, planned ahead, cost of a miss grows with time": {
    "mm": 3.666,
+   "highest_activation_percent": [
+    11.0,
+    16.0,
+    17.0
+   ],
    "learned_sounds": {
     "vowel": 2.89,
     "consonant": 2.88
@@ -249,6 +322,11 @@
   },
   "points, planned ahead, cost of a miss grows with time": {
    "mm": 3.148,
+   "highest_activation_percent": [
+    21.0,
+    27.0,
+    30.0
+   ],
    "learned_sounds": {
     "vowel": 2.61,
     "consonant": 2.44
@@ -262,6 +340,11 @@
   },
   "commands fitted, one per phoneme (from the film)": {
    "mm": 2.105,
+   "highest_activation_percent": [
+    38.0,
+    65.0,
+    90.0
+   ],
    "learned_sounds": {
     "vowel": 1.5,
     "consonant": 1.88
@@ -275,6 +358,11 @@
   },
   "a command for every segment (from the film)": {
    "mm": 1.678,
+   "highest_activation_percent": [
+    43.0,
+    69.0,
+    85.0
+   ],
    "learned_sounds": {
     "vowel": 1.28,
     "consonant": 1.43
@@ -364,6 +452,11 @@
  "sentence 1, half-width 0.5 sd": {
   "constant commands": {
    "mm": 3.079,
+   "highest_activation_percent": [
+    32.0,
+    38.0,
+    50.0
+   ],
    "learned_sounds": {
     "vowel": 2.58,
     "consonant": 2.31
@@ -377,6 +470,11 @@
   },
   "regions": {
    "mm": 3.02,
+   "highest_activation_percent": [
+    14.0,
+    19.0,
+    22.0
+   ],
    "learned_sounds": {
     "vowel": 2.51,
     "consonant": 2.21
@@ -390,6 +488,11 @@
   },
   "regions, planned ahead": {
    "mm": 3.101,
+   "highest_activation_percent": [
+    13.0,
+    18.0,
+    20.0
+   ],
    "learned_sounds": {
     "vowel": 2.61,
     "consonant": 2.29
@@ -403,6 +506,11 @@
   },
   "points": {
    "mm": 3.057,
+   "highest_activation_percent": [
+    22.0,
+    30.0,
+    36.0
+   ],
    "learned_sounds": {
     "vowel": 2.65,
     "consonant": 2.28
@@ -416,6 +524,11 @@
   },
   "points, planned ahead": {
    "mm": 3.03,
+   "highest_activation_percent": [
+    22.0,
+    29.0,
+    31.0
+   ],
    "learned_sounds": {
     "vowel": 2.6,
     "consonant": 2.24
@@ -429,6 +542,11 @@
   },
   "formant regions for vowels": {
    "mm": 3.235,
+   "highest_activation_percent": [
+    15.0,
+    20.0,
+    21.0
+   ],
    "learned_sounds": {
     "vowel": 2.89,
     "consonant": 2.27
@@ -442,6 +560,11 @@
   },
   "constriction regions": {
    "mm": 3.128,
+   "highest_activation_percent": [
+    15.0,
+    19.0,
+    26.0
+   ],
    "learned_sounds": {
     "vowel": 2.6,
     "consonant": 2.34
@@ -455,6 +578,11 @@
   },
   "regions, planned ahead, smallest movement of the surface": {
    "mm": 2.964,
+   "highest_activation_percent": [
+    14.0,
+    19.0,
+    21.0
+   ],
    "learned_sounds": {
     "vowel": 2.56,
     "consonant": 2.07
@@ -467,20 +595,48 @@
    "closed_under_1mm": "9 of 12"
   },
   "nearest to the film inside the regions": {
-   "mm": 2.287,
+   "mm": 2.314,
+   "highest_activation_percent": [
+    17.0,
+    24.0,
+    35.0
+   ],
    "learned_sounds": {
-    "vowel": 1.92,
-    "consonant": 1.47
+    "vowel": 1.94,
+    "consonant": 1.54
    },
    "F": [
-    7.5,
-    11.6,
-    4.2
+    6.9,
+    11.0,
+    3.8
    ],
-   "closed_under_1mm": "10 of 12"
+   "closed_under_1mm": "9 of 12"
+  },
+  "nearest to the film without regions": {
+   "mm": 1.513,
+   "highest_activation_percent": [
+    16.0,
+    23.0,
+    38.0
+   ],
+   "learned_sounds": {
+    "vowel": 1.19,
+    "consonant": 1.28
+   },
+   "F": [
+    7.8,
+    8.6,
+    4.4
+   ],
+   "closed_under_1mm": "11 of 12"
   },
   "regions, cost of a miss grows with time": {
    "mm": 3.26,
+   "highest_activation_percent": [
+    14.0,
+    18.0,
+    22.0
+   ],
    "learned_sounds": {
     "vowel": 2.75,
     "consonant": 2.47
@@ -494,6 +650,11 @@
   },
   "regions, planned ahead, cost of a miss grows with time": {
    "mm": 3.217,
+   "highest_activation_percent": [
+    14.0,
+    16.0,
+    25.0
+   ],
    "learned_sounds": {
     "vowel": 2.71,
     "consonant": 2.44
@@ -507,6 +668,11 @@
   },
   "points, planned ahead, cost of a miss grows with time": {
    "mm": 3.148,
+   "highest_activation_percent": [
+    21.0,
+    27.0,
+    30.0
+   ],
    "learned_sounds": {
     "vowel": 2.61,
     "consonant": 2.44
@@ -520,6 +686,11 @@
   },
   "commands fitted, one per phoneme (from the film)": {
    "mm": 2.105,
+   "highest_activation_percent": [
+    38.0,
+    65.0,
+    90.0
+   ],
    "learned_sounds": {
     "vowel": 1.5,
     "consonant": 1.88
@@ -533,6 +704,11 @@
   },
   "a command for every segment (from the film)": {
    "mm": 1.678,
+   "highest_activation_percent": [
+    43.0,
+    69.0,
+    85.0
+   ],
    "learned_sounds": {
     "vowel": 1.28,
     "consonant": 1.43
@@ -548,6 +724,11 @@
  "sentence 2, half-width 1 sd": {
   "constant commands": {
    "mm": 3.773,
+   "highest_activation_percent": [
+    29.0,
+    35.0,
+    50.0
+   ],
    "learned_sounds": {
     "vowel": 2.97,
     "consonant": 3.6
@@ -561,6 +742,11 @@
   },
   "regions": {
    "mm": 3.754,
+   "highest_activation_percent": [
+    11.0,
+    13.0,
+    19.0
+   ],
    "learned_sounds": {
     "vowel": 3.16,
     "consonant": 3.4
@@ -574,6 +760,11 @@
   },
   "regions, planned ahead": {
    "mm": 3.709,
+   "highest_activation_percent": [
+    9.0,
+    14.0,
+    18.0
+   ],
    "learned_sounds": {
     "vowel": 3.07,
     "consonant": 3.37
@@ -587,6 +778,11 @@
   },
   "points": {
    "mm": 3.775,
+   "highest_activation_percent": [
+    19.0,
+    36.0,
+    39.0
+   ],
    "learned_sounds": {
     "vowel": 3.01,
     "consonant": 3.71
@@ -600,6 +796,11 @@
   },
   "points, planned ahead": {
    "mm": 3.781,
+   "highest_activation_percent": [
+    19.0,
+    35.0,
+    39.0
+   ],
    "learned_sounds": {
     "vowel": 3.03,
     "consonant": 3.7
@@ -613,6 +814,11 @@
   },
   "formant regions for vowels": {
    "mm": 4.062,
+   "highest_activation_percent": [
+    9.0,
+    14.0,
+    19.0
+   ],
    "learned_sounds": {
     "vowel": 4.16,
     "consonant": 3.45
@@ -626,6 +832,11 @@
   },
   "constriction regions": {
    "mm": 3.84,
+   "highest_activation_percent": [
+    13.0,
+    15.0,
+    18.0
+   ],
    "learned_sounds": {
     "vowel": 3.34,
     "consonant": 3.44
@@ -639,6 +850,11 @@
   },
   "regions, planned ahead, smallest movement of the surface": {
    "mm": 3.516,
+   "highest_activation_percent": [
+    12.0,
+    18.0,
+    19.0
+   ],
    "learned_sounds": {
     "vowel": 2.9,
     "consonant": 3.13
@@ -651,20 +867,48 @@
    "closed_under_1mm": "5 of 6"
   },
   "nearest to the film inside the regions": {
-   "mm": 2.647,
+   "mm": 2.649,
+   "highest_activation_percent": [
+    14.0,
+    21.0,
+    31.0
+   ],
    "learned_sounds": {
-    "vowel": 1.8,
-    "consonant": 2.2
+    "vowel": 1.88,
+    "consonant": 2.18
    },
    "F": [
+    7.8,
+    10.5,
+    10.3
+   ],
+   "closed_under_1mm": "4 of 6"
+  },
+  "nearest to the film without regions": {
+   "mm": 2.111,
+   "highest_activation_percent": [
+    14.0,
+    21.0,
+    27.0
+   ],
+   "learned_sounds": {
+    "vowel": 1.64,
+    "consonant": 1.29
+   },
+   "F": [
+    8.7,
     8.2,
-    11.3,
-    10.7
+    10.4
    ],
    "closed_under_1mm": "4 of 6"
   },
   "regions, cost of a miss grows with time": {
    "mm": 3.917,
+   "highest_activation_percent": [
+    12.0,
+    17.0,
+    17.0
+   ],
    "learned_sounds": {
     "vowel": 3.08,
     "consonant": 3.61
@@ -678,6 +922,11 @@
   },
   "regions, planned ahead, cost of a miss grows with time": {
    "mm": 3.8,
+   "highest_activation_percent": [
+    9.0,
+    15.0,
+    18.0
+   ],
    "learned_sounds": {
     "vowel": 3.05,
     "consonant": 3.49
@@ -691,6 +940,11 @@
   },
   "points, planned ahead, cost of a miss grows with time": {
    "mm": 3.749,
+   "highest_activation_percent": [
+    21.0,
+    37.0,
+    37.0
+   ],
    "learned_sounds": {
     "vowel": 2.9,
     "consonant": 3.73
@@ -704,6 +958,11 @@
   },
   "commands fitted, one per phoneme (from the film)": {
    "mm": 2.579,
+   "highest_activation_percent": [
+    35.0,
+    80.0,
+    94.0
+   ],
    "learned_sounds": {
     "vowel": 1.61,
     "consonant": 2.12
@@ -717,6 +976,11 @@
   },
   "a command for every segment (from the film)": {
    "mm": 2.177,
+   "highest_activation_percent": [
+    42.0,
+    69.0,
+    74.0
+   ],
    "learned_sounds": {
     "vowel": 1.48,
     "consonant": 1.36
@@ -770,6 +1034,11 @@
  "sentence 2, half-width 0.5 sd": {
   "constant commands": {
    "mm": 3.773,
+   "highest_activation_percent": [
+    29.0,
+    35.0,
+    50.0
+   ],
    "learned_sounds": {
     "vowel": 2.97,
     "consonant": 3.6
@@ -783,6 +1052,11 @@
   },
   "regions": {
    "mm": 3.757,
+   "highest_activation_percent": [
+    12.0,
+    15.0,
+    18.0
+   ],
    "learned_sounds": {
     "vowel": 2.76,
     "consonant": 3.67
@@ -796,6 +1070,11 @@
   },
   "regions, planned ahead": {
    "mm": 3.696,
+   "highest_activation_percent": [
+    12.0,
+    13.0,
+    18.0
+   ],
    "learned_sounds": {
     "vowel": 2.67,
     "consonant": 3.6
@@ -809,6 +1088,11 @@
   },
   "points": {
    "mm": 3.775,
+   "highest_activation_percent": [
+    19.0,
+    36.0,
+    39.0
+   ],
    "learned_sounds": {
     "vowel": 3.01,
     "consonant": 3.71
@@ -822,6 +1106,11 @@
   },
   "points, planned ahead": {
    "mm": 3.781,
+   "highest_activation_percent": [
+    19.0,
+    35.0,
+    39.0
+   ],
    "learned_sounds": {
     "vowel": 3.03,
     "consonant": 3.7
@@ -835,6 +1124,11 @@
   },
   "formant regions for vowels": {
    "mm": 4.216,
+   "highest_activation_percent": [
+    12.0,
+    14.0,
+    20.0
+   ],
    "learned_sounds": {
     "vowel": 3.42,
     "consonant": 3.65
@@ -848,6 +1142,11 @@
   },
   "constriction regions": {
    "mm": 3.813,
+   "highest_activation_percent": [
+    12.0,
+    16.0,
+    20.0
+   ],
    "learned_sounds": {
     "vowel": 3.12,
     "consonant": 3.63
@@ -861,6 +1160,11 @@
   },
   "regions, planned ahead, smallest movement of the surface": {
    "mm": 3.589,
+   "highest_activation_percent": [
+    12.0,
+    18.0,
+    21.0
+   ],
    "learned_sounds": {
     "vowel": 2.77,
     "consonant": 3.32
@@ -873,20 +1177,48 @@
    "closed_under_1mm": "5 of 6"
   },
   "nearest to the film inside the regions": {
-   "mm": 3.0,
+   "mm": 3.012,
+   "highest_activation_percent": [
+    14.0,
+    20.0,
+    32.0
+   ],
    "learned_sounds": {
-    "vowel": 1.95,
-    "consonant": 2.77
+    "vowel": 2.04,
+    "consonant": 2.76
    },
    "F": [
-    7.8,
-    14.0,
-    11.3
+    7.7,
+    14.1,
+    10.7
    ],
-   "closed_under_1mm": "5 of 6"
+   "closed_under_1mm": "4 of 6"
+  },
+  "nearest to the film without regions": {
+   "mm": 2.11,
+   "highest_activation_percent": [
+    15.0,
+    21.0,
+    26.0
+   ],
+   "learned_sounds": {
+    "vowel": 1.64,
+    "consonant": 1.29
+   },
+   "F": [
+    8.8,
+    8.1,
+    10.4
+   ],
+   "closed_under_1mm": "4 of 6"
   },
   "regions, cost of a miss grows with time": {
    "mm": 3.763,
+   "highest_activation_percent": [
+    12.0,
+    17.0,
+    18.0
+   ],
    "learned_sounds": {
     "vowel": 2.73,
     "consonant": 3.68
@@ -900,6 +1232,11 @@
   },
   "regions, planned ahead, cost of a miss grows with time": {
    "mm": 3.695,
+   "highest_activation_percent": [
+    12.0,
+    15.0,
+    18.0
+   ],
    "learned_sounds": {
     "vowel": 2.66,
     "consonant": 3.6
@@ -913,6 +1250,11 @@
   },
   "points, planned ahead, cost of a miss grows with time": {
    "mm": 3.749,
+   "highest_activation_percent": [
+    21.0,
+    37.0,
+    37.0
+   ],
    "learned_sounds": {
     "vowel": 2.9,
     "consonant": 3.73
@@ -926,6 +1268,11 @@
   },
   "commands fitted, one per phoneme (from the film)": {
    "mm": 2.579,
+   "highest_activation_percent": [
+    35.0,
+    80.0,
+    94.0
+   ],
    "learned_sounds": {
     "vowel": 1.61,
     "consonant": 2.12
@@ -939,6 +1286,11 @@
   },
   "a command for every segment (from the film)": {
    "mm": 2.177,
+   "highest_activation_percent": [
+    42.0,
+    69.0,
+    74.0
+   ],
    "learned_sounds": {
     "vowel": 1.48,
     "consonant": 1.36

@@ -85,10 +85,11 @@ def heard(z, j, lips, lh): return jax.vmap(lambda z, j, l, h: senses(surface(z)[
 def judge(U, c, l, e, on, co, tm):
     """Distance to the traced surface, closures, and formants against the recording, for the commands of one utterance."""
     V, (z, j) = produce(U, on, co, tm, f4(e['j'][0]), jnp.zeros(len(c['y']))); r = measure(np.array(z), None, e, c); t = c['t0'] + np.arange(len(c['y'])) * DT; x, h = extras(t, l); F = np.array(heard(z, j, f4(x), f4(h))); w = c['wF'] > 0; r['F'] = (100 * abs(np.expm1(F - c['F']))[w]).round(1).tolist(); r['Ft'] = t[w].round(3).tolist(); return r, np.array(z), np.array(V), np.array(j)
-def inside(s, M3, U0, d, on, co, tm, T, n=400):
-    """Best case for the regions: a command for every sound, fitted to the film, with a high cost for leaving the region."""
-    mid, half, _ = M3; m_, h_ = mid[s['i']], half[s['i']]; g0 = d['j'][0]; Z_ = jnp.zeros(T); to = lambda U: jnp.concatenate([jnp.log(jnp.clip(U[:, :NA], .01, .95) / (1 - jnp.clip(U[:, :NA], .01, .95))), jnp.arctanh(jnp.clip(U[:, NA:] / 3, -.95, .95))], 1)
-    def cost(q): U = dec(q['P']); V = gates(on, co, T, time_of(tm)) @ U; z, j = play(V, V[0, :NA], g0); S = jax.vmap(out_of)(U, s['lips'], s['lh']); v = jax.nn.relu(jnp.abs(S - m_) - h_) / TOLF; return fit_error(z, j, d, V) + .3 * (jnp.sqrt(1 + v ** 2) - 1).sum(1) @ s['live'] / s['live'].sum()
+def inside(s, M3, U0, d, on, co, tm, T, n=400, free=False, effort=3.):
+    """Best case for the regions: a command for every sound, fitted to the film, with a high cost for leaving the region, or without regions (free). The cost of effort keeps the highest
+    activation of a frame near 15%, as in the fits of single frames; without it these fits ask for 40 to 85%."""
+    mid, half, _ = M3; half = jnp.full_like(half, 99.) if free else half; m_, h_ = mid[s['i']], half[s['i']]; g0 = d['j'][0]; Z_ = jnp.zeros(T); to = lambda U: jnp.concatenate([jnp.log(jnp.clip(U[:, :NA], .01, .95) / (1 - jnp.clip(U[:, :NA], .01, .95))), jnp.arctanh(jnp.clip(U[:, NA:] / 3, -.95, .95))], 1)
+    def cost(q): U = dec(q['P']); V = gates(on, co, T, time_of(tm)) @ U; z, j = play(V, V[0, :NA], g0); S = jax.vmap(out_of)(U, s['lips'], s['lh']); v = jax.nn.relu(jnp.abs(S - m_) - h_) / TOLF; return fit_error(z, j, d, V) + effort * (V[:, :NA] ** 2).sum(1).mean() + .3 * (jnp.sqrt(1 + v ** 2) - 1).sum(1) @ s['live'] / s['live'].sum()
     q, _ = jax.jit(lambda q: adam(cost, q, n, .04))(dict(P=to(U0))); return dec(q['P'])
 def setup(f=NF):
     L = pickle.load(open(f'{DATA}/shared_fe_{f}.pkl', 'rb')); C = lagged(); known = L['known']; idx = {p: i for i, p in enumerate(known)}; return L, C, known, idx
@@ -108,10 +109,11 @@ def sentence_test(si, kappa, lam):
     old = pickle.load(open(f'{DATA}/shared_fe_sentence{si}.pkl', 'rb'))['out']; runs = {'constant commands': lambda: dec(jnp.array(L['P']))[J[0]]}
     for k in KINDS: runs[k] = lambda k=k: commands(k, s, M3, lam)
     runs['nearest to the film inside the regions'] = lambda: inside(s, M3, jnp.array(commands('regions, planned ahead', s, M3, lam)), {k: v[0] for k, v in pile([e]).items()}, on, co, tm, len(c['y']))
+    runs['nearest to the film without regions'] = lambda: inside(s, M3, jnp.array(commands('regions, planned ahead', s, M3, lam)), {k: v[0] for k, v in pile([e]).items()}, on, co, tm, len(c['y']), free=True)
     for k in ('regions', 'regions, planned ahead', 'points, planned ahead'): runs[k + ', cost of a miss grows with time'] = lambda k=k: commands(k, s, M3, lam, True)
     f_ms = np.array([np.nan] * 0); t_f = c['t0'] + e['i'][:int(e['w'].sum())] * DT; cls = np.array(['none'] * len(t_f), object); seg_of = np.full(len(t_f), -1)
     for n, (p, a, b) in enumerate(c['seg']): m_ = (t_f >= a) & (t_f < b); z = SAME.get(p.rstrip('+'), p.rstrip('+')); cls[m_] = ('vowel' if z not in CC else 'consonant') if z in known else 'not learned'; seg_of[m_] = n
-    def add(nm, r, z, V, j): pf = np.array(r['per_frame']); F = np.reshape(r['F'], (-1, 3)); out[nm] = dict(mm=r['mm'], by_kind={g: round(float(pf[cls == g].mean()), 2) for g in ('vowel', 'consonant', 'not learned')}, F=np.median(F, 0).round(1).tolist(), closures=r['closures'], per_vowel=[(p, round(b - a, 3), round(float(pf[seg_of == n].mean()), 2)) for n, (p, a, b) in enumerate(c['seg']) if p in known and p not in CC and (seg_of == n).any()]); keep[nm] = dict(z=z, V=V, j=j); print(si + 1, nm, out[nm]['mm'], out[nm]['by_kind'], out[nm]['F'], 'closed <1 mm', sum(g < 1 for _, g in r['closures']), 'of', len(r['closures']), flush=True)
+    def add(nm, r, z, V, j): pf = np.array(r['per_frame']); F = np.reshape(r['F'], (-1, 3)); out[nm] = dict(mm=r['mm'], highest_activation_percent=(100 * np.percentile(np.asarray(V)[:, :NA].max(1), [50, 90, 100])).round(0).tolist(), by_kind={g: round(float(pf[cls == g].mean()), 2) for g in ('vowel', 'consonant', 'not learned')}, F=np.median(F, 0).round(1).tolist(), closures=r['closures'], per_vowel=[(p, round(b - a, 3), round(float(pf[seg_of == n].mean()), 2)) for n, (p, a, b) in enumerate(c['seg']) if p in known and p not in CC and (seg_of == n).any()]); keep[nm] = dict(z=z, V=V, j=j); print(si + 1, nm, out[nm]['mm'], out[nm]['by_kind'], out[nm]['F'], 'closed <1 mm', sum(g < 1 for _, g in r['closures']), 'of', len(r['closures']), flush=True)
     for nm, f in runs.items(): add(nm, *judge(f(), c, lag, e, on, co, tm))
     for nm in ('commands fitted, one per phoneme', 'a command for every segment'):
         o = old[nm]; t = c['t0'] + np.arange(len(c['y'])) * DT; x, h = extras(t, lag); U, z = o['U'], o['z']; g0 = f4(e['j'][0]); z2, j = jax.jit(lambda U: play(U, U[0, :NA], g0))(jnp.array(U)); F = np.array(heard(z2, j, f4(x), f4(h))); w = c['wF'] > 0; r = dict(measure(np.array(z2), None, e, c), F=(100 * abs(np.expm1(F - c['F']))[w]).tolist()); add(nm + ' (from the film)', r, np.array(z2), U, np.array(j))
@@ -122,7 +124,7 @@ def report():
     out['items left out'] = json.load(open(f'{DATA}/regions_items.json'))
     for si in (0, 1):
         for kp in ('1.0', '0.5'):
-            D = pickle.load(open(f'{DATA}/regions_sentence{si}_{kp}_0.05.pkl', 'rb')); out[f'sentence {si + 1}, half-width {float(kp):g} sd'] = {k: dict(mm=v['mm'], learned_sounds={g: v['by_kind'][g] for g in ('vowel', 'consonant')}, F=v['F'], closed_under_1mm=f"{sum(g < 1 for _, g in v['closures'])} of {len(v['closures'])}") for k, v in D['out'].items()}
+            D = pickle.load(open(f'{DATA}/regions_sentence{si}_{kp}_0.05.pkl', 'rb')); out[f'sentence {si + 1}, half-width {float(kp):g} sd'] = {k: dict(mm=v['mm'], highest_activation_percent=v['highest_activation_percent'], learned_sounds={g: v['by_kind'][g] for g in ('vowel', 'consonant')}, F=v['F'], closed_under_1mm=f"{sum(g < 1 for _, g in v['closures'])} of {len(v['closures'])}") for k, v in D['out'].items()}
             if kp == '1.0': o = D['out']; out[f'sentence {si + 1}, vowels: duration s, error of regions, with cost growing with time'] = [(a[0], a[1], a[2], b[2]) for a, b in zip(o['regions, planned ahead']['per_vowel'], o['regions, planned ahead, cost of a miss grows with time']['per_vowel'])]
     json.dump(out, open('results/regions.json', 'w'), indent=1, ensure_ascii=False); print(out['numbers per version'], out['sentence 1, vowels: duration s, error of regions, with cost growing with time'])
 if __name__ == '__main__' and sys.argv[1] == 'report': report()

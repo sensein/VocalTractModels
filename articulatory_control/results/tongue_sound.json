@@ -1,17 +1,17 @@
 {
  "sentence 1, mean distance of the spectra, dB": {
   "earlier synthesis (rigid tongue, paths fitted to film and formants)": 7.53,
-  "commands fitted to the film": 7.91,
+  "commands fitted to the film": 7.88,
   "commands fitted to the film, F1 to F3 %": [
-   7.7,
-   8.3,
-   5.7
-  ],
-  "inside the regions, nearest to the film": 7.81,
-  "inside the regions, nearest to the film, F1 to F3 %": [
-   6.3,
+   7.5,
    9.7,
-   4.4
+   4.8
+  ],
+  "inside the regions, nearest to the film": 7.67,
+  "inside the regions, nearest to the film, F1 to F3 %": [
+   6.0,
+   10.1,
+   4.3
   ],
   "regions": 9.29,
   "regions, F1 to F3 %": [
@@ -28,17 +28,17 @@
  },
  "sentence 2, mean distance of the spectra, dB": {
   "earlier synthesis (rigid tongue, paths fitted to film and formants)": 8.52,
-  "commands fitted to the film": 8.17,
+  "commands fitted to the film": 8.04,
   "commands fitted to the film, F1 to F3 %": [
-   8.2,
-   12.4,
-   9.9
+   9.3,
+   12.0,
+   9.7
   ],
-  "inside the regions, nearest to the film": 9.86,
+  "inside the regions, nearest to the film": 9.48,
   "inside the regions, nearest to the film, F1 to F3 %": [
    9.9,
    13.4,
-   8.8
+   9.0
   ],
   "regions": 9.98,
   "regions, F1 to F3 %": [
