@@ -108,7 +108,7 @@ function hear() { if (!media || !media.sound || !st.u) return; const u = st.u; i
 function layout() {
   const L = $('list'), m = st.u.model || {}; rows = []; const out = [];
   /* All muscles of an utterance share one scale, so a large hill means a strong muscle and rest looks like rest. */
-  const peak = Math.max(40, ...[st.A, st.B].flatMap(k => Object.values(m[k]?.act || {}).map(v => Math.max(...v)))), full = Math.min(100, Math.ceil(peak / 10) * 10); for (const s of SIGNALS) if (s.solid) s.hi = full;
+  const peak = Math.max(40, ...[st.A, st.B].flatMap(k => Object.entries(m[k]?.act || {}).filter(([n]) => SIG[n]).map(([, v]) => Math.max(...v)))), full = Math.min(100, Math.ceil(peak / 10) * 10); for (const s of SIGNALS) if (s.solid) s.hi = full;
   for (const g of GROUPS) {
     const S = SIGNALS.filter(s => s.g === g.id && st.rows.includes(s.id)); if (!S.length) continue;
     const have = S.filter(s => !s.own || [m[st.A], m[st.B]].some(q => q && s.model(q)) || (g.id === 'voice' && (s.id === 'oral' ? m.whole : m.voice)));

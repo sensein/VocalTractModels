@@ -7,6 +7,9 @@ const GROUPS = [
   { id: 'tongue', name: 'Jaw and tongue muscles', src: 'model' },
   { id: 'face', name: 'Lip muscles', src: 'model' }];
 
+/* Muscles left off the page for now. They move the tongue tip, whose tracing is being corrected. Empty this list to show them again. */
+const HIDDEN = ['SL', 'IL', 'TV'];
+
 const SIGNALS = [
   { id: 'spec', g: 'sound', name: 'Spectrogram', unit: 'kHz', h: 132, src: 'sound', kind: 'spec',
     text: 'Energy in the sound at each moment, from low frequencies at the bottom to 5 kHz at the top. Vowels show dark bands, called formants (F1, F2, F3). They are resonances of the space between the vocal folds and the lips, so they move when the tongue, jaw, or lips move. A stop consonant shows a gap and then a thin vertical burst.',
@@ -53,7 +56,7 @@ const SIGNALS = [
   mu('MEN', 'Mentalis', 'face', 'A muscle of the chin that raises the lower lip and pushes it forward.'),
   mu('LLS', 'Upper lip raiser', 'face', 'Levator labii superioris, which lifts the upper lip.'),
   mu('DLI', 'Lower lip lowerer', 'face', 'Depressor labii inferioris, which pulls the lower lip down.'),
-  mu('RB', 'Risorius and buccinator', 'face', 'Muscles of the cheek that draw the corners of the mouth out and back.', 'The film is taken from the side and does not show the corners of the mouth, so this one is hardly constrained.')];
+  mu('RB', 'Risorius and buccinator', 'face', 'Muscles of the cheek that draw the corners of the mouth out and back.', 'The film is taken from the side and does not show the corners of the mouth, so this one is hardly constrained.')].filter(s => !HIDDEN.includes(s.id));
 
 function mv(key, name, lo, hi, text, how) { return { id: key, g: 'move', name, unit: 'cm', h: 48, src: 'film', lo, hi, d: 2, get: u => [film(u, key)], model: m => m.move && m.move[key] && { t0: m.t0, dt: m.dt, v: m.move[key] }, text, how: 'Traced on every film frame (30 per second), so each dot is one frame. ' + (how || '') }; }
 function mu(key, name, g, text, how) { return { id: key, g, name, unit: '%', h: 50, src: 'model', lo: 0, hi: 100, d: 0, solid: 1, own: 1, model: m => m.act && m.act[key] && { t0: m.t0, dt: m.dt, v: m.act[key] }, text, how: 'Activation as a share of the largest force the model allows, which is an assumed value. ' + (how || '') }; }
@@ -61,8 +64,8 @@ function line(o, k) { return { t0: o.t0, dt: o.dt, v: o[k] }; }
 function film(u, k, label, dotted) { return { t0: u.frames[0] / FPS + u.lag, dt: 1 / FPS, v: u.move[k], frames: 1, label, dotted }; }
 
 const MODELS = {
-  inverse: { name: 'Muscles fitted to the film', text: 'Ten muscles whose activity was found by working backward from the movement of the jaw and tongue. It follows the film closely by construction. Provisional: the tongue is a rigid disk in this model, and the muscles of the tongue tip follow a tracing that is being corrected.', lack: 'No muscles yet for the lips, the soft palate, or the height of the larynx.' },
-  diva_muscle: { name: 'DIVA, muscle commands', text: 'A controller that learned the item from feedback, as in the DIVA model, by commanding 17 muscles. Shown with feedback off, after learning. Provisional: it uses the same rigid tongue and the same tracing of the tongue tip.', lack: 'No muscles yet for the soft palate or the height of the larynx, which follow position commands.' },
+  inverse: { name: 'Muscles fitted to the film', text: 'Ten muscles whose activity was found by working backward from the movement of the jaw and tongue. It follows the film closely by construction. Provisional, because the tongue is a rigid disk in this model. Three of the ten, which move the tongue tip, are hidden until the tip has been traced again.', lack: 'No muscles yet for the lips, the soft palate, or the height of the larynx.' },
+  diva_muscle: { name: 'DIVA, muscle commands', text: 'A controller that learned the item from feedback, as in the DIVA model, by commanding 17 muscles. Shown with feedback off, after learning. Provisional, because it uses the same rigid tongue. The three that move the tongue tip are hidden until the tip has been traced again.', lack: 'No muscles yet for the soft palate or the height of the larynx, which follow position commands.' },
   diva_position: { name: 'DIVA, position commands', text: 'The same controller, commanding positions of the jaw, tongue, and lips instead of muscles.', lack: 'It has no muscles.' },
   whole: { name: 'Whole path optimized', text: 'Commands for the whole utterance were adjusted together until movement, formants, and closures matched.', lack: 'The commands are positions, so it has no muscles.' } };
 
