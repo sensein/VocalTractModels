@@ -47,6 +47,12 @@ Median lengths in the same 16 sentences, in ms (the voice's lengths come in step
 
 Sound errors on the 16 practice sentences (pasketti, adult): rule table 16% and 31%, controller's timing 36% and 48%. With the rule table's glottis and velum put on the controller's movements, 26% and 51%. With the controller's lengths and the older planner's movements, 28% and 53%. So the lengths themselves account for more than half of pasketti's loss, and the controller's glottis and velum for the rest.
 
+The voice's own lengths were tried too, on the older planner's movements and scaled to the controller's length for each sentence: 26% and 40%. The rule table at about the same overall pace gives 12% to 18% and 32% to 35%. So natural lengths alone do not make this model clearer. In natural speech weak syllables pass in 50 to 100 ms, and the model's movements do not reach their targets in that time. The movements between sounds have to improve along with the lengths.
+
+## Movements
+
+In the 16 practice sentences, some weak vowels miss their targets by more than strong ones (/i/, /u/, /ɑ/), others do not (/ɪ/). Shorter vowels do not miss by more in general (r = .15 between length and miss, within vowels, in the wrong direction). Undershoot that grows with pace has therefore not been shown.
+
 ## Pace alone
 
 The 16 practice sentences were said with the rule table at three paces. Errors of pasketti on sounds: 16%, 12%, and 18% at 1.25, 1.0, and 0.8 of the table's lengths. Content words found by CrisperWhisper: 44, 41, and 38 of 53. A faster pace alone does not make the speech clearer to the recognizers.
