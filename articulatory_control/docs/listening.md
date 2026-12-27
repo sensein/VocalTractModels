@@ -38,6 +38,8 @@ On 16 sentences, parts of the model's spectra were replaced by those of a rule-d
 | VTsynth, its own pulses | 28%, 62% | 37%, 53% | 31 of 53 |
 | VTsynth, our three-mass folds | 38%, 62% | 34%, 64% | not run |
 
+The posted VTsynth sound had silent gaps in /s/, /ʃ/, /h/, and the closures of /b d g/. They came from the bridge written here, which set the noise 20 times too weak for these airways and left out the sound through the walls, not from VTsynth. With both corrected (`noise` 2e-7, `wallrad`, 16 kHz), errors on the new sentences are 32% and 41% (pasketti, adult), so the adult recognizer gains much and pasketti none. The table shows the first version. Words have not been counted again.
+
 Noise level, windpipe, radiation from the walls, sampling rate, and pulse size of VTsynth were varied. None brought pasketti's errors on the new sentences below 29%. In VTsynth, the optional term for moving walls (off by default) lowered the pressure in a closed tract that was made smaller, where it should rise, so its sign should be checked. The same effect was added to `vt/timedomain.py` (`move`), and it changed little: 21% instead of 16% on new sentences.
 
 ## SPARC

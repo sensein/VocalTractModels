@@ -77,7 +77,7 @@ These values rose by 0.1 to 0.4 dB when the sound events were marked again and t
 
 ### New sentences and listeners
 
-The controller can say sentences that no film or recording shows (`control/learn_targets.py`, `control/speak.py`). In a blind test, one person recognized 11 of 29 content words of eight random sentences, against none by chance, and a strong recognizer found 24. Given the same airways, `vt/timedomain.py` was easier to recognize than VTsynth. SPARC, with the voice code of the film's speaker, speaks from the model's airway, velum, larynx, and breathing. Results, limits, and the tools used are in [docs/listening.md](docs/listening.md).
+The controller can say sentences that no film or recording shows (`control/learn_targets.py`, `control/speak.py`). In a blind test, one person recognized 11 of 29 content words of eight random sentences, against none by chance, and a strong recognizer found 24. Given the same airways, `vt/timedomain.py` was easier to recognize than VTsynth. SPARC, with the voice code of the film's speaker, speaks from the model's airway, velum, larynx, and breathing. Results, limits, and the tools used are in [docs/listening.md](docs/listening.md). Timing that the controller chooses itself is in [docs/timing.md](docs/timing.md), unfinished.
 
 ### From items to sentences
 One command per phoneme, 17 muscle activations or nine positions, was learned from the single items and then used for the two sentences without refitting (`film/shared_targets.py`; predictions T1 to T6 were written first).
