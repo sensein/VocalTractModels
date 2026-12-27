@@ -9,7 +9,7 @@ def truth(xo, an=KNS):
     x = jnp.concatenate([xo, jnp.array(NEUTRAL[N_ORAL:])]); return jnp.concatenate([jnp.log(formants_from_area(*area_function(x, an))), constrictions(x, an)])
 SPREAD = (-.4, .6, .25)                                  # lowest, highest, and typical spreading of the lip corners, the optional 11th input
 def net(p, xo):
-    h = (xo - (MID if len(xo) == N_ORAL else jnp.r_[MID, 0.])) / (SC if len(xo) == N_ORAL else jnp.r_[SC, SPREAD[2]]) / 1.5
+    h = (xo - (MID if xo.shape[-1] == N_ORAL else jnp.r_[MID, 0.])) / (SC if xo.shape[-1] == N_ORAL else jnp.r_[SC, SPREAD[2]]) / 1.5
     for W, b in p['l'][:-1]: h = jnp.tanh(h @ W + b)
     return (h @ p['l'][-1][0] + p['l'][-1][1]) * p['s'] + p['m']
 def train(n=24000, steps=7000, seed=0, size=(160, 160), spread=False):

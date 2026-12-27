@@ -8,8 +8,8 @@ Five coordinates of the tract model (jaw opening, tongue body front-back and hei
 - The tongue body is a rigid disk. Real tongue tissue keeps its volume and changes shape, and that enters here only as a fixed sideways part of each pull.
 
 ## Fits (`film/muscle_fit.py`)
-1. **Following the film.** Activations found by gradient descent move the jaw and tongue along the film's paths to within 0.03 mm at the median (largest 1.1 mm, tongue tip height). With ten muscles for five coordinates this is expected and is not evidence for the model.
-2. **Agreement with recordings from tongue muscles.** No such recordings entered the fit. Waltl and Hoole ([2008](https://www.phonetik.uni-muenchen.de/~hoole/pdf/waltlhoole_issp2008-105.pdf); five German speakers, read) found the posterior genioglossus most active in high front vowels, the hyoglossus in low and back vowels, the styloglossus in high back vowels, and the anterior genioglossus in high front vowels. The first two come out of the fit (posterior genioglossus 15% in /i/ and 1% in /ɑ/; hyoglossus 32% in /ɑ/ and 2% in /i/). The last two do not: both are largest in /ɑ/. The styloglossus is second in /ʊ/ and /u/. A rigid tongue body that can only be pulled back and down by several muscles together is a likely reason.
+1. **Following the film.** Activations found by gradient descent move the jaw and tongue along the film's paths to within 0.04 to 0.2 mm in the items and 0.04 to 0.4 mm in the sentences (largest 1.1 mm, tongue tip height). With ten muscles for five coordinates this is expected and is not evidence for the model.
+2. **Agreement with recordings from tongue muscles.** No such recordings entered the fit. Waltl and Hoole ([2008](https://www.phonetik.uni-muenchen.de/~hoole/pdf/waltlhoole_issp2008-105.pdf); five German speakers, read) found the posterior genioglossus most active in high front vowels, the hyoglossus in low and back vowels, the styloglossus in high back vowels, and the anterior genioglossus in high front vowels. The first two come out of the fit (posterior genioglossus 16% in /i/ and 2% in /ɑ/; hyoglossus 36% in /ɑ/ and 2% in /i/). The last two do not: both are largest in /ɑ/. The styloglossus is second in /ʊ/ and /u/. A rigid tongue body that can only be pulled back and down by several muscles together is a likely reason: in the tongue that deforms (`docs/tongue.md`) the styloglossus is low in /ɑ/ and highest in /u/.
 3. **What the film leaves open.** Five solutions from other starting points or with a preference for co-contraction follow the film equally well. The pattern across items is the same for the tongue muscles (r = 0.89 to 0.99) and less so for the jaw muscles (0.61 and 0.56). The overall level is free: mean activation runs from 10 to 15%. Solutions with more co-contraction are stiffer. A 0.5 N push moves the tongue 2.5 mm in the solution with least activation and 2.1 mm with co-contraction, so a load experiment could measure what the film cannot.
 4. **One constant command per phoneme.** With one set of constant activations per phoneme (three or four per item) and free onset times, the muscles follow the film to within 0.3 to 0.5 mm. Constant position targets through critically damped articulators do nearly as well (0.4 to 0.7 mm). The film therefore does not need moment-by-moment planning of the path. The tongue's slide during /k/ closures (up to 4 mm) also appears with constant commands of either kind, so it does not show a planned loop.
 
@@ -29,6 +29,14 @@ Four more coordinates (upper lip, lower lip relative to the jaw, protrusion of b
 - The marginal part is a ring: it grows stronger as the lips part, and part of its pull acts on both lips and on the jaw.
 - Lips that touch push back (0.5 N per cm). Masses (12 to 25 g), stiffness (0.35 to 0.5 N per cm), and forces (0.5 to 1 N) are plausible sizes, not measurements.
 - Spreading widens the lip opening and shortens the lip tube a little. The film shows protrusion from the side. It does not show the corners.
+
+## Soft palate, hyoid, larynx, and pharyngeal wall (`vt/neck.py`, `film/fit_neck.py`)
+Eleven muscles act on five coordinates: closing of the soft palate, hyoid front-back and height, larynx height, and the rear wall. They are the levator veli palatini, palatoglossus, palatopharyngeus, superior and middle constrictor, geniohyoid, anterior digastric, stylohyoid with the posterior digastric, sternohyoid with the omohyoid, thyrohyoid, and sternothyroid. Directions follow anatomy. Forces, stiffness, and mass are assumptions.
+
+- The smallest activations that produce the traced movement follow both sentences to within 0.1 mm. With eleven muscles for five coordinates this is no evidence for the model.
+- The levator is at about 30% in oral sounds and near 0 in /n/. Once the port is shut, a stronger pull would not show.
+- In the film, 99% of the movement of the rear wall between the soft palate and the tongue root is movement of the neck. What is left is 0.13 mm, so the film says nothing about the constrictors there. The trace of the wall leans on the spine, which also limits what could be seen.
+- At a fixed posture most activations could change by more than half of their range, as long as the opposing muscles change with them (`results/neck_muscles.json`). Only recordings from muscles, or loads, could settle their level.
 
 ## Controllers with muscle commands (`control/muscle.py`)
 The four control laws now send 17 activations, with positions for the velum and larynx height only. Each controller has a static model of the muscles, which says how a small change of activation moves the resting posture. DIVA stores activations. The state-based laws predict movement with the muscle model and compute the force that moves the estimated state. Muscles already at rest cannot relax further, so their share of a correction goes to the others.
@@ -56,5 +64,5 @@ Predictions were written first (`PREDICTIONS.md`, M1 to M5 and L1 to L4).
 ## Not done
 - No facial muscle recordings were compared with the model.
 - Pulling the lips back against the teeth in spread or open vowels is not modeled beyond the neutral position.
-- The sentences were not run with muscle commands inside the loop.
-- A finite element tongue and face, such as the models in ArtiSynth or by Buchaillard, Perrier, and Payan (2009), would remove the rigid-body limit. They are far slower, so a learned stand-in would be trained from their simulations.
+- The sentences were run with muscle commands without feedback only (`film/shared_targets.py`).
+- The deformable tongue (`docs/tongue.md`) is not yet inside the control loop and has no contact with the teeth. The lips and face are still points on springs.

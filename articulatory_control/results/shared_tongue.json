@@ -1,0 +1,229 @@
+{
+ "items, mm": {
+  "learned": 1.81,
+  "own_commands": 1.48,
+  "left_out": 2.03,
+  "still_tongue": 3.63,
+  "still_tongue_left_out": 3.78,
+  "earlier_muscle_model_learned": 2.16,
+  "earlier_muscle_model_left_out": 2.38
+ },
+ "closures, share with a gap under 0.5 and 1 mm": {
+  "learned": [
+   1.0,
+   1.0
+  ],
+  "left_out": [
+   1.0,
+   1.0
+  ]
+ },
+ "timing ms: consonant lead, consonant shift, vowel lead, vowel shift": [
+  143.0,
+  37.0,
+  95.0,
+  47.0
+ ],
+ "commands, percent": {
+  "d": {
+   "Tf": 30,
+   "SLb": 27,
+   "Vf": 18,
+   "GGp": 14,
+   "SG": 4
+  },
+  "g": {
+   "MH": 55,
+   "Tb": 23,
+   "GGp": 20,
+   "SLf": 7,
+   "SLb": 4
+  },
+  "i": {
+   "GGp": 46,
+   "MH": 31,
+   "Tb": 18,
+   "SLb": 13,
+   "SG": 9
+  },
+  "k": {
+   "Tb": 12,
+   "SG": 6,
+   "GGp": 5,
+   "SLf": 5,
+   "IL": 4
+  },
+  "n": {
+   "SLb": 34,
+   "Vf": 17,
+   "Tf": 17,
+   "Vb": 7,
+   "Tb": 6
+  },
+  "p": {
+   "SLb": 13,
+   "Vf": 11,
+   "SLf": 7,
+   "Tb": 7,
+   "HG": 5
+  },
+  "s": {
+   "Vf": 39,
+   "SLb": 30,
+   "Tf": 18,
+   "Vb": 15,
+   "SG": 12
+  },
+  "t": {
+   "SLb": 36,
+   "Vf": 36,
+   "Tf": 35,
+   "GGp": 10,
+   "SG": 9
+  },
+  "u": {
+   "GGp": 22,
+   "SG": 11,
+   "Tb": 6,
+   "Vf": 6,
+   "SLb": 6
+  },
+  "z": {
+   "Vf": 36,
+   "SLb": 34,
+   "Tf": 15,
+   "GGp": 10,
+   "SG": 8
+  },
+  "æ": {
+   "SLb": 10,
+   "SLf": 6,
+   "IL": 5,
+   "Tb": 3,
+   "Vb": 3
+  },
+  "ɑ": {
+   "SLb": 38,
+   "HG": 15,
+   "Vf": 10,
+   "IL": 7,
+   "SLf": 6
+  },
+  "ə": {
+   "SLb": 21,
+   "Vf": 10,
+   "SG": 7,
+   "Vb": 6,
+   "IL": 4
+  },
+  "ɛ": {
+   "SLb": 5,
+   "SLf": 5,
+   "IL": 3,
+   "GGp": 2,
+   "Tb": 2
+  },
+  "ɪ": {
+   "Tb": 3,
+   "SLf": 3,
+   "SLb": 3
+  },
+  "ʊ": {
+   "SLb": 49,
+   "IL": 17,
+   "Vf": 15,
+   "SLf": 9,
+   "SG": 9
+  }
+ },
+ "sentence 1, mm": {
+  "shared commands": 3.092,
+  "timing fitted": 2.766,
+  "commands fitted, one per phoneme": 2.339,
+  "commands and timing fitted": 1.816,
+  "a command for every segment": 1.729,
+  "still tongue": 3.89,
+  "earlier muscle model, shared commands": 3.54,
+  "shared commands by kind of sound": {
+   "learned": [
+    2.47,
+    0.86
+   ],
+   "not learned": [
+    7.06,
+    0.12
+   ]
+  },
+  "closures under 1 mm, shared commands": 0.83
+ },
+ "sentence 2, mm": {
+  "shared commands": 3.789,
+  "timing fitted": 3.544,
+  "commands fitted, one per phoneme": 2.636,
+  "commands and timing fitted": 2.004,
+  "a command for every segment": 2.182,
+  "still tongue": 4.63,
+  "earlier muscle model, shared commands": 3.84,
+  "shared commands by kind of sound": {
+   "learned": [
+    3.36,
+    0.58
+   ],
+   "not learned": [
+    4.65,
+    0.29
+   ],
+   "l or r": [
+    3.57,
+    0.11
+   ]
+  },
+  "closures under 1 mm, shared commands": 0.83
+ },
+ "forward movement of the tongue body during /k/ and /g/, mm": {
+  "k həkɛ, frames 194 to 198": {
+   "film": 4.5,
+   "model": 1.9
+  },
+  "k həkɑ, frames 316 to 320": {
+   "film": -2.8,
+   "model": -1.5
+  },
+  "k hɛk, frames 637 to 641": {
+   "film": 0.3,
+   "model": -0.0
+  },
+  "k hɑk, frames 752 to 754": {
+   "film": 2.9,
+   "model": 1.3
+  },
+  "k hətɛk, frames 1081 to 1084": {
+   "film": -0.8,
+   "model": -0.1
+  },
+  "g higi, frames 1247 to 1250": {
+   "film": 0.6,
+   "model": 0.9
+  },
+  "g higɑ, frames 1292 to 1294": {
+   "film": -10.8,
+   "model": -6.0
+  },
+  "k sentence 1, frames 1427 to 1428": {
+   "film": -0.2,
+   "model": -0.5
+  },
+  "g sentence 1, frames 1468 to 1469": {
+   "film": 2.4,
+   "model": 1.3
+  },
+  "k sentence 1, frames 1525 to 1529": {
+   "film": 0.5,
+   "model": -0.0
+  },
+  "k sentence 2, frames 1622 to 1624": {
+   "film": 4.7,
+   "model": 0.2
+  }
+ }
+}

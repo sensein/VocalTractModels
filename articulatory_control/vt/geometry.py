@@ -11,7 +11,7 @@ lines through the oral cavity, then two lip sections.
 Articulator vector (13): see NAMES. Oral articulators are in cm relative to a
 neutral, schwa-like posture. `UL`, `LL` are closing movements.
 """
-import jax, jax.numpy as jnp, numpy as np
+import pathlib; import jax, jax.numpy as jnp, numpy as np
 from typing import NamedTuple
 jax.config.update("jax_enable_x64", True)
 
@@ -43,6 +43,7 @@ class Anatomy(NamedTuple):
     epi_area: float = 0.5
     epi_x: float = -2.3         # anterior wall just above the epilarynx
     epi_k: float = 0.10         # share of tongue-body advancement passed to the lower root
+    shape: float = 0.0          # 1: this speaker's own tongue shape (film/tongue_shape.py) is added to the disk and blade
     lip_sp: float = 0.0         # spreading of the lip corners (cm), set by the facial muscles; 0 in the position-command model
 
 GEN = Anatomy()
@@ -50,7 +51,7 @@ GEN = Anatomy()
 # frames aligned on the larynx the glottis lies near -7.3 cm, the same as the value fitted to the formants
 KNS = Anatomy(phar_x=-4.18, pal_x=(0., .8, 1.4, 2., 2.6, 3.2, 3.6, 4.), pal_y=(3.59, 3.45, 3.17, 2.66, 2.15, 1.78, 1.56, 1.50), body_r=2.45, c0x=-0.10, c0y=0.0, epi_x=-2.75, epi_k=0.6,
               # next line: mean of the two half-film fits in film/formants_from_film.py
-              glottis_y=-7.30, epi_area=0.64, ph_b=0.87, oral_b=0.98, lip_len=1.17)
+              glottis_y=-7.30, epi_area=0.64, ph_b=0.87, oral_b=0.98, lip_len=1.17, shape=1.)
 N_PH, N_POL, N_FR, N_LIP = 16, 9, 12, 2
 NSEC = N_PH + N_POL + N_FR + N_LIP
 BETA = 0.04
@@ -64,6 +65,11 @@ def tongue(x, an=GEN):
     c = jnp.array([an.c0x + x[1] - 0.15 * ja, an.c0y + x[2] - 0.50 * ja])
     t = c + jnp.array([3.15 + an.tip_x + x[3], 0.65 + an.tip_y + x[4] - 0.45 * ja])
     return c, t
+
+def shape_terms(x, Q):
+    """Constant, linear, and quadratic terms of the jaw, tongue body, and tip, held within the range seen on the film."""
+    z = jnp.clip((x[:5] - Q['mu']) / Q['sd'], Q['lo'], Q['hi']); i, j = np.triu_indices(4); return jnp.concatenate([jnp.ones(1), z, z[1:][i] * z[1:][j]])
+_f = pathlib.Path(__file__).parents[1] / 'results/tongue_shape.npz'; SHAPE = {k: np.array(v) for k, v in np.load(_f).items()} if _f.exists() else dict(mu=np.zeros(5), sd=np.ones(5), lo=np.zeros(5), hi=np.zeros(5), B=np.zeros((16, 37)))
 
 def widths(x, an=GEN):
     """Signed sagittal widths on each gridline (negative = tissue overlap)."""
@@ -102,7 +108,8 @@ def widths(x, an=GEN):
     w_fr = pal - top
     # --- lips
     s_l = 0.35 + x[0] - x[6] - x[5]
-    w = jnp.concatenate([w_ph, w_pol, w_fr, jnp.full(N_LIP, s_l)])
+    w = jnp.concatenate([w_ph, w_pol, w_fr]) + an.shape * (shape_terms(x, SHAPE) @ SHAPE['B'])
+    w = jnp.concatenate([w, jnp.full(N_LIP, s_l)])
     return w
 
 def area_function(x, an=GEN):

@@ -2,7 +2,8 @@
 import sys, pathlib, json; sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 from film.paths import DATA
 from film.sentences import *
-LAGS = (-.018, -.050)
+from film.lags import Lag
+LAGS = (Lag(47.12, .040, 50.79, -.020), Lag(52.16, -.065, 55.40, -.140))      # film/lag_drift.py; one value each before (-.018, -.050)
 def fit(si, mode='film', n=80, uff0=None, G=G0._replace(som=.04)):
     S, x0, m = sent_spec(si, LAGS[si], mode == 'film'); T = m['T']; z = jnp.zeros((T, 13)); f = jnp.zeros(T); k = jax.random.PRNGKey(0)
     u, S2, h = learn_ff(S, jnp.tile(x0[:NO], (T, 1)) if uff0 is None else jnp.array(uff0), x0, n=n, film=(mode == 'film'), g=G, decay=20.)

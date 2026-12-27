@@ -43,3 +43,20 @@ def test_facial_muscles():
     K = [None, 'OOP', 'RB', 'OOS', 'DLI']; R = go(jnp.stack([jnp.zeros(M.NM).at[M.SH.index(i)].set(.5) if i else jnp.zeros(M.NM) for i in K])); rest = lambda i: R[K.index(i)]
     r = rest(None); assert rest('OOP')[7] > r[7] + .3 and rest('RB')[8] > r[8] + .2 and rest('OOP')[8] < r[8]      # protrusion, spreading, corners in
     assert M.opening(rest('OOS')) < M.opening(r) and M.opening(rest('DLI')) > M.opening(r)       # closing and opening
+
+
+def test_deformable_tongue():
+    """At rest without activation nothing moves; the posterior genioglossus moves the tongue forward, the hyoglossus back and down, and no element folds."""
+    from vt.hydrostat import build, reference, equilibrium, stiffness, total, Tissue, SH
+    a = np.radians(np.linspace(215, 10, 40)); top = np.c_[-.2 + 2.6 * np.cos(a), -.4 + 2.4 * np.sin(a)]; u = np.linspace(0, 1, 15)[:, None]; under = top[-1] + u * np.array([-.5, -1.2]); m = build(top, under, np.array([1.6, -2.2]), np.array([-1.4, -2.9]), np.array([-5.4, 3.4])); m = m._replace(X=jnp.array(m.X, float), fib=jnp.array(m.fib, float), out=jnp.array(m.out, float)); ref = tuple(map(jnp.array, reference(m.X, m.quad))); fix = jnp.concatenate([m.jaw, m.hyo]); t = Tissue(); f = lambda q: np.array(equilibrium(m, ref, jnp.array(q), t, m.X, m.X[fix], fix, None, 20)[0]); one = lambda n, v: np.eye(len(SH))[SH.index(n)] * v
+    X0 = np.array(m.X); assert abs(f(np.zeros(len(SH))) - X0).max() < 1e-6
+    x = f(one('GGp', .1)); y = f(one('HG', .1)); mid = np.array(m.top)[6:12]; assert (x - X0)[mid, 0].mean() > .05 and (y - X0)[mid, 0].mean() < -.05 and reference(x, m.quad)[1].min() > 0 and reference(y, m.quad)[1].min() > 0
+    q = jnp.full(len(SH), .1); H = jax.hessian(lambda v: total(v.reshape(-1, 2), m, ref, q, t))(m.X.reshape(-1)); assert abs(H - stiffness(m.X, m, ref, q, t)).max() < 1e-6 * abs(H).max()
+
+
+def test_neck_muscles():
+    """The smallest activations for a posture hold it, and the ranges contain them."""
+    from vt import neck as N; x = np.array([.4, .2, -.1, .15, .05]); f = N.need(x, 0 * x, 0 * x); a = N.least(f)[0]; assert abs(N.A @ a - f).max() < .01
+    s = (jnp.array(x), jnp.zeros(5), jnp.array(a))
+    for _ in range(100): s = N.step(s, jnp.array(a))
+    r = N.ranges(f); assert abs(np.array(s[0]) - x).max() < .02 and (r[:, 0] - .03 <= a).all() and (a <= r[:, 1] + .03).all()

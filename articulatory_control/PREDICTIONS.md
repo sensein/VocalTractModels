@@ -58,3 +58,23 @@ Seven facial muscles were then added for the lips and their corners (`vt/face.py
 - **L2. Spreading.** The side view does not show the lip corners. Formants alone will not fix them: spreading by 3 mm changes the formants by less than the error of the shape-to-sound model, except perhaps in F3 or F2 of front vowels.
 - **L3. Jaw load during /p/.** The marginal orbicularis oris is a ring, so a jaw pulled down also pulls the upper lip down, before any feedback (within 40 ms). The passive part is larger when the ring is active (/p/) than in an open vowel, as Gomi and colleagues (2002) found for a bilabial fricative against /a/.
 - **L4. Shifted F1.** Part of the response goes to the lips. Position commands leave it out only if the lips are cheap to move in both versions, so no difference in share is expected.
+
+## One shared set of targets per phoneme (written December 26, 2026, before the experiment was run)
+Until now DIVA learned each item separately, and the muscle activations of the sentences were solved from the film. Here each phoneme gets one constant command, 17 activations in one version and articulator positions in the other. The commands and four timing constants are learned from the single items. The two sentences are then produced from them. Only the segment times of the sentences are taken from their sound. This is not a blind test in every respect: item postures had already been compared with the sentences (`film/transfer.py`), and they predicted vowels with correlations of 0.6 to 0.8 and too much jaw movement.
+
+- **T1. Items.** One command per phoneme raises the error by less than half, compared with separate commands for each item. Items kept out of the learning come within 2 mm at the median articulator.
+- **T2. Muscles against positions.** The two versions make similar errors in the items and in the sentences (within 20% of each other), because unperturbed movement does not separate them.
+- **T3. Sentences.** The error is about twice that of the items. The commands themselves cause most of the extra error, not the timing: fitting new commands to the sentences removes more than half of it, and fitting new timing less than a quarter.
+- **T4. Reduction.** Commands from the items open the jaw too far and move the tongue too far in the vowels of the sentences, and the more so the shorter the vowel. The slowness of the plant alone does not produce the reduction.
+- **T5. Closures.** Nearly all closures are made without refitting, because the commands aim beyond the point of contact. The place of /k/ and /g/ is off where the vowel differs from those the command was learned with.
+- **T6. Formants.** F1 and F2 are off by 10 to 15% in the sentences, against 2 to 4% for paths fitted to the film.
+
+## Deformable tongue (written December 27, 2026)
+No predictions were written before the deformable tongue (`vt/hydrostat.py`) was first fitted to the film, so none of those fits is a test. The front and back parts of the inner muscles were separated after looking at nine frames. The force scale, the rest shape, and the effort cost were then changed because the first activations looked implausible (up to 100% for the inner muscles). The force scale and the stiffness come from the literature, not from the film.
+
+The following was written before the shared targets were run with the final settings. One run with the first settings on all items had been seen (1.9 mm for learned items, 1.5 mm with separate commands for each item).
+
+- **D1. Items left out.** One set of activations per phoneme brings the surface of items kept out of the learning within 2.5 mm on average, worse than the learned ones by less than a third.
+- **D2. Sentences.** The richer mechanics do not repair the sentences. The error stays above 2.5 mm, and fitting new commands removes more of it than fitting new timing.
+- **D3. Muscle recordings.** With an effort cost, the genioglossus (posterior) is highest in /i/ and /u/, the hyoglossus in /ɑ/, and the styloglossus is low in front vowels, as Alfonso, Honda, and Baer (1983) recorded. The superior longitudinal and mylohyoid may disagree, because the contour constrains them least.
+- **D4. Sliding of /k/ and /g/.** With a constant command during the closure, the tongue body slides forward along the palate, as in Perrier, Payan, Zandipour, and Perkell (2003). In the film the sliding depends on the vowels before and after.

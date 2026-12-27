@@ -18,21 +18,24 @@ def widths_of(k):
     xf = 4. * (np.arange(N_FR) + .5) / N_FR; hp = cm(OL.HARD); pal = np.interp(xf, hp[:, 0], hp[:, 1]); up = tg[np.argmax(tg[:, 1]):]; up = up[np.argsort(up[:, 0])]; top = np.interp(xf, up[:, 0], up[:, 1]); L = cm(OL.Q['L'][k]); fl = up[-1, 1] - .4 + (xf - up[-1, 0]) * 0; top = np.where(xf > up[-1, 0], np.minimum(fl, L[1] - .5), top); return np.r_[w_ph, w_po, pal - top], y0, side
 def all_shapes():
     q = [widths_of(k) for k in range(len(OL.TP))]; W = np.array([a[0] for a in q]); y0 = np.array([a[1] for a in q]); side = median_filter(np.array([a[2] for a in q]), (3, 1)); g, fr, _ = opening(OL.Q['Z'], OL.Q['L']); return median_filter(W, (3, 1)), y0, g, fr, side
-def fit_tongue(jaw, larynx, an=KNS):
-    """Tongue body and tip parameters of the model nearest to the traced surface, all frames, with the jaw and larynx as traced. Compared along
-    the gridlines, on the rear, top, and front of the tongue as far as it is seen. Returns (TBx, TBy, TTx, TTy) and the rms distance left (cm)."""
-    W = np.array([widths_of(k)[0] for k in range(len(OL.TP))]); hp = cm(OL.HARD); xf = 4. * (np.arange(N_FR) + .5) / N_FR; dp = np.interp(xf, an.pal_x, an.pal_y) - np.interp(xf, hp[:, 0], hp[:, 1]); wl = np.array([[np.interp(v, OL.W['wy'], w) for v in O[1] - PX * np.linspace(-5, 0, N_PH)] for w in OL.W['wall']])
-    th = np.pi - (np.arange(N_POL) + .5) / N_POL * np.pi / 2; outer = -an.phar_x + (an.pal_y[0] + an.phar_x) * (np.arange(N_POL) + .5) / N_POL; T = np.zeros_like(W); ok = np.zeros_like(W)
-    for k in range(len(W)):                                            # position of the surface on each gridline, not the width, so that the walls do not matter
+def on_grid(larynx, an=KNS):
+    """Traced tongue surface on the model's gridlines, as distance from the model's outer wall (cm), weight 0 where it is not reached, and the front end of the trace. Position, not width, so that the walls do not matter."""
+    N = len(OL.TP); xf = 4. * (np.arange(N_FR) + .5) / N_FR; th = np.pi - (np.arange(N_POL) + .5) / N_POL * np.pi / 2; outer = -an.phar_x + (an.pal_y[0] + an.phar_x) * (np.arange(N_POL) + .5) / N_POL; T = np.zeros((N, N_PH + N_POL + N_FR)); ok = np.zeros_like(T)
+    for k in range(N):
         tg = cm(OL.TP[k][:OL.NT[k]]); y0 = an.glottis_y + larynx[k] + an.epi_len; yp = y0 - y0 * (np.arange(N_PH) + .5) / N_PH; r = cm(OL.front(k)); r = r[np.argsort(r[:, 1])]; T[k, :N_PH] = np.interp(yp, r[:, 1], r[:, 0]) - an.phar_x; ok[k, :N_PH] = (yp > tg[0, 1]) * .8
         T[k, N_PH:N_PH + N_POL] = outer - cross_polar(tg, th); ok[k, N_PH:N_PH + N_POL] = 1; up = tg[np.argmax(tg[:, 1]):]; up = up[np.argsort(up[:, 0])]; T[k, N_PH + N_POL:] = np.interp(xf, an.pal_x, an.pal_y) - np.interp(xf, up[:, 0], up[:, 1]); ok[k, N_PH + N_POL:] = (xf < up[-1, 0]) * 1.
-    ends = np.stack([cm(OL.TP[k][:OL.NT[k]])[int(np.argmax(cm(OL.TP[k][:OL.NT[k]]) @ [1, .7]))] for k in range(len(W))]); X0 = jnp.array(np.tile(NEUTRAL, (len(W), 1))).at[:, 0].set(jaw).at[:, 9].set(larynx)
-    lo, hi = jnp.array(LO[1:5]), jnp.array(HI[1:5]); put = lambda p, x: x.at[1:5].set(lo + (hi - lo) * jax.nn.sigmoid(p))
-    def res(p, x, w, o, e): y = put(p, x); c, t = tongue(y, an); return jnp.concatenate([(widths(y, an)[:N_PH + N_POL + N_FR] - w) * o, 1.5 * (t - e), .03 * p])
+        g = np.vstack([np.c_[T[k, :N_PH] + an.phar_x, yp], ((outer - T[k, N_PH:N_PH + N_POL]) * np.stack([np.cos(th), np.sin(th)])).T, np.c_[xf, np.interp(xf, an.pal_x, an.pal_y) - T[k, N_PH + N_POL:]]]); e = OL.EDGE[k][:OL.NT[k]]; ok[k] *= np.where(e[np.hypot(*(g[:, None] - tg[None]).transpose(2, 0, 1)).argmin(1)] > .25, 1., .3)          # inferred parts count less
+    return T, ok, np.stack([cm(OL.TP[k][:OL.NT[k]])[-1] for k in range(N)])
+def fit_tongue(jaw, larynx, an=KNS, G=None, surface=None, tip=.7):
+    """Tongue body and tip parameters of the model nearest to the traced surface, all frames, with the jaw and larynx as traced. Compared along
+    the gridlines, on the rear, top, and front of the tongue as far as it is seen. Returns (TBx, TBy, TTx, TTy) and the rms distance left (cm)."""
+    T, ok, ends = on_grid(larynx, an) if G is None else G; surface = surface or (lambda y: widths(y, an)); X0 = jnp.array(np.tile(NEUTRAL, (len(T), 1))).at[:, 0].set(jaw).at[:, 9].set(larynx)
+    lo, hi = jnp.array(LO[1:5]), jnp.array(HI[1:5]); put = lambda p, x: x.at[1:5].set(lo + (hi - lo) * jax.nn.sigmoid(p)); n = N_PH + N_POL + N_FR
+    def res(p, x, w, o, e): y = put(p, x); c, t = tongue(y, an); return jnp.concatenate([(surface(y)[:n] - w) * o, tip * (t - e), .03 * p])
     def one(x, w, o, e):
         def it(p, _): r = res(p, x, w, o, e); J = jax.jacfwd(res)(p, x, w, o, e); a = 1 / (1 + (r / .3) ** 2); return p - jnp.clip(jnp.linalg.solve((J * a[:, None]).T @ J + .02 * jnp.eye(4), (J * a[:, None]).T @ r), -.7, .7), None
-        p = jax.lax.scan(it, jnp.zeros(4), None, length=30)[0]; r = res(p, x, w, o, e)[:N_PH + N_POL + N_FR]; return put(p, x)[1:5], jnp.sqrt((r ** 2).sum() / o.sum())
-    q, r = jax.jit(jax.vmap(one))(X0, jnp.array(T), jnp.array(ok), jnp.array(ends)); return median_filter(np.array(q), (3, 1)), np.array(r)
+        p = jax.lax.scan(it, jnp.zeros(4), None, length=30)[0]; r = res(p, x, w, o, e)[:n]; return put(p, x)[1:5], jnp.sqrt((r ** 2).sum() / o.sum())
+    q, r = jax.jit(jax.vmap(one))(X0, jnp.array(T), jnp.array(ok), jnp.array(ends)); return np.array(q), np.array(r)
 def vowels(): lag = np.load('results/sync.npz')['lag']; E = [dict(e, lag=float(l)) for e, l in zip(json.load(open('results/film_events.json')), lag)]; return [e for e in E if e['item'] not in ("hə'nɛ", "hə'zɛ", "hə'pɛn", "i'ɑ")]
 if __name__ == '__main__':
     W, y0, g, fr, side = all_shapes(); t = (np.arange(len(W)) + 48) / 30.005; np.savez(f'{DATA}/shapes.npz', W=W, y0=y0, gap=g, front=fr, side=side, t=t); print('median widths', np.median(W, 0).round(2)); E = vowels(); F = np.array([e['F'] for e in E]); F[F[:, 2] > 3200, 2] = np.nan; i = np.array([np.argmin(abs(t - e['t_v'] * .001 + e['lag'])) for e in E]); av = lambda v: np.mean([v[i + d] for d in (-1, 0, 1)], 0)

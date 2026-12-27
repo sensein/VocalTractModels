@@ -1,0 +1,318 @@
+{
+ "muscles": {
+  "GGp": "Genioglossus, posterior",
+  "GGa": "Genioglossus, anterior",
+  "SG": "Styloglossus",
+  "HG": "Hyoglossus",
+  "Vf": "Verticalis, front",
+  "Vb": "Verticalis, back",
+  "Tf": "Transverse, front",
+  "Tb": "Transverse, back",
+  "SLf": "Superior longitudinal, front",
+  "SLb": "Superior longitudinal, back",
+  "IL": "Inferior longitudinal",
+  "MH": "Mylohyoid"
+ },
+ "all sounds of the film": {
+  "frames": 90,
+  "distance_mm": [
+   0.4,
+   1.24
+  ],
+  "median_per_frame_mm": [
+   0.43,
+   0.67
+  ],
+  "tip_mm": [
+   0.05,
+   0.15
+  ],
+  "smallest_element_over_rest": [
+   0.83,
+   0.91,
+   1.11
+  ],
+  "highest_activation_percent": [
+   16,
+   29,
+   40
+  ],
+  "area_film_sd_percent": 6.7,
+  "area_film_range_cm2": [
+   21.4,
+   23.5,
+   27.1
+  ],
+  "area_model_sd_percent": 7.8,
+  "area_correlation": 0.88
+ },
+ "activation by sound, percent": {
+  "p": {
+   "n": 7,
+   "mm": 0.41,
+   "Vf": 13,
+   "SLb": 11,
+   "SLf": 6,
+   "HG": 5,
+   "Vb": 5,
+   "IL": 4
+  },
+  "ɛ": {
+   "n": 13,
+   "mm": 0.35,
+   "SLf": 5,
+   "SLb": 4
+  },
+  "t": {
+   "n": 19,
+   "mm": 0.39,
+   "Vf": 16,
+   "Tf": 15,
+   "SLb": 14,
+   "SG": 8,
+   "Vb": 8,
+   "GGp": 4
+  },
+  "k": {
+   "n": 8,
+   "mm": 0.4,
+   "Tb": 7,
+   "GGp": 7,
+   "SLf": 5,
+   "SG": 4,
+   "Vf": 3
+  },
+  "ɑ": {
+   "n": 11,
+   "mm": 0.41,
+   "Vf": 12,
+   "HG": 12,
+   "SLb": 12,
+   "SLf": 10,
+   "IL": 6,
+   "GGa": 3
+  },
+  "d": {
+   "n": 7,
+   "mm": 0.41,
+   "Tf": 13,
+   "SLb": 12,
+   "GGp": 11,
+   "Vf": 9,
+   "SG": 5,
+   "Tb": 3
+  },
+  "n": {
+   "n": 7,
+   "mm": 0.57,
+   "SLb": 17,
+   "GGp": 11,
+   "Tf": 10,
+   "Vf": 10,
+   "Vb": 5,
+   "Tb": 5
+  },
+  "s": {
+   "n": 4,
+   "mm": 0.71,
+   "Vb": 26,
+   "Vf": 18,
+   "SG": 15,
+   "Tf": 15,
+   "SLb": 12,
+   "SLf": 5
+  },
+  "z": {
+   "n": 3,
+   "mm": 0.41,
+   "Vf": 13,
+   "SLb": 11,
+   "Tf": 9,
+   "SG": 6,
+   "GGp": 6,
+   "Vb": 5
+  },
+  "i": {
+   "n": 3,
+   "mm": 0.6,
+   "GGp": 33,
+   "Tb": 18,
+   "MH": 17,
+   "SLb": 9,
+   "SLf": 8,
+   "SG": 4
+  },
+  "ɪ": {
+   "n": 1,
+   "mm": 0.26
+  },
+  "æ": {
+   "n": 1,
+   "mm": 0.3,
+   "SLf": 8,
+   "SLb": 5
+  },
+  "ʊ": {
+   "n": 1,
+   "mm": 0.32,
+   "SLf": 10,
+   "Vf": 9,
+   "IL": 8,
+   "SLb": 7,
+   "Tb": 4
+  },
+  "u": {
+   "n": 1,
+   "mm": 1.24,
+   "GGp": 34,
+   "Tb": 18,
+   "SLf": 15,
+   "HG": 15,
+   "SLb": 12,
+   "SG": 12
+  },
+  "g": {
+   "n": 3,
+   "mm": 0.59,
+   "GGp": 18,
+   "Tb": 10,
+   "MH": 9,
+   "SLf": 6,
+   "SG": 5
+  },
+  "b": {
+   "n": 1,
+   "mm": 0.66,
+   "Vf": 30,
+   "Tf": 24,
+   "SLb": 15,
+   "SG": 12,
+   "Vb": 9,
+   "SLf": 4
+  }
+ },
+ "vowels against recorded muscle activity": {
+  "percent": {
+   "GGp": {
+    "i": 33,
+    "ɪ": 0,
+    "ɛ": 1,
+    "æ": 0,
+    "ɑ": 0,
+    "ʊ": 0,
+    "u": 34
+   },
+   "GGa": {
+    "i": 0,
+    "ɪ": 0,
+    "ɛ": 0,
+    "æ": 0,
+    "ɑ": 3,
+    "ʊ": 1,
+    "u": 0
+   },
+   "SG": {
+    "i": 4,
+    "ɪ": 0,
+    "ɛ": 2,
+    "æ": 0,
+    "ɑ": 2,
+    "ʊ": 0,
+    "u": 12
+   },
+   "HG": {
+    "i": 4,
+    "ɪ": 0,
+    "ɛ": 0,
+    "æ": 1,
+    "ɑ": 12,
+    "ʊ": 1,
+    "u": 15
+   },
+   "SLf": {
+    "i": 8,
+    "ɪ": 2,
+    "ɛ": 5,
+    "æ": 8,
+    "ɑ": 10,
+    "ʊ": 10,
+    "u": 15
+   },
+   "SLb": {
+    "i": 9,
+    "ɪ": 0,
+    "ɛ": 4,
+    "æ": 5,
+    "ɑ": 12,
+    "ʊ": 7,
+    "u": 12
+   },
+   "MH": {
+    "i": 17,
+    "ɪ": 0,
+    "ɛ": 1,
+    "æ": 0,
+    "ɑ": 1,
+    "ʊ": 0,
+    "u": 3
+   }
+  },
+  "source": "Alfonso, Honda, and Baer (1983), ICPhS, /əpVp/, described in words; Waltl and Hoole (2008), five German speakers: GGp and GGa high front, HG low and back, SG high back",
+  "agrees": {
+   "GGp higher in /i u/ than in /æ ɑ/": true,
+   "GGa higher in front than in back vowels": false,
+   "SG highest in high back vowels": true,
+   "HG higher in low and back than in front vowels": true,
+   "HG highest in /ɑ/": false,
+   "SG higher in /u ɑ/ than in front vowels": true,
+   "MH higher in front than in back vowels": true
+  }
+ },
+ "uncertainty of each activation, percent (0.5 mm error of the contour, 15 when nothing is known)": {
+  "GGp": 5,
+  "GGa": 7,
+  "SG": 7,
+  "HG": 7,
+  "Vf": 9,
+  "Vb": 8,
+  "Tf": 12,
+  "Tb": 6,
+  "SLf": 11,
+  "SLb": 13,
+  "IL": 8,
+  "MH": 14
+ },
+ "sentences, every frame": {
+  "frames": 243,
+  "distance_mm": [
+   0.45,
+   1.38
+  ],
+  "median_per_frame_mm": [
+   0.48,
+   0.86
+  ],
+  "tip_mm": [
+   0.06,
+   0.16
+  ],
+  "smallest_element_over_rest": [
+   0.81,
+   0.92,
+   1.12
+  ],
+  "highest_activation_percent": [
+   14,
+   28,
+   54
+  ],
+  "area_film_sd_percent": 6.0,
+  "area_film_range_cm2": [
+   21.9,
+   24.2,
+   26.9
+  ],
+  "area_model_sd_percent": 7.6,
+  "area_correlation": 0.88
+ }
+}

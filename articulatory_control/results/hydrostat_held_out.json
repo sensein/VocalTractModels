@@ -1,0 +1,30 @@
+{
+ "root": {
+  "mesh": [
+   2.15,
+   4.74
+  ],
+  "linear_prediction_from_other_words": [
+   0.74,
+   1.98
+  ],
+  "mean_contour": [
+   3.27,
+   7.25
+  ]
+ },
+ "blade and tip": {
+  "mesh": [
+   2.84,
+   6.8
+  ],
+  "linear_prediction_from_other_words": [
+   1.27,
+   4.21
+  ],
+  "mean_contour": [
+   5.14,
+   11.01
+  ]
+ }
+}

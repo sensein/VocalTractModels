@@ -18,16 +18,16 @@ Everything under Results was run here on December 26, 2026. Values from papers a
 | Question | Result |
 |---|---|
 | Closure voicing against Westbury and Keating (1986) | 71 ms labial and 49 ms velar (read: about 60 ms, and 30% shorter); about 2 ms with rigid walls (read: under 10) |
-| Do traced shapes predict the sound? 27 vowels, constants from one half, tested on the other | Traced outline alone: median error F1 4.1%, F2 3.1%, F3 7.5% (before the tongue root and the lips were traced again: 4.6, 5.2, and 6.6%). Nearest shape the model can make: about 4%, 4 to 5%, and 8 to 9% |
-| Items, DIVA learning, taught posture and sound | rms 0.05 to 0.07 cm for the jaw and the height of the lips, 0.10 cm for lip protrusion, 0.10 to 0.17 cm for the tongue and its tip; formants within 4 to 6%, feedforward alone |
-| Items, taught sound only | Formants within 4 to 5%; posture off by 0.12 to 0.64 cm, most at the tongue tip |
+| Do traced shapes predict the sound? 27 vowels, constants from one half, tested on the other | Traced outline alone: median error F1 2.7%, F2 3.8%, F3 8.6% (with the outline of December 26: 4.1, 3.1, and 7.5%) |
+| Items, DIVA learning, taught posture and sound | rms 0.05 to 0.07 cm for the jaw and the height of the lips, 0.11 cm for lip protrusion, 0.11 to 0.15 cm for the tongue and its tip; formants within 4 to 9%, feedforward alone |
+| Items, taught sound only | Formants within 3 to 7%; posture off by 0.10 to 0.65 cm, most at the tongue tip |
 | Sentences, trial-by-trial DIVA learning | Failed. Several closures were missed and F1 was off by 12 to 22%, because feedback arrives after the segment it concerns has ended |
-| Sentences, whole path optimized through the model | All closures made. F1 and F2 within 1.4 to 2.0%, F3 within 7 to 12%; jaw and lips within 0.03 to 0.12 cm, tongue body within 0.14 to 0.22 cm, tongue tip within 0.07 to 0.27 cm. Lip protrusion is now held to the film as well |
+| Sentences, whole path optimized through the model | All closures made. F1 and F2 within 1.6 to 2.2%, F3 within 5 to 11%; jaw and lips within 0.02 to 0.14 cm, tongue body within 0.07 to 0.09 cm, tongue tip within 0.05 to 0.15 cm. The model's tongue surface is 0.9 and 1.1 mm from the traced one at the median (2.3 mm before the tongue was traced again) and keeps 80 and 67% of its fast movement (42 and 28%) |
 
 ### Outline of the vocal tract
-Each frame is first combined with its neighbors along their optical flow, with poor frames given less weight. Shadows of the skull and the jaw are estimated as two layers over the film and subtracted. What is left shows the tongue surface through the teeth, tip included. On 12 frames that an AI system marked beforehand, the outline lies 0.5 to 0.8 mm from the marks at the median, for every structure marked (`docs/film.md`).
+Each frame is first combined with its neighbors along their optical flow, with poor frames given less weight. The tongue is the exception and is traced on single frames. Shadows of the skull and the jaw are estimated as two layers over the film and subtracted. What is left shows the tongue surface through the teeth, tip included. On 12 frames that an AI system marked beforehand, the outline lies 0.5 to 0.8 mm from the marks at the median, for every structure marked (`docs/film.md`).
 
-- **Tongue.** Traced from the vallecula to the tip in every frame; 87% of the outline has a visible edge. Below the jaw the earlier trace was 2.3 mm off at the median and over 9 mm in one tenth of the points: it stopped too high in high front vowels, /u/, /k/, and /g/, and followed the epiglottis in low back vowels. The new one is within 0.8 mm (30 frames marked by an AI system). The epiglottis has its own trace. During closures heard in the sound the trace is required to touch the palate.
+- **Tongue.** One free contour on single frames, from the vallecula over the blade to a tip with a corner, and down the underside toward the mental spine, where the genioglossus starts. On 40 closures that the trace did not learn from, it lies 0.35 mm from the marks at the median and 1.1 mm for nine tenths (1.6 and 4.7 mm for the first public trace, which smoothed fast movements and drew the blade too domed). Below the jaw it is within 0.8 mm. The epiglottis has its own trace. Details, a count of how many control points the contour needs, and a tongue that deforms are in `docs/tongue.md`.
 - **Lips.** Traced a second time with thresholds set by local contrast, continuity between frames, and an uncertainty for each point. The first trace cut off the thin, dim front of the upper lip, which lies in the glare at the edge of the x-ray beam: 1.1 mm too short at the median and 3 to 5 mm in rounded sounds. On frames kept out of the tuning the front of either lip is now within 0.2 mm at the median, and nine in ten frames are within 0.7 mm. The same method did not improve the other structures (`docs/film.md`).
 - **Velum.** Traced as a shape that can rise, bend, and shorten. Its rear edge had been drawn 3.5 mm too far back, and is now within 0.5 mm of the marks. The port reads 0 in nearly every stop and fricative and 0.2 to 0.6 cm in /n/, so open and shut no longer overlap. One opening command per /n/, through a velum with a natural frequency of 30 rad/s, follows the opening to within 0.02 to 0.05 cm2 in the sentences. Opening starts 0.04 to 0.3 s before the tongue closure. In hə'nɛ the velum is open from before the word, and one command follows it less well (0.13 cm2). The upper surface of the velum is not visible in any frame.
 - **Rear pharyngeal wall.** Follows the spine, which moves up to 3 mm against the upper jaw. What is left over is 0.2 mm.
@@ -45,13 +45,17 @@ Each frame is first combined with its neighbors along their optical flow, with p
 ### Muscles
 Ten muscles can move the jaw and tongue in place of position commands (`docs/muscles.md`).
 
-- They follow the film closely, which ten muscles for five coordinates would be expected to do. No muscle recordings entered the fit, and two of four published patterns come out of it: the posterior genioglossus is most active in high front vowels, and the hyoglossus in low back ones. The styloglossus and anterior genioglossus do not match (published: high back and high front vowels; here: /ɑ/).
+- They follow the film closely, which ten muscles for five coordinates would be expected to do. No muscle recordings entered the fit, and two of four published patterns come out of it: the posterior genioglossus is most active in high front vowels, and the hyoglossus in low back ones. The styloglossus and anterior genioglossus do not match (published: high back and high front vowels; here: /ɑ/). In the tongue that deforms (below) the styloglossus does.
 - The film fixes the pattern of tongue muscle activity across items (r = 0.89 to 0.99 between solutions) but not its overall level. Stiffness depends on that level, so it needs a load experiment.
 - One constant set of activations per phoneme follows the film to within 0.3 to 0.5 mm, and constant position targets do nearly as well (0.4 to 0.7 mm). Planning the path moment by moment is not needed to explain the film.
 - **Controllers with muscles.** Seven facial muscles were added for closing, protruding, and spreading the lips, and all four control laws can now command activations. DIVA learns the 26 film items as closely (0.5 to 1.2 mm at the median per articulator) and about as fast as with position commands.
 - Responses to a shifted F1 are nearly the same for both kinds of command (21 and 23% of the shift, 10 ms apart). A pull on the jaw tells them apart: tensing opposing muscles cuts the movement by 45% before feedback can act, at eight times the effort.
 - State feedback with an auditory delay of 100 ms starts to ring at 10 Hz when it acts through muscles at the same gain.
 - The peripheral orbicularis oris follows the film's lip protrusion: 40% in /u/, 23% in /ʊ/, and under 3% in /æ/ and /ɛ/. In /æ/ and most /ɛ/ the traced lips are up to 2.6 mm farther back than the model can move them, so the model keeps them about 1 mm too far forward. Lip spreading cannot be recovered: the film is a side view, and 3 mm of spreading changes the formants of front vowels by at most 1.5%.
+
+- **A tongue that deforms.** A finite element mesh of the midsagittal plane, after Perrier, Payan, Zandipour, and Perkell (2003), with a width that keeps the volume constant (`docs/tongue.md`). It follows 90 sounds and all frames of the sentences to 0.4 to 0.5 mm at the median, with at most 16% of a muscle in a typical frame. The flat blade and raised tip of /t/ come out of its mechanics. Three of four recorded patterns come out as well (posterior genioglossus, hyoglossus in part, styloglossus), and the anterior genioglossus does not. When a part of the contour is kept out, the mesh predicts it worse than a statistical guess from other words.
+- With one command per phoneme this tongue is closer to the film than the rigid one, but it does not repair the sentences either.
+- **Soft palate, hyoid, larynx, and pharynx.** Eleven muscles follow the film. The film says nothing about the pharyngeal constrictors, because 99% of the traced wall's movement is movement of the neck.
 
 ### Synthetic sound
 Mean difference from the recording in 36 mel bands (dB). Settings were chosen on 8 items.
@@ -66,7 +70,19 @@ Mean difference from the recording in 36 mel bands (dB). Settings were chosen on
 These values rose by 0.1 to 0.4 dB when the sound events were marked again and the model refitted, and the settings were not chosen again. Before the first retracing the three newer versions were at 7.0, 6.5, and 7.1 on the items.
 
 ### From items to sentences
-Postures measured in the items, compared with the same phonemes in the sentences: correlations of 0.60 to 0.84 in vowels and 0.53 to 0.68 in consonants. The jaw's range in vowels is about half that of the items. Paths built only from item postures and articulator dynamics correlate 0.3 to 0.8 with the film. Targets learned from isolated items carry over in part, and connected speech needs reduced targets.
+One command per phoneme, 17 muscle activations or nine positions, was learned from the single items and then used for the two sentences without refitting (`film/shared_targets.py`; predictions T1 to T6 were written first).
+
+| Mean error over eight articulators, mm | Muscles | Positions | Still tongue |
+|---|---|---|---|
+| Items used for learning (own command for each item: 1.0, 1.1) | 1.5 | 1.5 | 2.8 |
+| Items left out of the learning | 1.7 | 1.7 | 2.9 |
+| Sentence 1 | 2.9 | 2.8 | 3.6 |
+| Sentence 2 | 3.7 | 3.8 | 4.0 |
+
+- The commands carry over to words they were not learned from, but hardly to the sentences. All but 2 of 21 closures are still made. Muscles and positions do equally well.
+- New commands fitted to the sentences remove 63 to 70% of the extra error, and new timing 8 to 22%. The commands themselves are what does not carry over.
+- Prediction T4 failed: the commands do not open the jaw too far or move the tongue too far in the vowels of the sentences. The tongue moves less than in the film. The place of /k/ is 3 to 6 mm too far back.
+- Some phonemes occur in no item: 13% of the time of sentence 1 and 28% of sentence 2. A further 10% of sentence 2 is /l/ and /ɚ/, which the model cannot represent.
 
 ### Perturbations
 - **Unexpected F1 shift (+25%).** DIVA compensates 23% after 0.9 s, starting at 165 ms. State feedback control reaches 3% at most, starting at 115 ms. Task dynamics and articulatory targets do not respond. The size depends on the gains.
@@ -90,9 +106,15 @@ At closure onset no visible articulator depended on the vowel (slopes -0.04 to 0
 - The vocal fold rules follow Titze and Story (2002) as recalled, not checked against the paper. Tissue constants are from Alzamendi et al. (2022). Tissue stiffness was halved and length raised to 1.8 cm to reach this talker's F0, so those values are not measurements.
 - Recovery was tested with the model that generated the data. Real people may differ in ways the model lacks.
 - Gains of the state-based schemes and the tactile gain were adjusted after the first runs of the load experiment. `PREDICTIONS.md` was written before and not changed.
-- The tongue muscles act on a rigid tongue body, and forces and stiffness are assumed, for the face as well. The sentences have not been run with muscle commands.
+- In the control loop the tongue is still a rigid body with a learned surface, and forces and stiffness are assumed, for the face as well. The deformable tongue (`docs/tongue.md`) runs beside it and does not yet produce sound.
 
 ## Future work
+**/l/ and /r/.** Air passes the sides of the tongue in /l/, and the sides brace against the teeth in /r/. A side view does not show either, and the tract model has only a nasal side branch. The film has three /l/ (52.86, 54.10, and 54.60 s) and one /ɚ/ (53.36 s), all in sentence 2. They count as sounds that the model cannot represent, not as errors. A third dimension or an oral side branch is needed.
+
+**Sibilants and affricates.** The film has eight sibilants (/s/ at 48.07 and 48.57 s, /z/ at 50.48 and 55.41 s, and /ʃ/ at 54.87 s in the sentences, and three in the items) and no affricate. They need the play between glottal opening, pressure behind the constriction, and airflow, with the teeth as an obstacle and a groove in the tongue, none of which the model has. Whether the band of the film's sound reaches the frequencies that tell sibilants apart has to be checked first.
+
+**A trilled /r/.** The film has none. If the controller and the tongue's mechanics are right, a trill should follow from a raised, relaxed tip in the airflow. This would be a prediction, and the last check.
+
 **Tissue thickness from x-ray density.** The outlines use only edges, but the brightness of the film also holds information about depth. The logarithm of the transmitted intensity is roughly the sum of attenuation times path length along the beam. After the layers of the skull and jaw are removed, what remains may therefore estimate the relative side-to-side thickness of the velum and tongue, and the width of the airway. This has not been tried.
 
 - *Use:* the area function now assumes the width of the airway. A measured relative width would replace part of that assumption, and could give the velar opening a second dimension. A tongue that keeps its volume must widen when it shortens, so a change in thickness would also test the muscle fits, which now fix the pattern of activation and not its level.
@@ -102,10 +124,11 @@ At closure onset no visible articulator depended on the vowel (slopes -0.04 to 0
 ## Run
 Python 3.12 and `pip install -r requirements.txt`. The film is not in this repository. Film scripts read the folder named by `FILM_DATA` (default `data/film`), which needs `I.npy` (gray frames, 0 to 1) and `a.wav` (sound, mono), both made from the film with ffmpeg. The film and its annotations are the Hugging Face dataset `satrajit/ken-stevens-xray-film`, public; everything else in that folder is written by the scripts.
 
-1. Tracing: `film/track_rigid.py`, `film/track_soft.py`, `film/track_body.py`, `film/track_velum.py`, `film/track_lower_lip.py`, `film/steady.py`, `film/layers.py`, `film/track_airway.py`, `film/track_tongue.py`, `film/track_lip_outline.py picture`, then `trace` and `check`, `film/track_velum_shape.py rows`, `film/track_rear.py jawless`, then `hyoid`, `trace`, and `check`; `film/outline.py` joins them, `film/compare_marks.py` measures the distance to the marks in `film/marks/`, `film/overlay.py OUT.mp4` draws them on the film, and `film/export_dataset.py FOLDER` writes the annotation files
+1. Tracing: `film/track_rigid.py`, `film/track_soft.py`, `film/track_body.py`, `film/track_velum.py`, `film/track_lower_lip.py`, `film/steady.py`, `film/layers.py`, `film/track_airway.py`, `film/track_tongue.py`, `film/track_lip_outline.py picture`, then `trace` and `check`, `film/track_velum_shape.py rows`, `film/track_rear.py jawless`, then `hyoid`, `trace`, and `check`, `film/free_contour.py air`, `learn`, `trace all held`, `film/check_free.py held`, `film/underside.py`; `film/outline.py` joins them, `film/compare_marks.py` measures the distance to the marks in `film/marks/`, `film/overlay.py OUT.mp4` draws them on the film, and `film/export_dataset.py FOLDER` writes the annotation files
 2. Timing and checks: `film/events.py`, `film/mark_events.py FOLDER` (sound events, rerun after a change of rule in `film/landmark_rules.py`), `film/sync.py`, `film/formants_from_film.py`, `film/traced_shapes.py`, `film/scale_check.py`, `film/formant_check.py`, `film/pharynx_lips.py`, `film/velum_fit.py`, `film/coarticulation.py`
 3. Model without the film: `control/forward.py`, `experiments/validate.py`, `experiments/perturb.py E12|E34`, `experiments/aero_exp.py`, `experiments/voice_variation.py`, `experiments/closure_rule.py`, `pytest tests`
 4. Fits: `film/fit_controller.py film|audio`, `film/fit_sentences.py`, `film/optimize.py 0|1 film`, `film/optimize_items.py 0|1|2 3`
 5. Voice and sound: `film/voice_fit.py`, `film/tune_sound.py`, `film/eval_sound.py 0 1`, `film/transfer.py`, `film/render.py OUT.mp4`, `film/figure2.py OUT.png`
 6. Muscles: `film/muscle_fit.py fit|redundancy|steps`, `film/figure_muscles.py OUT.png`; in the loop: `control/forward.py spread`, `experiments/muscle_control.py film 0|1|2|3 4`, then `join`, `shift`, `adapt`, `load`, and `spread`, `experiments/figure_muscle_control.py OUT.png`
-7. Talkers: `people/check.py`, `people/recover.py`, `people/public_data.py` (needs `data/public/byTrial_4_23_21.csv` from [blab-lab/postMan](https://github.com/blab-lab/postMan)), `people/session.py FOLDER`
+7. Tongue shape and targets: `film/tongue_shape.py`, `film/spline_tongue.py`, `film/shared_targets.py learn|sentence|report`, `film/fit_hydrostat.py OUT.npz PART PARTS [every]`, `film/hydrostat_report.py`, `film/held_out_part.py`, `film/tongue_net.py sample|train`, `film/shared_tongue.py learn|sentence|report`, `film/fit_neck.py`
+8. Talkers: `people/check.py`, `people/recover.py`, `people/public_data.py` (needs `data/public/byTrial_4_23_21.csv` from [blab-lab/postMan](https://github.com/blab-lab/postMan)), `people/session.py FOLDER`

@@ -11,8 +11,9 @@ Ui = median_filter(R['Uinc'][S0:S0 + N], (3, 1)); TH = np.radians(median_filter(
 def raw(P, k): d = np.asarray(P, float) - REF; c, q = np.cos(TH[k]), np.sin(TH[k]); return np.c_[c * d[:, 0] - q * d[:, 1], q * d[:, 0] + c * d[:, 1]] + Ui[k]
 # mandible outline read once from the reference frame (100) and moved rigidly with the tracked jaw
 JAW = np.array([(312, 90), (322, 88), (320, 100), (313, 116), (307, 131), (304, 150), (303, 165), (305, 184), (301, 198), (290, 203), (270, 201), (250, 196), (235, 188), (220, 178), (205, 167), (190, 156), (172, 148)], float)
-def jaw(f):
-    a0, b0 = R['Linc'][100], R['menton'][100]; a, b = R['Linc'][f], R['menton'][f]; an = np.arctan2(*(b - a)[::-1]) - np.arctan2(*(b0 - a0)[::-1]); c, q = np.cos(an), np.sin(an); d = JAW - a0; return np.c_[c * d[:, 0] - q * d[:, 1], q * d[:, 0] + c * d[:, 1]] + a
+from film.jaw_exact import mat
+JP = np.load(f'{DATA}/jaw_exact.npz')['p']; _h = lambda k: np.vstack([mat(JP[k], None)[:2], [0, 0, 1]]); _c, _s = np.cos(TH[52]), np.sin(TH[52]); _d = JAW - Ui[52]; J0 = np.c_[_c * _d[:, 0] + _s * _d[:, 1], -_s * _d[:, 0] + _c * _d[:, 1]] + REF
+def jaw(k): return ((_h(k) @ np.linalg.inv(_h(52))) @ np.c_[J0, np.ones(len(J0))].T).T[:, :2]      # one drawn shape, moved with the jaw's position in each single frame; head-aligned pixels like the other parts
 def timeline():
     """Labels on the picture's clock and the sound delay at each picture time."""
     from film.sentences import SEG, EV, LAG_S; from film.fit_sentences import LAGS; lab, ev, hid, K = [], [], [], []
@@ -28,7 +29,7 @@ def timeline():
         if n[-1] in 'tn' and (cvc or len(n) == 5): hid.append((e['clo2'] * .001 - l, e['burst2'] * .001 - l) if 'clo2' in e else (e['nc'] * .001 - l, b))
         lab.append((a - .12, end, e['item'])); K += [(a - .15, l), (end + .1, l)]
     for i, l in ((0, LAGS[0]), (1, LAGS[1])):
-        K += [(SEG[i][0][1] - l - .15, l), (SEG[i][-1][2] - l + .1, l)]
+        K += [(SEG[i][0][1] - l - .15, float(l.at(SEG[i][0][1]))), (SEG[i][0][1] - l, float(l.at(SEG[i][0][1]))), (SEG[i][-1][2] - l, float(l.at(SEG[i][-1][2]))), (SEG[i][-1][2] - l + .1, float(l.at(SEG[i][-1][2])))]
         for p, a, b in SEG[i]:
             lab.append((a - l, b - l, p.replace('+', '')) if not p.endswith('+') else (a - l, b - l, ''))
             if p.endswith('+'): ev.append((a - l, 'burst'))
@@ -61,7 +62,7 @@ def frame(I, SP, f):
     """One composed frame for film frame f (0-based)."""
     t = f / FPS; im = cv2.cvtColor(cv2.resize((np.clip(clear(I, f), 0, 1) * 255).astype('u1'), (W, H), interpolation=cv2.INTER_CUBIC), cv2.COLOR_GRAY2BGR); im = cv2.cvtColor(cv2.addWeighted(CL.apply(im[..., 0]), .6, im[..., 0], .4, 0), cv2.COLOR_GRAY2BGR); k = f - S0; ok = 0 <= k < N; note = {}
     if ok:
-        z = lambda P: (np.asarray(P) + .5) * Z; dashed(im, z(jaw(f)), COL['Jaw'], 2, R['cc'][f] > .9)
+        z = lambda P: (np.asarray(P) + .5) * Z; dashed(im, z(raw(jaw(k), k)), COL['Jaw'], 2, R['cc'][f] > .9)
         for nm, P, seen in OUT.parts(k):
             P = raw(P, k); v = np.broadcast_to(np.asarray(seen, bool), (len(P),)) if np.ndim(seen) else np.full(len(P), bool(seen)); th = 3 if nm in ('Tongue surface', 'Lips and chin') else 2; i = 0
             while i < len(P) - 1:                                   # runs of seen and inferred points
