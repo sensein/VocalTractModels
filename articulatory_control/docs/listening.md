@@ -91,6 +91,7 @@ Recognizers only scored the speech; none of them produced any of it. No weights 
 - wav2vec2-lv-60-espeak-cv-ft by Facebook AI ([model](https://huggingface.co/facebook/wav2vec2-lv-60-espeak-cv-ft)), license Apache 2.0. Sounds, second recognizer.
 - PocketSphinx 5.1.1 with its US English model ([package](https://pypi.org/project/pocketsphinx/)). First word counts and the exchange of parts.
 - SPARC, Speech Articulatory Coding ([paper](https://arxiv.org/abs/2406.12998), [weights](https://huggingface.co/cheoljun95/Speech-Articulatory-Coding)), English model, license MIT. Movement to sound: this one does produce speech.
+- Kokoro 82M ([model](https://huggingface.co/hexgrad/Kokoro-82M)), license Apache 2.0. A natural voice whose sound lengths are compared with the model's ([timing.md](timing.md)).
 - VTsynth, S. Maeda's simulation as built by S. Ghosh, in `vtsynth/` of this repository. Comparison synthesizer.
 - flite and its voice rms ([project](http://www.festvox.org/flite/)). Reference voice for the exchange of parts only.
 

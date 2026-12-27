@@ -1,6 +1,6 @@
 # Timing chosen by the controller
 
-Unfinished: with this timing the sounds are harder for the recognizers, the cause is being looked for, and nobody has listened to the result.
+State on December 27, 2026: the controller chooses its own timing, but the rule table is still closer to natural lengths and easier for the recognizers. No person has judged the result by ear yet.
 
 `control/choose_time.py` plans the commands of a sentence and the length of every sound together. No sound has a length written in, and all start out at 100 ms. The plan makes one cost small:
 
@@ -58,7 +58,18 @@ Sound errors on the 16 practice sentences (pasketti, adult): rule table 16% and 
 
 The voice's own lengths were tried too, on the older planner's movements and scaled to the controller's length for each sentence: 26% and 40%. The rule table at about the same overall pace gives 12% to 18% and 32% to 35%. So natural lengths alone do not make this model clearer. In natural speech weak syllables pass in 50 to 100 ms, and the model's movements do not reach their targets in that time. The movements between sounds have to improve along with the lengths.
 
-With the new weights the controller speaks at 5.3 syllables per second, as the voice does once its pause is left out. Sound errors are 28% and 49%, and CrisperWhisper finds 25 of 53 content words (rule table: 44, 41, and 38 at its three paces). The controller's timing makes the model harder to understand for the recognizers.
+With the new weights the controller speaks at 5.3 syllables per second, slightly faster than the voice (4.9 without its pauses). Sound errors are 28% and 49%, and CrisperWhisper finds 25 of 53 content words (rule table: 44, 41, and 38 at its three paces). The controller's timing makes the model harder to understand for the recognizers.
+
+Sixteen practice sentences, all versions:
+
+| Timing | Seconds per sentence | Sound errors (pasketti, adult) | Content words found by CrisperWhisper, of 53 |
+|---|---|---|---|
+| Rule table, first pace | 2.2 | 16%, 31% | 44 |
+| Rule table, 20% faster | 1.8 | 12%, 32% | 41 |
+| Rule table, 36% faster | 1.4 | 18%, 35% | 38 |
+| Natural voice's lengths, older movements | 1.6 | 26%, 40% | 29 |
+| Controller, new weights | 1.2 | 28%, 49% | 25 |
+| Controller, new weights, time cost 18 instead of 40 | 1.7 | 30%, 43% | 34 |
 
 ## Movements
 
