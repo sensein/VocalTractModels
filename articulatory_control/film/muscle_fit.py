@@ -29,7 +29,7 @@ if __name__ == '__main__':
     D = data(); I, S = D[:26], D[26:]; mode = sys.argv[1]
     if mode == 'fit':
         out = {}; A, Q = solve(I); As, Qs = solve(S); r, rs = rms(I, Q), rms(S, Qs); print('items rms cm', np.median(r, 0).round(3), 'sentences', rs.round(3).tolist()); V = by_vowel(I, A); print('activation in vowels (%)'); print('   ', ' '.join('%4s' % s for s in M.SH)); [print(v, ' ', ' '.join('%4.0f' % (100 * x) for x in a)) for v, a in V.items()]
-        C = {}; [C.setdefault(d['C'], []).append(a[d['c'][0]:d['c'][1]].mean(0)) for d, a in zip(I, A)]; print('in closures'); [print(c, ' ', ' '.join('%4.0f' % (100 * x) for x in np.mean(a, 0))) for c, a in C.items()]
+        C = {}; [C.setdefault(d['C'], []).append(a[d['c'][0]:min(d['c'][1], d['end'])].mean(0)) for d, a in zip(I, A) if min(d['c'][1], d['end']) - d['c'][0] >= 8]          # only the part of a closure that the fit follows, at least 40 ms; print('in closures'); [print(c, ' ', ' '.join('%4.0f' % (100 * x) for x in np.mean(a, 0))) for c, a in C.items()]
         pickle.dump(dict(items=I, A=A, Q=Q, sent=S, As=As, Qs=Qs), open(f'{DATA}/muscles.pkl', 'wb')); json.dump(dict(items_rms=np.median(r, 0).tolist(), sentences_rms=rs.tolist(), muscles=M.SH, vowels={v: a.tolist() for v, a in V.items()}, closures={c: np.mean(a, 0).tolist() for c, a in C.items()}), open('results/muscles.json', 'w'), indent=1, ensure_ascii=False)
     if mode == 'redundancy':
         """Same movement from other starting points and with a preference for co-contraction; then the same push on the jaw and tongue."""
