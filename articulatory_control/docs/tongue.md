@@ -100,29 +100,33 @@ A listener found that the sound described above does not sound like the sentence
 - *Nearest sound*: how often a segment of the model is closest, among all segments of the film's two sentences, to one of the same phoneme.
 - *Level* below and above 3.5 kHz per segment, against the film's.
 
-| | intelligibility measure, sentences 1 and 2 | nearest sound right, vowels and consonants | tongue, mm |
-|---|---|---|---|
-| film rebuilt from pulses, noise, and a filter | .83 .83 | 100% 100% | |
-| before, fitted to the picture | .27 .26 | 36% 24% | 1.6 2.1 |
-| before, target regions | .19 .23 | 32% 14% | 3.6 3.7 |
-| **now, fitted to picture and sound** | **.47 .50** | **72% 36%** | **1.6 1.7** |
-| now, fitted to the sound alone | .49 .51 | 88% 33% | 2.9 3.0 |
-| now, fitted to the picture alone | .42 .37 | 40% 29% | 1.6 2.1 |
-| now, target regions | .32 .35 | 32% 29% | 3.6 3.7 |
-| now, earlier rigid tongue | .45 .46 | 80% 33% | |
+| | uses of the sentences' own sound | intelligibility measure, sentences 1 and 2 | nearest sound right, vowels and consonants | tongue, mm |
+|---|---|---|---|---|
+| film rebuilt from pulses, noise, and a filter | everything | .83 .83 | 100% 100% | |
+| before, fitted to the picture | pitch, pressure | .27 .26 | 36% 24% | 1.6 2.1 |
+| before, target regions | pitch, pressure | .19 .23 | 32% 14% | 3.6 3.7 |
+| **now, fitted to the picture alone** | timing, pitch, pressure | **.45 .45** | **60% 40%** | **1.1 1.2** |
+| now, the same with one command per sound | timing, pitch, pressure | .43 .40 | 40% 29% | 1.6 2.1 |
+| now, target regions from the single words | timing, pitch, pressure | .35 .36 | 32% 33% | 3.6 3.7 |
+| now, fitted to picture and sound | also the spectrum | .50 .51 | 80% 38% | 1.7 1.6 |
+| now, fitted to the sound alone | also the spectrum | .51 .50 | 84% 38% | 2.9 3.0 |
+| now, earlier rigid tongue | also the formants | .48 .48 | 84% 38% | |
+
+**What each version shows.** The versions that use the sentences' spectrum show what this vocal tract can do, not what a controller predicts. The version from the picture alone is the fairer test of the tract model. It still takes from the sound when consonants close and open, when the voice is on, the pitch, and the level of the vowels, and one fixed filter for the average spectrum. Only the version with target regions has its tongue commands from other utterances, and it still has the timing, lips, and larynx height of the film.
 
 The film's own sounds find another token of the same phoneme in 39% of cases, so the last columns are not a scale from 0 to 100. The random parts of the source move them by several points from run to run. No person has rated these sounds yet.
 
 What changed:
 - **The sound is computed in time.** The airway is a chain of tubes with yielding walls and a nasal branch, driven by lung pressure through the three-mass vocal folds, which feel the pressure above them. Pressure behind a closure, bursts, and breath after a release follow from this and are not added by rule.
 - **Closures are set by the film's sound.** The contour is good to about 1 mm, which cannot say whether an airway of a few square millimeters is open. So the closing and opening moments of consonants come from the marked events in the sound, the opening speed from Stevens, *Acoustic Phonetics* (1998; values as recalled, not checked against the book), and the area in fricatives is fixed. This holds for every "now" row, the target regions included.
-- **The commands are fitted to the sound too.** They bring the envelope of the spectrum in vowels, glides, /l/, and nasals to the film's, 150 to 3,600 Hz. The tongue stays as close to the film as before.
-- **Assumed, because a side view cannot show it:** passages beside the tongue in /l/ (0.4 cm^2), the width of the lips (one factor per phoneme and sentence, fitted), a space under the tongue in the r of "her" (fitted), an enlarging throat in voiced stops (130 cm^3 per s), and firmer closing of the folds under oral pressure.
+- **A muscle command every 25 to 30 ms** instead of one per sound. From the picture alone, this brings the tongue from 1.6 and 2.1 mm to 1.1 and 1.2 mm, and the sound improves with it: the movement within a sound matters.
+- **In some versions the commands are fitted to the sound too.** They bring the envelope of the spectrum in vowels, glides, /l/, and nasals to the film's, 150 to 3,600 Hz. The tongue then stays within 1.7 mm of the film. A few areas of the speaker (throat, larynx tube, nose) are fitted along with them.
+- **Assumed, because a side view cannot show it:** passages beside the tongue in /l/ (0.4 cm^2), the width of the lips (one factor per phoneme and sentence, fitted), a space under the tongue in the r of "her" (fitted, or about 1 cm^2 in the version from the picture alone), an enlarging throat in voiced stops (130 cm^3 per s), and firmer closing of the folds under oral pressure.
 - **One fixed filter** gives both sentences the film's average spectrum in vowels. It stands for the recording and the voice together.
 
 What it says about control: the fit to the sound alone reaches the sound at least as well, with a tongue 2.9 to 3.0 mm from the film's. So many tongue shapes give nearly the same sound, and the sound does not single out this speaker's. In a DIVA-like controller the auditory target fixes the vowels, and something else has to choose the posture.
 
-What is still off: the vowels lose more than the consonants (film with only the model's vowels put in: .67 and .62; with only its consonants: about .71 and .76). With a perfect envelope this source would reach .78 and .74 for the vowels. /ʌ/, /ɚ/, and the long /u/ are the least exact. The target regions keep their wrong vowels, because the single words do not contain all of the sentences' sounds, and the regions are wide.
+**Where the rest is lost (`film/fault_rank.py`, `film/free_tube.py`).** The film's envelope was put into one stretch of the model's sound at a time, with the model's own source. The middles of the sounds cost more than the 35 ms next to consonants. The most costly were /v/ in "of", the /n/s, "her", and the vowels of "Ken", "soggy", and "on" in the version fitted to picture and sound, and "blood", "her", and "yellow" in the version from the picture alone. After that ranking, /v/, /s/, and the last /z/ were corrected (narrower lips, less low-frequency noise at the teeth, open folds). With the film's envelope everywhere, the model's source reaches .73 and .67. An airway free to take any shape reaches only .52 and .52, so in the version fitted to both, the tongue is no longer the main limit. What is left is in the consonants, in /n/ (the film has 8 dB more near 1 kHz; the model's nose has no sinuses), and in the voice. "Her" is still wrong from the picture alone: its low third formant needs a space under the tongue that the side view does not give. The target regions keep their wrong vowels, because the single words do not contain all of the sentences' sounds, and the regions are wide.
 
 ## Target regions instead of fixed commands (`film/regions.py`, `film/region_check.py`)
 In DIVA the target of a sound is a region in auditory and somatosensory space ([Guenther, 1995](https://doi.org/10.1037/0033-295X.102.3.594)), and the commands depend on the region and on the posture before it. One fixed command per phoneme failing in the sentences does not speak against that. So each phoneme got a region from its tokens in the single items: mean and spread of F1 to F3 (vowels), of the degree and place of the constriction at the front, at the body, and in the pharynx, and for stops and nasals a contact force of 1 to 4 kPa cm, which is assumed because the film does not show it. Commands are the smallest change from the command before that brings the tongue into the region. The weights were set beforehand. The regions hold 250 numbers and the fixed commands 256, for the same 16 phonemes. The regions were measured, not fitted to the contour.

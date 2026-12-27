@@ -9,9 +9,9 @@ from scipy import signal, ndimage
 from .folds import posture, Larynx, RHO_A as RHO, C_A as C
 MU = 1.86e-4; UP = 9; FS = 16000; SRT = UP * FS; NV = 23; STEP = .001          # NV: tube where the nose joins
 NOSE_A = np.array([1.0, 1.6, 3.0, 4.0, 3.5, 2.5, 2.0, 1.8, 1.5, 1.2, .9]); NOSE_L = np.full(11, 1.0)
-SET = dict(rec=1800., fric=5e-8, asp=4.5e-8, zip=.010, bite=2.0, hold=.6, wall=1.2, close=.004, wide=1.0, teeth=1.0, loss=1.0, nose_loss=4.0, wall_m=1.5, wall_r=1600., wall_k=1.5e5, fa=0.)
+SET = dict(rec=1800., fric=5e-8, asp=4.5e-8, zip=.010, bite=2.5, bright=3500., hold=.6, wall=1.2, close=.004, wide=1.0, teeth=1.0, loss=1.0, nose_loss=4.0, wall_m=1.5, wall_r=1600., wall_k=1.5e5, fa=0.)
 @nb.njit(cache=True, error_model='numpy')
-def _run(P, ps, abd, A, L, D, sub, vel, n1, n2, teeth, An, Ln, nv, dt, rec, kf, kg, zp, bite, hold, close, wide, lossf, nloss, wm, wr, wk, y0, out):
+def _run(P, ps, abd, A, L, D, sub, vel, n1, n1h, n2, teeth, An, Ln, nv, dt, rec, kf, kg, zp, bite, hold, close, wide, lossf, nloss, wm, wr, wk, y0, out):
     """P: fold parameters per control step; ps, abd, vel per control step; A, L areas and lengths per control step (sub samples each); n1, n2 unit noise per sample (mouth, glottis)."""
     F, N = A.shape; M = len(An); n = (F - 1) * sub; p = np.zeros(N); u = np.zeros(N + 1); q = np.zeros(M); v = np.zeros(M + 1); uw = np.zeros(N); xw = np.zeros(N); a = np.zeros(N); l = np.zeros(N); qw = np.zeros(M); xq = np.zeros(M); uL = 0.; vL = 0.; U = 0.; us = 0.; w1 = np.sqrt(2 * np.pi * 1500. * RHO * MU / 2)
     d1, d2, db, e1, e2, eb = y0; ks = 1 - np.exp(-2 * np.pi * 300. * dt); Rs, z2 = 8., .6; am0 = 0.; pp = np.zeros(12); sr1 = np.sqrt(np.pi)
@@ -37,7 +37,7 @@ def _run(P, ps, abd, A, L, D, sub, vel, n1, n2, teeth, An, Ln, nv, dt, rec, kf, 
         km = 6
         for k in range(6, N): km = k if a[k] < a[km] else km
         us += ks * (u[km] - us); ac = max(a[km], 1e-4); re2 = 4 * RHO ** 2 * us * us / MU ** 2 / np.pi / ac; vc = abs(us) / ac; nm = kf * vc ** 3 * np.sqrt(ac) * n1[t] * (1 - rec * rec / re2) if re2 > rec * rec and a[km] > close else 0.; kn = min(km + 1, N)
-        if km > nv + 5 and teeth[i] > kn: kn = teeth[i]; nm *= bite          # a jet from the tongue tip hits the teeth, a stronger source than the jet alone
+        if km > nv + 5 and teeth[i] > kn: kn = teeth[i]; nm *= bite * n1h[t] / n1[t] if n1[t] != 0. else 0.          # a jet from the tongue tip hits the teeth, a stronger source than the jet alone, and weak at low frequencies
         for k in range(1, N + 1):
             x = a[k - 1]; y = a[k] if k < N else 0.; xm = max(x, .02); ym = max(y, .02); I = RHO * l[k - 1] / 2 / xm; mn = x
             if k < N: I += RHO * l[k] / 2 / ym; mn = min(x, y)
@@ -72,7 +72,8 @@ def synth(A, L, ps, ct, ga, vel, an=None, ta=.2, lc=.6, dt=.005, par=None, seed=
     if grow is not None: D[:, 3:NV - 4] += ndimage.gaussian_filter1d(np.interp(tf, tc, grow), 2.)[:, None] / (NV - 7)          # walls of the throat drawn outward, cm^3 per s
     sub = int(round(STEP * SRT)); rng = np.random.default_rng(seed); A[A < s['close']] = 0.; n = (T - 1) * sub; P, _ = posture(ct, ta, lc, an); An, Ln = (NOSE_A, NOSE_L) if nose is None else nose
     b = signal.firwin(255, 7000, fs=SRT); wn = lambda: signal.fftconvolve(rng.normal(size=n + 254), b, 'valid') * np.sqrt(SRT / 2 / 7000); teeth = np.array([N - int(np.searchsorted(np.cumsum(l[::-1]), s['teeth'] + l[-1] + l[-2] - .8)) for l in L]); out = np.zeros((n, 7))
-    _run(P, np.asarray(ps, float) * 980., np.maximum(np.asarray(ga) - .045, -.03) / 2 / an.L0, A, L, D, sub, np.asarray(vel, float), wn(), wn(), teeth, An, Ln, NV, 1. / SRT, s['rec'], s['fric'], s['asp'], s['zip'], s['bite'], s['hold'], s['close'], s['wide'], s['loss'], s['nose_loss'], s['wall_m'], s['wall_r'], s['wall_k'], np.array([.01, .01, 0., 0., 0., 0.]), out)
+    w1 = wn(); h = np.exp(-2 * np.pi * s['bright'] / SRT); w1h = signal.lfilter([1., -1.], [1., -h], w1) * (1 + h) / 2
+    _run(P, np.asarray(ps, float) * 980., np.maximum(np.asarray(ga) - .045, -.03) / 2 / an.L0, A, L, D, sub, np.asarray(vel, float), w1, w1h, wn(), teeth, An, Ln, NV, 1. / SRT, s['rec'], s['fric'], s['asp'], s['zip'], s['bite'], s['hold'], s['close'], s['wide'], s['loss'], s['nose_loss'], s['wall_m'], s['wall_r'], s['wall_k'], np.array([.01, .01, 0., 0., 0., 0.]), out)
     y = np.gradient(out[:, 0] + out[:, 1] + s['wall'] * out[:, 2]) * SRT * RHO / 4 / np.pi / 30.; y = signal.resample_poly(y, 1, UP); return (y, out) if full else y
 def cycles(ag, thr=.35):
     """F0 per sample from the closing instants of the folds, and where they vibrate."""

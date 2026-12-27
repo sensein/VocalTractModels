@@ -16,77 +16,92 @@
  },
  "New sound, new tongue fitted to the picture and the sound": {
   "estoi": [
-   0.466,
-   0.499
+   0.502,
+   0.507
   ],
-  "phones": 49,
-  "vowels": 72,
-  "consonants": 36,
-  "level_low": 5.5,
-  "level_high": 8.7,
+  "phones": 54,
+  "vowels": 80,
+  "consonants": 38,
+  "level_low": 5.0,
+  "level_high": 9.0,
   "dist": [
-   6.21,
+   6.02,
    5.8
   ]
  },
  "New sound, new tongue fitted to the sound alone": {
   "estoi": [
-   0.487,
-   0.512
+   0.512,
+   0.496
   ],
-  "phones": 54,
-  "vowels": 88,
-  "consonants": 33,
-  "level_low": 5.6,
-  "level_high": 8.4,
+  "phones": 55,
+  "vowels": 84,
+  "consonants": 38,
+  "level_low": 4.8,
+  "level_high": 8.6,
   "dist": [
-   6.09,
-   5.78
+   6.1,
+   5.8
   ]
  },
  "New sound, new tongue fitted to the picture alone": {
   "estoi": [
-   0.418,
-   0.369
+   0.45,
+   0.454
+  ],
+  "phones": 48,
+  "vowels": 60,
+  "consonants": 40,
+  "level_low": 5.1,
+  "level_high": 8.6,
+  "dist": [
+   6.48,
+   6.42
+  ]
+ },
+ "New sound, new tongue fitted to the picture alone, one command per sound": {
+  "estoi": [
+   0.434,
+   0.399
   ],
   "phones": 33,
   "vowels": 40,
   "consonants": 29,
-  "level_low": 6.0,
-  "level_high": 8.5,
+  "level_low": 5.3,
+  "level_high": 9.0,
   "dist": [
-   6.9,
-   6.43
+   6.84,
+   6.49
   ]
  },
  "New sound, target regions from single words": {
   "estoi": [
-   0.323,
-   0.346
+   0.347,
+   0.361
   ],
-  "phones": 30,
+  "phones": 33,
   "vowels": 32,
-  "consonants": 29,
-  "level_low": 6.6,
-  "level_high": 9.9,
+  "consonants": 33,
+  "level_low": 5.9,
+  "level_high": 10.4,
   "dist": [
-   7.55,
-   6.99
+   7.59,
+   7.17
   ]
  },
  "New sound, earlier rigid tongue": {
   "estoi": [
-   0.445,
-   0.456
+   0.481,
+   0.48
   ],
-  "phones": 51,
-  "vowels": 80,
-  "consonants": 33,
-  "level_low": 5.7,
-  "level_high": 10.3,
+  "phones": 55,
+  "vowels": 84,
+  "consonants": 38,
+  "level_low": 5.6,
+  "level_high": 10.9,
   "dist": [
-   6.42,
-   6.31
+   6.33,
+   6.24
   ]
  },
  "Earlier sound, new tongue fitted to the picture": {
