@@ -32,8 +32,10 @@ def orifice(dP, A, rv):
     s = jnp.sign(dP)
     return s * (-rv + jnp.sqrt(rv ** 2 + 4 * a * jnp.abs(dP))) / (2 * a)
 
-def orifice_areas(x, an=GEN):
-    A, L = area_function(x, an)
+def orifice_areas(x, an=GEN): return orifices(*area_function(x, an))
+
+def orifices(A, L):
+    """Constrictions, volume, and surface behind the tightest one, from any area function."""
     A0 = jnp.maximum(A - 0.006, 1e-5)
     m = jnp.stack([jnp.min(A0[R_DO]), jnp.min(A0[R_TT]), A0[-1]])
     Ac = 1 / jnp.sqrt(jnp.sum(1 / m ** 2))

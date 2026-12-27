@@ -60,3 +60,6 @@ def test_neck_muscles():
     s = (jnp.array(x), jnp.zeros(5), jnp.array(a))
     for _ in range(100): s = N.step(s, jnp.array(a))
     r = N.ranges(f); assert abs(np.array(s[0]) - x).max() < .02 and (r[:, 0] - .03 <= a).all() and (a <= r[:, 1] + .03).all()
+def test_airway_of_the_deformable_tongue():
+    from vt.airway import tract, FIT; from vt.acoustics import formants_from_area as ff; q = np.load('results/tongue_net.npz'); P = jnp.array(q['m0'].reshape(-1, 2)[:21]); f = lambda d: ff(*tract(P + jnp.array([0., d]), .7, 0., jnp.array([1., 0.]))[0])
+    a, b = np.array(f(0.)), np.array(f(.3)); assert 250 < a[0] < 900 and a[1] > a[0] + 200 and b[0] < a[0] and np.isfinite(np.array(jax.jacfwd(f)(0.))).all()          # a higher tongue lowers F1

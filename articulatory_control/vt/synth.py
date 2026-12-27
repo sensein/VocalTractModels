@@ -49,7 +49,7 @@ def fold_voice(ct, ps, ga, po, n, dt=.005, ta=.2, lc=.6, an=None, r=3, seed=0, f
     act = lambda a, m: (lambda v: np.interp(k, ms, v * fluctuation(v, muscle=m, rng=rng)))(np.interp(ms, np.arange(len(ct)) * dt, np.broadcast_to(np.asarray(a, float), (len(ct),))))
     ga = np.minimum(ga, np.r_[ga[lead:], np.full(lead, ga[-1])]) if lead else ga; P, _ = posture(act(ct, 'CT'), act(ta, 'TA'), act(lc, 'LCA'), an); ug, ag, _, _ = run(P, up(ps) * 980., up(po) * 980. + 150. * rng.normal(size=len(k)), FS * r, up(np.maximum(ga - .045, 0)) / 2 / an.L0, np.array([.01, .01, 0., 0., 0., 0., 0., 0.]))
     q = np.exp(-2 * np.pi * fa / FS / r); d = signal.resample_poly(signal.lfilter([1 - q], [1, -q], np.gradient(ug)) * FS * r, 1, r)[:n] / 8e5; mean = np.convolve(ug, np.ones(int(.015 * FS * r)) / int(.015 * FS * r), 'same')[::int(dt * FS * r)][:len(ct)]; return d, (ag[::r][:n] > .01).astype(float), mean
-def synth(X, av, af, ah, m, f0, par=P0, an=KNS, dt=.005, seed=0, gain=None, src=None):
+def synth(X, av, af, ah, m, f0, par=P0, an=KNS, dt=.005, seed=0, gain=None, src=None, shape=None):
     T = len(X); hop = int(FS * dt / 2); n = 2 * T * hop; tt = np.arange(n) / FS; tk = np.arange(T) * dt; up = lambda v: np.interp(tt, tk, v); rng = np.random.default_rng(seed); g = np.ones(T) if gain is None else gain
     # voice at 4x the rate, then decimated, so that pulse edges do not alias
     r = 4; tf = np.arange(n * r) / FS / r; uf = lambda v: np.interp(tf, tk, v); amp = np.sqrt(np.maximum(av * g, 0)) ** 2; soft = np.clip(1 - av * g / .8, 0, 1); vs, op = voice(uf(f0), uf(amp), uf(np.clip(par['rd'] + par['rd_soft'] * soft + 6. * np.clip(X[:, 10] - .05, 0, .2), .5, 2.7)), FS * r, seed=seed); vs = signal.resample_poly(vs, 1, r); op = op[::r]
@@ -59,6 +59,7 @@ def synth(X, av, af, ah, m, f0, par=P0, an=KNS, dt=.005, seed=0, gain=None, src=
     asp = signal.lfilter([1], [1, -.5], ns[0]) * up(ah * g) * (par['asp'] * wide * (1 - .5 * vo) + par['asp_v'] * vo) * (1 - .6 * vo * (1 - op[:n]))
     fr_ = signal.lfilter([1, par['fr_tilt']], [1], ns[1]) * up(np.minimum(af, 1.2) * g) * par['fric']
     AL = jax.jit(jax.vmap(lambda x: area_function(x, an)))(jnp.array(np.repeat(X, 2, 0)[1:-1] * .5 + np.repeat(X, 2, 0)[:-2] * .5)); A, Ls = np.array(AL[0]), np.array(AL[1])
+    if shape is not None: half = lambda v: np.repeat(v, 2, 0)[1:-1] * .5 + np.repeat(v, 2, 0)[:-2] * .5; A, Ls = half(np.asarray(shape[0])), half(np.asarray(shape[1]))          # areas and lengths per control step from another tract, such as the deformable tongue
     N = 1024; f = np.fft.rfftfreq(N, 1 / FS); out = np.zeros(n + N); L = 2 * hop; win = signal.windows.hann(L, sym=False); w = 2 * np.pi * np.maximum(f, 20.); rad = 1j * w * RHO / 4 / np.pi / 30.; tap = np.where(f > 6500, np.clip((7900 - f) / 1400, 0, 1), 1.); ends = [3 + N_PH + N_POL + 3, 3 + N_PH + N_POL + 10, 3 + NSEC - 2]
     for t in range(2 * T - 3):
         a = t * hop; k = min(t // 2, T - 1)

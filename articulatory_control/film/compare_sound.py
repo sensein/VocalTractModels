@@ -31,4 +31,4 @@ def controls(name):
 def render_folds(q, par, ret=False):
     """Everything from control signals: breathing pressure and cricothyroid tension replace F0 and the gain."""
     from vt.folds import Larynx; from film.voice_fit import SPK, TA, LC
-    T = cut(q); c, p = controls(q['name']); X = q['x'][:T]; po = np.minimum(q['p'][:T] * p / 7, p); n = 2 * T * int(FS * .0025); d, op, mean = fold_voice(c, p, X[:, 10], po, n, ta=TA, lc=LC, an=Larynx(**SPK), fa=par['fa'], lead=par['lead']); g = (p / 7) ** 1.5; s = synth(X, (q['av'][:T] > 0) * 1., q['af'][:T], q['ah'][:T], q['m'][:T], np.full(T, 100.), par, gain=g, src=(d, op)); return (s, c, p, mean) if ret else s
+    T = cut(q); c, p = controls(q['name']); X = q['x'][:T]; po = np.minimum(q['p'][:T] * p / 7, p); n = 2 * T * int(FS * .0025); d, op, mean = fold_voice(c, p, X[:, 10], po, n, ta=TA, lc=LC, an=Larynx(**SPK), fa=par['fa'], lead=par['lead']); g = (p / 7) ** 1.5; s = synth(X, (q['av'][:T] > 0) * 1., q['af'][:T], q['ah'][:T], q['m'][:T], np.full(T, 100.), par, gain=g, src=(d, op), shape=None if 'shape' not in q else [v[:T] for v in q['shape']]); return (s, c, p, mean) if ret else s

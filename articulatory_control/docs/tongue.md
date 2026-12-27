@@ -73,14 +73,82 @@ One set of 12 activations per phoneme, with a posture of the jaw and hyoid, was 
 The two models are not matched in every respect: the rigid one was fitted to articulator positions and formants, the deformable one to the contour.
 
 - **D1 held.** Items left out are 12% worse than the learned ones.
-- **D2 held.** Better mechanics do not repair the sentences. New commands lower the error to 2.3 and 2.6 mm, new timing only to 2.8 and 3.5 mm, and both together to 1.8 and 2.0 mm.
+- **D2 held.** Better mechanics do not repair the sentences. New commands lower the error to 2.1 and 2.6 mm, new timing only to 2.8 and 3.5 mm, and both together to 1.7 and 2.0 mm. (Learned again with the network that also knows shapes in contact.)
 - **D3 held in part.** See the table of recordings above. The hyoglossus is as high in the one /u/ as in /ɑ/.
 - **D4 failed.** The tongue body does not slide forward in every /k/ and /g/. In the film it moves toward the next vowel, forward by 4.5 mm before /ɛ/ and back by 3 and 11 mm before /ɑ/, and stays within 1 mm in final /k/ after /ɛ/. The model moves the same way but about half as far. Closures last two to five frames, so these are rough values.
 
 What the film can settle: which commands produce its postures, and that one command per phoneme is not enough for connected speech. What it cannot settle: the level of activation, whether opposing muscles are tensed, the constrictors, and anything beside the midline.
 
+## Sound from the deformable tongue (`vt/airway.py`, `film/airway_fit.py`, `film/tongue_sound.py`)
+The widths of the airway are read off the surface of the mesh on the same gridlines as in the earlier tract model. A linear correction per gridline, learned from the frames of the single items, stands for what the mesh does not have (epiglottis, hanging soft palate, floor of the mouth). Six acoustic constants were fitted to 27 vowels of the items.
+
+| Median error against the recording, % (F1, F2, F3) | Mesh | Traced airway |
+|---|---|---|
+| Vowels of the items, kept out in halves | 3.5, 4.0, 5.3 | 2.0, 3.6, 8.4 |
+| Sentence 1 (nothing was fitted to it) | 8.7, 8.7, 4.9 | 6.8, 7.0, 3.9 |
+| Sentence 2 | 7.8, 7.8, 9.5 | 6.5, 7.2, 10.1 |
+
+- **S1 held for the items and failed for the sentences**, where the error is about twice as large. Most of that is also there when the traced airway itself is used, so it comes from the step from side view to area, not from the mesh.
+- One rule was added after the first look at the sentences: the learned correction alone may not close the airway. It lowered F1 errors in /w/ and /oʊ/ from 55% to under 20%.
+- For the synthesis, the airway counts as closed where the tongue is within 1 mm of the palate, because neither the trace nor the network is better than that.
+- Mean distance between the spectra of the synthesis and the recording: 7.9 and 8.2 dB with commands fitted to the film, against 7.5 and 8.5 dB for the earlier synthesis, whose paths were fitted to the formants as well. With target regions it is 9.3 and 10.0 dB, and with fixed commands 9.8 and 10.2 dB (`results/tongue_sound.json`). Breathing, glottis, soft palate, and lips are the same in all of them. Judged by spectra only: the sound was not listened to.
+
+## Target regions instead of fixed commands (`film/regions.py`, `film/region_check.py`)
+In DIVA the target of a sound is a region in auditory and somatosensory space ([Guenther, 1995](https://doi.org/10.1037/0033-295X.102.3.594)), and the commands depend on the region and on the posture before it. One fixed command per phoneme failing in the sentences does not speak against that. So each phoneme got a region from its tokens in the single items: mean and spread of F1 to F3 (vowels), of the degree and place of the constriction at the front, at the body, and in the pharynx, and for stops and nasals a contact force of 1 to 4 kPa cm, which is assumed because the film does not show it. Commands are the smallest change from the command before that brings the tongue into the region. The weights were set beforehand. The regions hold 250 numbers and the fixed commands 256, for the same 16 phonemes. The regions were measured, not fitted to the contour.
+
+Mean distance from the traced surface, mm. The half-width of a region is one standard deviation of its tokens (in brackets: half of that).
+
+| | Items left out | Sentence 1 | Sentence 2 |
+|---|---|---|---|
+| Fixed command per phoneme | 2.0 | 3.1 | 3.8 |
+| Regions, from the past only | 2.4 | 3.6 (3.0) | 3.8 (3.8) |
+| Regions, planned for the whole sentence | 2.4 | 3.6 (3.1) | 3.7 (3.7) |
+| Regions, planned, smallest movement of the surface (added later) | 2.2 | 3.3 (3.0) | 3.5 (3.6) |
+| Middles of the regions as points | 2.2 | 3.1 | 3.8 |
+| Regions in formants only for vowels | 2.5 | 3.7 (3.2) | 4.1 (4.2) |
+| Regions in constrictions only | 2.3 | 3.6 (3.1) | 3.8 (3.8) |
+| *Fitted to the film:* nearest path inside the regions (added later) | | 2.0 (2.3) | 2.6 (3.0) |
+| *Fitted to the film:* new fixed command per phoneme | | 2.1 | 2.6 |
+| *Fitted to the film:* new command per sound | | 1.7 | 2.2 |
+
+- **R1 failed, narrowly.** Regions are 17% worse than fixed commands on items left out (predicted: within 15%).
+- **R2 failed.** Regions do not lower the error in the sentences.
+- **R3 held.** Formants alone give similar formants but a worse contour, by 5 to 8%.
+- **R4 failed.** The middles of the regions do as well as the regions.
+- **R5 failed.** Planning ahead changes little.
+- **R6 failed.** Letting short vowels miss their region did not lower the error by 10% (2.9 to 2.9 mm and 3.1 to 3.1 mm in the vowels).
+
+The regions are not the main problem. A path inside them, chosen with the film in view, comes within 0.3 to 0.5 mm of the best path without regions, and is as close to the film as new fixed commands. In the film itself, the vowels of the sentences meet the limits of the regions in 82% of the measures at two standard deviations, against 96% for vowels of the items kept out (consonants 71 to 81%, against 75%; `results/region_check.json`). What fails is the rule that picks one posture inside a region. Neither the smallest change of muscle activity, nor the smallest movement of the surface, nor planning ahead picks the one that the film shows. The film therefore agrees with target regions as limits on what a speaker does, but it does not show how this speaker chooses within them.
+
+Limits of this test: most phonemes have one to seven tokens, and /ə, ɛ, ɑ, t/ more. Regions of rare phonemes borrow their spread from their class. Sounds that the items do not have (/w, ð, v, ʃ, l, ɔ, ʌ/ and the diphthongs among them) have no region, and the tongue passes over them. Lips and larynx height come from the film in every version.
+
+## Pressure on the palate (`experiments/palate_pressure.py`)
+The contour shows where the tongue is, not how hard it pushes. Commands were solved on the mesh itself in two versions, one that presses on the palate with at least 1 kPa cm (about 0.1 N per cm of width) and one that only just touches. The jaw was then lowered in steps of 1 mm with the commands unchanged.
+
+| Closure after vowel | With pressure: still closed at a jaw lower by | Just touching: open from |
+|---|---|---|
+| /t/ after /ɑ/, /ɛ/ | 6 mm, 6 mm (end of the test) | 2 mm, 1 mm |
+| /d/ after /ɑ/ | 5 mm | 2 mm |
+| /n/ after /ɛ/ | 6 mm | 1 mm |
+| /k/ after /ɑ/, /ɛ/ | 6 mm, 6 mm | never fully closed |
+| /g/ after /i/ | 5 mm | 3 mm |
+
+- **P1 held.** A pull of 1 N lowers the jaw by 4.7 mm with little co-contraction (2.6 mm with strong). Closures with pressure hold there, and closures that only touch do not.
+- The pressure costs little. No muscle goes above 21%. This is the likely reason why closures looked almost effortless in the fits to the contour: a contour gives only the least force that reaches the palate.
+- /k/ loses about 0.1 kPa cm per mm of jaw lowering, and /t/, /d/, and /n/ 0.1 to 0.25. The body of the tongue probably follows the jaw less than the blade does.
+- This was solved at rest, without the time course of the closure.
+
+## Loads and shifted formants in held vowels (`experiments/deformable_loads.py`)
+The controller has the region targets, a somatosensory delay of 40 ms, and an auditory delay of 100 ms, with the gains of the earlier model.
+
+- **P2 held in its first half.** With 1 N on the jaw, which moves 4.7 mm, the highest point of the tongue goes down by 2.2 mm in /i/, 1.3 mm in /ɛ/, and 0.5 to 0.9 mm in /æ ɑ ʊ/. F1 rises by 22% in /i/ and 5 to 8% in the others.
+- **Its second half failed.** Feedback brings F1 in /i/ from +22 to +19.5% after 600 ms and does nothing in /ɛ/ and /æ/, because the vowel is still inside its region. With region targets, a load that leaves a sound inside its region calls for no correction.
+- **P3 held for /ɛ/** with hearing alone: 20% of an F1 shift of +25% after 0.9 s, starting after 170 ms (rigid tongue: 21% and 175 ms). With somatosensory feedback as well, the response to that shift falls to 1%, because the constriction leaves its region and is pulled back.
+- **The answer depends on where the vowel sits in its region.** In /æ/ and /ʊ/ the produced F1 is below the middle of the region. F1 heard 25% higher gets a response of 4 to 5%, and F1 heard 20% lower one of 20 to 29%. With point targets both directions get a response (16 to 53%). The regions of /æ/ and /ʊ/ rest on one token each, so the sizes are examples. A speaker's own vowels could test this with the browser page for shifted feedback: responses should be smallest for shifts that move a vowel toward the middle of its own range. This has not been compared with recordings.
+
 ### What is missing
 - The mesh has contact with the palate but not with the teeth, and in /g/ its front lies slightly inside the lower teeth.
-- It is not in the control loop and makes no sound yet. The control schemes and loads were run with the rigid tongue body.
+- In the loop, a network stands in for the mesh. It is 0.24 mm from solved shapes of the film that were kept out, and 0.8 mm from shapes in contact, and it misjudges contact forces by up to 1 kPa cm. The closures under load were therefore solved on the mesh.
+- The jaw is one mass on a spring. Tongue muscles that start on the jaw do not pull it, and opposing muscles are not tensed on purpose.
 - The plane shows no groove, no bracing of the sides against the teeth, and no side channels, which /s/, /ɚ/, and /l/ need.
 - Whether muscles are pulling against one another cannot be seen in a posture. It needs loads or recordings from muscles.

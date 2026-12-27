@@ -1,0 +1,397 @@
+{
+ "jaw load 1 N, /i/": {
+  "no feedback": {
+   "40 ms": {
+    "jaw": 2.03,
+    "tongue_top_down": 0.13,
+    "F1_percent": 1.4
+   },
+   "100 ms": {
+    "jaw": 4.04,
+    "tongue_top_down": 0.89,
+    "F1_percent": 9.5
+   },
+   "200 ms": {
+    "jaw": 4.64,
+    "tongue_top_down": 1.96,
+    "F1_percent": 19.7
+   },
+   "600 ms": {
+    "jaw": 4.66,
+    "tongue_top_down": 2.22,
+    "F1_percent": 21.9
+   }
+  },
+  "feedback": {
+   "40 ms": {
+    "jaw": 2.03,
+    "tongue_top_down": 0.13,
+    "F1_percent": 1.4
+   },
+   "100 ms": {
+    "jaw": 4.04,
+    "tongue_top_down": 0.89,
+    "F1_percent": 9.5
+   },
+   "200 ms": {
+    "jaw": 4.61,
+    "tongue_top_down": 1.99,
+    "F1_percent": 19.7
+   },
+   "600 ms": {
+    "jaw": 4.27,
+    "tongue_top_down": 2.98,
+    "F1_percent": 19.5
+   }
+  }
+ },
+ "shifted F1, /i/": {
+  "hearing only, region, +25%": {
+   "share_900ms": 0.111,
+   "starts_ms": 210,
+   "F2_percent": -0.3
+  },
+  "hearing only, region, -20%": {
+   "share_900ms": 0.021,
+   "starts_ms": 420,
+   "F2_percent": 0.0
+  },
+  "hearing only, point (2%), +25%": {
+   "share_900ms": 0.11,
+   "starts_ms": 220,
+   "F2_percent": -0.3
+  },
+  "hearing only, point (2%), -20%": {
+   "share_900ms": 0.226,
+   "starts_ms": 225,
+   "F2_percent": 0.4
+  },
+  "hearing and somatosensory, region, +25%": {
+   "share_900ms": 0.128,
+   "starts_ms": 195,
+   "F2_percent": -0.3
+  },
+  "hearing and somatosensory, region, -20%": {
+   "share_900ms": 0.018,
+   "starts_ms": null,
+   "F2_percent": 0.1
+  },
+  "F1 above the middle of the region, in half-widths": 1.0
+ },
+ "jaw load 1 N, /ɛ/": {
+  "no feedback": {
+   "40 ms": {
+    "jaw": 2.03,
+    "tongue_top_down": 0.09,
+    "F1_percent": 0.6
+   },
+   "100 ms": {
+    "jaw": 4.04,
+    "tongue_top_down": 0.55,
+    "F1_percent": 2.5
+   },
+   "200 ms": {
+    "jaw": 4.64,
+    "tongue_top_down": 1.17,
+    "F1_percent": 4.9
+   },
+   "600 ms": {
+    "jaw": 4.66,
+    "tongue_top_down": 1.31,
+    "F1_percent": 5.4
+   }
+  },
+  "feedback": {
+   "40 ms": {
+    "jaw": 2.03,
+    "tongue_top_down": 0.09,
+    "F1_percent": 0.6
+   },
+   "100 ms": {
+    "jaw": 4.04,
+    "tongue_top_down": 0.55,
+    "F1_percent": 2.5
+   },
+   "200 ms": {
+    "jaw": 4.65,
+    "tongue_top_down": 1.13,
+    "F1_percent": 5.0
+   },
+   "600 ms": {
+    "jaw": 4.69,
+    "tongue_top_down": 0.99,
+    "F1_percent": 5.5
+   }
+  }
+ },
+ "shifted F1, /ɛ/": {
+  "hearing only, region, +25%": {
+   "share_900ms": 0.198,
+   "starts_ms": 170,
+   "F2_percent": 0.2
+  },
+  "hearing only, region, -20%": {
+   "share_900ms": 0.285,
+   "starts_ms": 160,
+   "F2_percent": -1.0
+  },
+  "hearing only, point (2%), +25%": {
+   "share_900ms": 0.239,
+   "starts_ms": 165,
+   "F2_percent": -0.1
+  },
+  "hearing only, point (2%), -20%": {
+   "share_900ms": 0.33,
+   "starts_ms": 155,
+   "F2_percent": -1.9
+  },
+  "hearing and somatosensory, region, +25%": {
+   "share_900ms": 0.01,
+   "starts_ms": 170,
+   "F2_percent": -3.6
+  },
+  "hearing and somatosensory, region, -20%": {
+   "share_900ms": 0.251,
+   "starts_ms": 160,
+   "F2_percent": 0.7
+  },
+  "F1 above the middle of the region, in half-widths": -0.32
+ },
+ "jaw load 1 N, /æ/": {
+  "no feedback": {
+   "40 ms": {
+    "jaw": 2.03,
+    "tongue_top_down": 0.06,
+    "F1_percent": 1.1
+   },
+   "100 ms": {
+    "jaw": 4.04,
+    "tongue_top_down": 0.36,
+    "F1_percent": 3.0
+   },
+   "200 ms": {
+    "jaw": 4.64,
+    "tongue_top_down": 0.75,
+    "F1_percent": 4.7
+   },
+   "600 ms": {
+    "jaw": 4.66,
+    "tongue_top_down": 0.85,
+    "F1_percent": 5.1
+   }
+  },
+  "feedback": {
+   "40 ms": {
+    "jaw": 2.03,
+    "tongue_top_down": 0.06,
+    "F1_percent": 1.1
+   },
+   "100 ms": {
+    "jaw": 4.04,
+    "tongue_top_down": 0.36,
+    "F1_percent": 3.0
+   },
+   "200 ms": {
+    "jaw": 4.64,
+    "tongue_top_down": 0.75,
+    "F1_percent": 4.7
+   },
+   "600 ms": {
+    "jaw": 4.66,
+    "tongue_top_down": 0.83,
+    "F1_percent": 5.1
+   }
+  }
+ },
+ "shifted F1, /æ/": {
+  "hearing only, region, +25%": {
+   "share_900ms": 0.041,
+   "starts_ms": 280,
+   "F2_percent": -0.7
+  },
+  "hearing only, region, -20%": {
+   "share_900ms": 0.204,
+   "starts_ms": 165,
+   "F2_percent": 5.5
+  },
+  "hearing only, point (2%), +25%": {
+   "share_900ms": 0.297,
+   "starts_ms": 170,
+   "F2_percent": -2.1
+  },
+  "hearing only, point (2%), -20%": {
+   "share_900ms": 0.159,
+   "starts_ms": 175,
+   "F2_percent": 2.8
+  },
+  "hearing and somatosensory, region, +25%": {
+   "share_900ms": 0.034,
+   "starts_ms": 280,
+   "F2_percent": -0.8
+  },
+  "hearing and somatosensory, region, -20%": {
+   "share_900ms": 0.205,
+   "starts_ms": 170,
+   "F2_percent": 5.8
+  },
+  "F1 above the middle of the region, in half-widths": -0.57
+ },
+ "jaw load 1 N, /ɑ/": {
+  "no feedback": {
+   "40 ms": {
+    "jaw": 2.03,
+    "tongue_top_down": 0.04,
+    "F1_percent": 2.1
+   },
+   "100 ms": {
+    "jaw": 4.04,
+    "tongue_top_down": 0.23,
+    "F1_percent": 4.7
+   },
+   "200 ms": {
+    "jaw": 4.64,
+    "tongue_top_down": 0.49,
+    "F1_percent": 6.4
+   },
+   "600 ms": {
+    "jaw": 4.66,
+    "tongue_top_down": 0.55,
+    "F1_percent": 6.7
+   }
+  },
+  "feedback": {
+   "40 ms": {
+    "jaw": 2.03,
+    "tongue_top_down": 0.04,
+    "F1_percent": 2.0
+   },
+   "100 ms": {
+    "jaw": 4.04,
+    "tongue_top_down": 0.25,
+    "F1_percent": 4.4
+   },
+   "200 ms": {
+    "jaw": 4.63,
+    "tongue_top_down": 0.53,
+    "F1_percent": 5.9
+   },
+   "600 ms": {
+    "jaw": 4.59,
+    "tongue_top_down": 0.51,
+    "F1_percent": 5.9
+   }
+  }
+ },
+ "shifted F1, /ɑ/": {
+  "hearing only, region, +25%": {
+   "share_900ms": 0.16,
+   "starts_ms": 190,
+   "F2_percent": 1.0
+  },
+  "hearing only, region, -20%": {
+   "share_900ms": 0.137,
+   "starts_ms": 170,
+   "F2_percent": -1.5
+  },
+  "hearing only, point (2%), +25%": {
+   "share_900ms": 0.213,
+   "starts_ms": 175,
+   "F2_percent": 1.6
+  },
+  "hearing only, point (2%), -20%": {
+   "share_900ms": 0.087,
+   "starts_ms": 185,
+   "F2_percent": -5.5
+  },
+  "hearing and somatosensory, region, +25%": {
+   "share_900ms": 0.126,
+   "starts_ms": 185,
+   "F2_percent": 4.5
+  },
+  "hearing and somatosensory, region, -20%": {
+   "share_900ms": 0.112,
+   "starts_ms": 170,
+   "F2_percent": 1.2
+  },
+  "F1 above the middle of the region, in half-widths": -0.76
+ },
+ "jaw load 1 N, /ʊ/": {
+  "no feedback": {
+   "40 ms": {
+    "jaw": 2.03,
+    "tongue_top_down": 0.04,
+    "F1_percent": 3.2
+   },
+   "100 ms": {
+    "jaw": 4.04,
+    "tongue_top_down": 0.28,
+    "F1_percent": 6.2
+   },
+   "200 ms": {
+    "jaw": 4.64,
+    "tongue_top_down": 0.59,
+    "F1_percent": 7.8
+   },
+   "600 ms": {
+    "jaw": 4.66,
+    "tongue_top_down": 0.66,
+    "F1_percent": 8.1
+   }
+  },
+  "feedback": {
+   "40 ms": {
+    "jaw": 2.03,
+    "tongue_top_down": 0.04,
+    "F1_percent": 3.2
+   },
+   "100 ms": {
+    "jaw": 4.04,
+    "tongue_top_down": 0.28,
+    "F1_percent": 6.2
+   },
+   "200 ms": {
+    "jaw": 4.64,
+    "tongue_top_down": 0.6,
+    "F1_percent": 7.7
+   },
+   "600 ms": {
+    "jaw": 4.65,
+    "tongue_top_down": 0.7,
+    "F1_percent": 7.5
+   }
+  }
+ },
+ "shifted F1, /ʊ/": {
+  "hearing only, region, +25%": {
+   "share_900ms": 0.046,
+   "starts_ms": 255,
+   "F2_percent": -0.0
+  },
+  "hearing only, region, -20%": {
+   "share_900ms": 0.29,
+   "starts_ms": 160,
+   "F2_percent": -1.2
+  },
+  "hearing only, point (2%), +25%": {
+   "share_900ms": 0.282,
+   "starts_ms": 160,
+   "F2_percent": 0.1
+  },
+  "hearing only, point (2%), -20%": {
+   "share_900ms": 0.533,
+   "starts_ms": 155,
+   "F2_percent": 5.4
+  },
+  "hearing and somatosensory, region, +25%": {
+   "share_900ms": 0.046,
+   "starts_ms": 255,
+   "F2_percent": -0.0
+  },
+  "hearing and somatosensory, region, -20%": {
+   "share_900ms": 0.278,
+   "starts_ms": 160,
+   "F2_percent": -1.5
+  },
+  "F1 above the middle of the region, in half-widths": -0.58
+ }
+}

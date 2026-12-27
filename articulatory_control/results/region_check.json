@@ -1,0 +1,182 @@
+{
+ "items, vowel, half-width 1 sd": {
+  "n": 44,
+  "inside": {
+   "F1": 0.75,
+   "F2": 0.8,
+   "F3": 0.98,
+   "front degree": 0.8,
+   "front place": 0.84,
+   "body degree": 0.7,
+   "body place": 0.77,
+   "pharynx degree": 0.66,
+   "pharynx place": 0.7
+  },
+  "mean_inside": 0.78
+ },
+ "items, consonant, half-width 1 sd": {
+  "n": 23,
+  "inside": {
+   "F1": NaN,
+   "F2": NaN,
+   "F3": NaN,
+   "front degree": 0.26,
+   "front place": 0.83,
+   "body degree": 0.52,
+   "body place": 0.7,
+   "pharynx degree": 0.48,
+   "pharynx place": 0.74
+  },
+  "mean_inside": 0.59
+ },
+ "sentence 1, vowel, half-width 1 sd": {
+  "n": 10,
+  "inside": {
+   "F1": 0.5,
+   "F2": 0.4,
+   "F3": 0.6,
+   "front degree": 0.5,
+   "front place": 0.5,
+   "body degree": 0.7,
+   "body place": 0.7,
+   "pharynx degree": 0.3,
+   "pharynx place": 0.7
+  },
+  "mean_inside": 0.54
+ },
+ "sentence 1, consonant, half-width 1 sd": {
+  "n": 15,
+  "inside": {
+   "F1": NaN,
+   "F2": NaN,
+   "F3": NaN,
+   "front degree": 0.53,
+   "front place": 0.8,
+   "body degree": 0.53,
+   "body place": 0.73,
+   "pharynx degree": 0.53,
+   "pharynx place": 0.6
+  },
+  "mean_inside": 0.62
+ },
+ "sentence 2, vowel, half-width 1 sd": {
+  "n": 2,
+  "inside": {
+   "F1": 1.0,
+   "F2": 0.5,
+   "F3": 0.5,
+   "front degree": 1.0,
+   "front place": 1.0,
+   "body degree": 0.5,
+   "body place": 0.0,
+   "pharynx degree": 0.5,
+   "pharynx place": 0.5
+  },
+  "mean_inside": 0.61
+ },
+ "sentence 2, consonant, half-width 1 sd": {
+  "n": 8,
+  "inside": {
+   "F1": NaN,
+   "F2": NaN,
+   "F3": NaN,
+   "front degree": 0.25,
+   "front place": 0.62,
+   "body degree": 0.12,
+   "body place": 0.5,
+   "pharynx degree": 0.25,
+   "pharynx place": 0.38
+  },
+  "mean_inside": 0.35
+ },
+ "items, vowel, half-width 2 sd": {
+  "n": 44,
+  "inside": {
+   "F1": 0.98,
+   "F2": 0.98,
+   "F3": 0.98,
+   "front degree": 0.91,
+   "front place": 0.95,
+   "body degree": 0.95,
+   "body place": 1.0,
+   "pharynx degree": 0.93,
+   "pharynx place": 0.98
+  },
+  "mean_inside": 0.96
+ },
+ "items, consonant, half-width 2 sd": {
+  "n": 23,
+  "inside": {
+   "F1": NaN,
+   "F2": NaN,
+   "F3": NaN,
+   "front degree": 0.3,
+   "front place": 0.87,
+   "body degree": 0.7,
+   "body place": 0.91,
+   "pharynx degree": 0.83,
+   "pharynx place": 0.91
+  },
+  "mean_inside": 0.75
+ },
+ "sentence 1, vowel, half-width 2 sd": {
+  "n": 10,
+  "inside": {
+   "F1": 0.9,
+   "F2": 0.9,
+   "F3": 0.6,
+   "front degree": 0.8,
+   "front place": 0.9,
+   "body degree": 1.0,
+   "body place": 0.9,
+   "pharynx degree": 0.4,
+   "pharynx place": 1.0
+  },
+  "mean_inside": 0.82
+ },
+ "sentence 1, consonant, half-width 2 sd": {
+  "n": 15,
+  "inside": {
+   "F1": NaN,
+   "F2": NaN,
+   "F3": NaN,
+   "front degree": 0.6,
+   "front place": 0.87,
+   "body degree": 0.67,
+   "body place": 0.87,
+   "pharynx degree": 1.0,
+   "pharynx place": 0.87
+  },
+  "mean_inside": 0.81
+ },
+ "sentence 2, vowel, half-width 2 sd": {
+  "n": 2,
+  "inside": {
+   "F1": 1.0,
+   "F2": 0.5,
+   "F3": 0.5,
+   "front degree": 1.0,
+   "front place": 1.0,
+   "body degree": 1.0,
+   "body place": 1.0,
+   "pharynx degree": 0.5,
+   "pharynx place": 1.0
+  },
+  "mean_inside": 0.83
+ },
+ "sentence 2, consonant, half-width 2 sd": {
+  "n": 8,
+  "inside": {
+   "F1": NaN,
+   "F2": NaN,
+   "F3": NaN,
+   "front degree": 0.5,
+   "front place": 0.88,
+   "body degree": 0.38,
+   "body place": 0.88,
+   "pharynx degree": 0.62,
+   "pharynx place": 1.0
+  },
+  "mean_inside": 0.71
+ }
+}
