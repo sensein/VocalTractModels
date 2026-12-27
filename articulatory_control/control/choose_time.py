@@ -26,7 +26,7 @@ def tables(L, T_):
     """Numbers for the optimizer, padded to one length so that it is compiled once."""
     m = len(L); Z = lambda *s: np.zeros((MAXP,) + s); F, hF, som, wS, lip, wL, lh, gl, wg, ve, wv, s0, sw, fin, rn, on, rel, evid = Z(3), Z(), Z(6), Z(6), Z(2), Z(2), Z(), Z(), Z(), Z(), Z(), Z(), Z(), Z(), Z(), Z(), Z(), Z()
     for k, q in enumerate(L):
-        x = q['n']; p = x.rstrip('+'); on[k] = 1; s0[k] = 1. if q['s'] else 0.; sw[k] = 0. if q['s'] else 1.; fin[k] = q['final']; evid[k] = 1.; near = next((T_[r['n']] for r in L[k + 1:] + L[:k][::-1] if r['p'].rstrip('+') in VOW), T_['ə']); t = T_[p] if p in T_ else near; som[k] = t['som']; lip[k] = t['lips']; lh[k] = t['lh']; gl[k], wg[k] = .045, 1 / .02; ve[k], wv[k] = 0., .5
+        x = q['n']; p = x.rstrip('+'); on[k] = 1; s0[k] = 1. if q['s'] else 0.; sw[k] = 0. if q['s'] else 1.; fin[k] = q['final']; near = next((T_[r['n']] for r in L[k + 1:] + L[:k][::-1] if r['p'].rstrip('+') in VOW), T_['ə']); t = T_[p] if p in T_ else near; som[k] = t['som']; lip[k] = t['lips']; lh[k] = t['lh']; gl[k], wg[k] = .045, 1 / .02; ve[k], wv[k] = 0., .5; evid[k] = .5 if x in TWO else 1.          # the two parts of a diphthong share the precision of one sound
         if x.endswith('+'):
             rel[k] = 1.; wL[k] = 0.; gl[k], wg[k] = (.27, 1 / .06) if q.get('air') else (.045, 0.); evid[k] = 1. if q.get('air') else 0.; wv[k] = 4.; continue
         if t['F'] is not None and p in T_ and p != 'h': F[k] = t['F']; hF[k] = 1.
@@ -64,7 +64,7 @@ def cost(q, B, W, full=False):
     eF = hub((S[:, None, :3] - B['F']) / TF).sum(-1) * B['hF']; eS = hub((S[:, None, 3:] - B['som']) * B['wS']).sum(-1); eL = hub((X['lips'][ST2][:, None] - B['lip']) * B['wL']).sum(-1); eG = hub((X['gl'][ST2][:, None] - B['gl']) * B['wg']); eV = hub((X['ve'][ST2][:, None] - B['ve']) * B['wv']); er = eF + eS + eL + eG + eV; dt = 2 * DT
     match = jnp.exp(-er / W['KAP']); E = (match * within).sum(0) * dt; s = B['s0'] + B['sw'] * W['WEAK']; miss = (er * within).sum(0) / jnp.maximum(within.sum(0), 1e-3)
     dur = X['d'] * (1 - B['fin'] * (1 - W['FINAL'])); end = e[-1]; live = jax.nn.sigmoid((end + .1 - TT) / .02); eff = 6. * ((X['V'][:, :NA] ** 2).sum(1) * live).sum() * DT + .012 * (jnp.diff(X['V'], axis=0) ** 2).sum() / DT + .004 * (jnp.diff(X['Lc'], axis=0) ** 2).sum() / DT + .02 * (jnp.diff(X['gl']) ** 2).sum() / DT * 4
-    J = dict(unheard=W['LAM'] * (B['ev'] * B['on'] * s * -jnp.log(1 - .99 * jnp.exp(-E / W['TAU']))).sum(), miss=.35 * W['MISS'] * (B['on'] * s * miss).sum(), effort=W['EFF'] * eff, time=W['CT'] * dur.sum()); tot = sum(J.values()) + .02 * jnp.square(q['P'][:, 0] - q['P'][:, 1]).sum(); return (tot, (J, X, E, miss, S)) if full else tot
+    J = dict(unheard=W['LAM'] * (B['ev'] * B['on'] * s * -jnp.log(1 - .99 * jnp.exp(-E / W['TAU']))).sum(), miss=.35 * W['MISS'] * (B['on'] * jnp.where(B['ev'] == .5, .5, 1.) * s * miss).sum(), effort=W['EFF'] * eff, time=W['CT'] * dur.sum()); tot = sum(J.values()) + .02 * jnp.square(q['P'][:, 0] - q['P'][:, 1]).sum(); return (tot, (J, X, E, miss, S)) if full else tot
 from functools import partial
 @partial(jax.jit, static_argnums=(3, 4))
 def solve(q0, B, W, n=400, lr=.05): return adam(lambda q: cost(q, B, W), q0, n, lr)
