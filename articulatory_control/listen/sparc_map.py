@@ -21,7 +21,7 @@ def similar():
     for ch in (0,2,4):
         for f in range(4):
             tr=[i for i in range(len(Y)) if F[i]!=f]; B=np.concatenate([Y[i][W[i]][:,ch:ch+2] for i in tr]); b=(B-B.mean(0))@[1,1j]; best=None
-            for n in range(2,26):
+            for n in range(2,pts[0].shape[1]):
                 A=np.concatenate([pts[i][W[i]][:,n] for i in tr]); a=(A-A.mean(0))@[1,1j]
                 for conj in (0,1): u=a.conj() if conj else a; c=(u.conj()@b)/(u.conj()@u); e=np.mean(abs(b-c*u)**2); best=(e,n,conj,c,A.mean(0),B.mean(0)) if best is None or e<best[0] else best
             _,n,conj,c,ma,mb=best

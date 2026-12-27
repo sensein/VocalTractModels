@@ -13,19 +13,18 @@ Muscles, jaw, lips, velum, and glottis answer their commands with their own lags
 
 There are eight weights, and the lags of the lips, velum, and glottis are assumed. The weights were chosen on 8 sentences (117 sounds) said by an open text-to-speech voice, Kokoro 82M (voices am_michael and am_fenrir).
 
-| Lengths compared with the voice's, 8 sentences used for the fit | Correlation (log) | RMS difference (log) |
+Correction, 4:45 PM: an earlier version of this page gave the controller a lead over the rule table (.71 against .47, and .63 against .56). That was an error. The voice's own list of lengths counts the pause after the last sound (about 300 ms) as part of that sound, and leaves about 40 ms out of the first one. With both corrected from the 92 sentences whose sound was kept (`listen/timing_corrected.py`), the controller has no lead:
+
+| Lengths compared with the voice's | Correlation (log) | RMS difference (log) |
 |---|---|---|
-| Controller, eight weights | .71 | .54 |
-| Rule table (Klatt), best pace | .47 | .68 |
+| Controller, 8 sentences used for the fit (117 sounds) | .54 | .54 |
+| Rule table, pace .85, same sentences | .55 | .53 |
+| Controller, 16 sentences kept out (243 sounds) | .49 | .58 |
+| Rule table, pace .85, same sentences | .59 | .54 |
+| Controller, kept out, without first and last sounds (211) | .57 | .55 |
+| Rule table, pace .85, same sounds | .62 | .54 |
 
-On 16 sentences kept out of the fit (243 sounds):
-
-| | Correlation (log) | RMS difference (log) |
-|---|---|---|
-| Controller, eight weights | .63 | .60 |
-| Rule table, pace .85 | .56 | .64 |
-
-The lead of .06 is not certain: resampling the sentences gives -.01 to .13. On all 100 sentences kept out, the rule table reaches .64, and .71 once its 29 numbers are refitted to the same voice.
+On the sentences kept out the controller is behind by .10 (.04 to .16 when the sentences are resampled). Its weights were fitted to the uncorrected lengths, and a new fit is needed.
 
 Median lengths in the same 16 sentences, in ms (the voice's lengths come in steps of 25 ms):
 
@@ -40,12 +39,13 @@ Median lengths in the same 16 sentences, in ms (the voice's lengths come in step
 | Voiceless fricative | 17 | 100 | 84 | 97 |
 
 - Appears without being written in: low vowels longer than high ones.
-- Follows from a weight that was put in: short weak vowels (WEAK) and a long last vowel (FINAL).
-- Does not match: voiceless stops are twice as long as the voice's. Vowels before voiced sounds do not come out longer than before voiceless stops.
+- Follows from a weight that was put in: short weak vowels (WEAK) and a long last vowel (FINAL). Where a sentence ends in a vowel, the voice's length in this table still includes the pause.
+- Does not match: voiceless stops are twice as long as the voice's. Strong vowels are about 10% short.
+- Cannot be judged here: longer vowels before voiced sounds. In these 16 sentences the voice does not show it either (100 ms before voiced sounds, 125 ms before voiceless stops), since the vowels differ.
 
 ## Recognizers
 
-Sound errors on the 16 practice sentences (pasketti, adult): rule table 16% and 31%, controller's timing 36% and 48%. With the rule table's glottis and velum put on the controller's movements, 26% and 51%. So about half of pasketti's loss comes from the timing of glottis and velum, and the rest from lengths or movements.
+Sound errors on the 16 practice sentences (pasketti, adult): rule table 16% and 31%, controller's timing 36% and 48%. With the rule table's glottis and velum put on the controller's movements, 26% and 51%. With the controller's lengths and the older planner's movements, 28% and 53%. So the lengths themselves account for more than half of pasketti's loss, and the controller's glottis and velum for the rest.
 
 ## Pace alone
 
