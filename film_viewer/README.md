@@ -41,4 +41,4 @@ In Chromium: frames match the film, 406 displayed movement values and their fram
 - The film does not show the corners of the mouth, so the muscles that spread the lips are not constrained by it.
 - The jaw is one shape, read once and moved with the tracked jaw. It is not traced in each frame.
 - The comparison of sounds rests on one item for some sounds, and leaves out consonants after the vowel, which lie beyond the stretch that the model was fitted to.
-- Muscle activity, lung pressure, and pressure in the mouth are model estimates, not recordings.
+- Muscle activity, lung pressure, and pressure in the mouth are model estimates, not recordings. The muscles are provisional: the tongue is a rigid disk, and the muscles of the tongue tip follow a tracing that is too smooth in fast movements.

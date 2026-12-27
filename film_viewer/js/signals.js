@@ -7,8 +7,6 @@ const GROUPS = [
   { id: 'tongue', name: 'Jaw and tongue muscles', src: 'model' },
   { id: 'face', name: 'Lip muscles', src: 'model' }];
 
-/* top of each muscle's scale, % */
-const TOP = { OOP: 50, DLI: 60, SG: 75, HG: 75, MH: 60, SL: 100, IL: 60, TV: 75 };
 const SIGNALS = [
   { id: 'spec', g: 'sound', name: 'Spectrogram', unit: 'kHz', h: 132, src: 'sound', kind: 'spec',
     text: 'Energy in the sound at each moment, from low frequencies at the bottom to 5 kHz at the top. Vowels show dark bands, called formants (F1, F2, F3). They are resonances of the space between the vocal folds and the lips, so they move when the tongue, jaw, or lips move. A stop consonant shows a gap and then a thin vertical burst.',
@@ -39,14 +37,14 @@ const SIGNALS = [
   { id: 'oral', g: 'voice', name: 'Pressure in the mouth', unit: 'cm H₂O', h: 44, src: 'model', lo: -4, hi: 9, d: 1, model: m => m.whole && line(m.whole, 'oral'), own: 1,
     text: 'Air pressure behind the closure of a consonant. It builds up while the mouth is closed and drives the burst at the release.', how: 'Computed from the model\'s airflow. Nothing in the film measures it.' },
 
-  mu('GGp', 'Genioglossus, rear part', 'tongue', 'Runs from the chin to the root of the tongue. It pulls the root forward, which pushes the body of the tongue up and forward.', 'Recordings from tongue muscles agree: it is most active in high vowels, mainly front ones.'),
-  mu('GGa', 'Genioglossus, front part', 'tongue', 'Runs from the chin to the upper surface of the tongue. It pulls the middle of the tongue down and forward.', 'Recordings disagree with the model here: they show it most active in front vowels, and the model uses it most in /ɑ/. A tongue model that changes shape (Perrier and others, 2003) also uses it in /ɑ/.'),
+  mu('GGp', 'Genioglossus, rear part', 'tongue', 'Runs from the chin to the root of the tongue. It pulls the root forward, which pushes the body of the tongue up and forward.', 'Recordings from tongue muscles agree: it is most active in high vowels, mainly front ones. Agreement is expected in part, because no other muscle in the model pulls the tongue forward and up.'),
+  mu('GGa', 'Genioglossus, front part', 'tongue', 'Runs from the chin to the upper surface of the tongue. It pulls the middle of the tongue down and forward.', 'Recordings disagree with the model here: two speakers used it most in front vowels, and the model uses it most in /ɑ/. That use depends on an assumed direction of pull. A tongue model that changes shape (Perrier and others, 2003) also uses it in /ɑ/.'),
   mu('SG', 'Styloglossus', 'tongue', 'Runs from the base of the skull to the side of the tongue. It pulls the tongue up and back.', 'Recordings disagree with the model in part: they show it most active in high back vowels. The model uses it most in /ɑ/ and /k/, and next in /ʊ/ and /u/. A tongue model that changes shape (Perrier and others, 2003) uses it for /u/ and /k/.'),
-  mu('HG', 'Hyoglossus', 'tongue', 'Runs from the hyoid bone, above the larynx, up into the tongue. It pulls the tongue down and back.', 'Recordings agree: it is active in low and back vowels.'),
+  mu('HG', 'Hyoglossus', 'tongue', 'Runs from the hyoid bone, above the larynx, up into the tongue. It pulls the tongue down and back.', 'Recordings from two speakers agree: it is active in low and back vowels.'),
   mu('MH', 'Mylohyoid', 'tongue', 'The floor of the mouth. It lifts the tongue as a whole.'),
-  mu('SL', 'Superior longitudinal', 'tongue', 'Runs along the top of the tongue and curls the tip up.'),
-  mu('IL', 'Inferior longitudinal', 'tongue', 'Runs along the underside of the tongue and draws the tip down.'),
-  mu('TV', 'Transverse', 'tongue', 'Runs from side to side. It narrows the tongue, which lengthens it and moves the tip forward.'),
+  mu('SL', 'Superior longitudinal', 'tongue', 'Runs along the top of the tongue and curls the tip up.', 'Not reliable yet. The tongue tip was traced too smoothly in fast movements, and this muscle mainly moves the tip in the model. Values near 100% mark places where the model reaches its limit.'),
+  mu('IL', 'Inferior longitudinal', 'tongue', 'Runs along the underside of the tongue and draws the tip down.', 'Not reliable yet. The tongue tip was traced too smoothly in fast movements, and this muscle mainly moves the tip in the model. Values near 100% mark places where the model reaches its limit.'),
+  mu('TV', 'Transverse', 'tongue', 'Runs from side to side. It narrows the tongue, which lengthens it and moves the tip forward.', 'Not reliable yet. The tongue tip was traced too smoothly in fast movements, and this muscle only moves the tip in the model.'),
   mu('JC', 'Jaw closers', 'tongue', 'The muscles that raise the jaw, taken together.', 'Less certain than the tongue muscles: other solutions that follow the film equally well use the jaw muscles differently.'),
   mu('JO', 'Jaw openers', 'tongue', 'The muscles that lower the jaw, taken together.', 'Less certain than the tongue muscles: other solutions that follow the film equally well use the jaw muscles differently.'),
   mu('OOP', 'Orbicularis oris, outer part', 'face', 'The outer ring of muscle around the mouth. It pushes the lips forward and draws the corners in.'),
@@ -58,13 +56,13 @@ const SIGNALS = [
   mu('RB', 'Risorius and buccinator', 'face', 'Muscles of the cheek that draw the corners of the mouth out and back.', 'The film is taken from the side and does not show the corners of the mouth, so this one is hardly constrained.')];
 
 function mv(key, name, lo, hi, text, how) { return { id: key, g: 'move', name, unit: 'cm', h: 48, src: 'film', lo, hi, d: 2, get: u => [film(u, key)], model: m => m.move && m.move[key] && { t0: m.t0, dt: m.dt, v: m.move[key] }, text, how: 'Traced on every film frame (30 per second), so each dot is one frame. ' + (how || '') }; }
-function mu(key, name, g, text, how) { return { id: key, g, name, unit: '%', h: 36, src: 'model', lo: 0, hi: TOP[key] || 45, d: 0, area: 1, own: 1, model: m => m.act && m.act[key] && { t0: m.t0, dt: m.dt, v: m.act[key] }, text, how: 'Activation as a share of the largest force the model allows. The scale differs between muscles; its top is printed at the right. ' + (how || '') }; }
+function mu(key, name, g, text, how) { return { id: key, g, name, unit: '%', h: 50, src: 'model', lo: 0, hi: 100, d: 0, solid: 1, own: 1, model: m => m.act && m.act[key] && { t0: m.t0, dt: m.dt, v: m.act[key] }, text, how: 'Activation as a share of the largest force the model allows, which is an assumed value. ' + (how || '') }; }
 function line(o, k) { return { t0: o.t0, dt: o.dt, v: o[k] }; }
 function film(u, k, label, dotted) { return { t0: u.frames[0] / FPS + u.lag, dt: 1 / FPS, v: u.move[k], frames: 1, label, dotted }; }
 
 const MODELS = {
-  inverse: { name: 'Muscles fitted to the film', text: 'Ten muscles whose activity was found by working backward from the movement of the jaw and tongue. It follows the film closely by construction.', lack: 'No muscles yet for the lips, the soft palate, or the height of the larynx.' },
-  diva_muscle: { name: 'DIVA, muscle commands', text: 'A controller that learned the item from feedback, as in the DIVA model, by commanding 17 muscles. Shown with feedback off, after learning.', lack: 'No muscles yet for the soft palate or the height of the larynx, which follow position commands.' },
+  inverse: { name: 'Muscles fitted to the film', text: 'Ten muscles whose activity was found by working backward from the movement of the jaw and tongue. It follows the film closely by construction. Provisional: the tongue is a rigid disk in this model, and the muscles of the tongue tip follow a tracing that is being corrected.', lack: 'No muscles yet for the lips, the soft palate, or the height of the larynx.' },
+  diva_muscle: { name: 'DIVA, muscle commands', text: 'A controller that learned the item from feedback, as in the DIVA model, by commanding 17 muscles. Shown with feedback off, after learning. Provisional: it uses the same rigid tongue and the same tracing of the tongue tip.', lack: 'No muscles yet for the soft palate or the height of the larynx, which follow position commands.' },
   diva_position: { name: 'DIVA, position commands', text: 'The same controller, commanding positions of the jaw, tongue, and lips instead of muscles.', lack: 'It has no muscles.' },
   whole: { name: 'Whole path optimized', text: 'Commands for the whole utterance were adjusted together until movement, formants, and closures matched.', lack: 'The commands are positions, so it has no muscles.' } };
 
