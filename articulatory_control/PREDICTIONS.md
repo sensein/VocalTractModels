@@ -92,3 +92,17 @@ One constant command per phoneme failed in the sentences (D2). That does not spe
 - **P1. Pressure on the palate.** Closures need targets beyond the palate. With them, the closures of /t/ and /k/ hold when the jaw is pulled down by 1 N. With commands that only just touch the palate, they open.
 - **P2. Jaw load in vowels.** The jaw carries the tongue with it, but the tongue surface under the palate moves less than the jaw. DIVA brings back part of the constriction after its somatosensory delay.
 - **P3. Shifted F1.** The response has about the same size and delay as with the rigid tongue (about 20% of the shift after 0.9 s), because it is set by the gains and the delay.
+
+## Choice of a posture inside a region (written December 27, 2026, before any of these runs)
+Seen before this was written: the error of all earlier versions split into sounds with and without a region (`film/region_coverage.py`). Sounds that the items do not have hold 12% of the frames of sentence 1 with errors of 7 to 9 mm, and 41% of sentence 2 with errors near 4.3 mm. In covered sounds the fixed commands are off by 2.4 and 3.3 mm, the regions by 2.8 and 3.3 mm, and the best path inside the regions by 1.5 and 2.1 mm. The claims below are about covered sounds.
+
+Three forms of preference, each with few fitted values. The values are learned from the items and tested on the sentences, then learned on one sentence and tested on the other.
+- *Stored command.* The command starts from the one learned for the sound, as in DIVA's feedforward part, and is changed only as far as the region asks. Two values: the pull of the stored command and that of the command before. The stored commands are learned from the items with a cost of effort (256 numbers).
+- *Habitual posture.* A pull toward one posture of this speaker, the mean of the stored commands. Two values.
+- *Cost of moving.* Jaw and hyoid, muscles from outside the tongue, and muscles inside it differ in how much a change costs. Three values.
+
+- **C1.** The stored command is the best of the three. It beats plain regions by 5 to 15% in the sentences, and fixed commands by less than 10%.
+- **C2.** The habitual posture helps the items and the sentences by less than 5%.
+- **C3.** Unequal costs help the items by at least 5%, but most of that is lost in the sentences.
+- **C4.** No form closes half of the gap between plain regions and the best path inside the regions.
+- **C5.** Values learned from one sentence keep at least half of their gain on the other.

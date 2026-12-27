@@ -1,0 +1,288 @@
+{
+ "sentence 1": {
+  "frames": {
+   "often": 73,
+   "rare": 34,
+   "none": 15,
+   "pause": 3
+  },
+  "covered, away from uncovered sounds": 93,
+  "sounds without a region": [
+   "aɪ",
+   "v",
+   "w",
+   "ð",
+   "ɔ"
+  ],
+  "constant commands": {
+   "all": 3.08,
+   "covered": 2.43,
+   "often": 2.47,
+   "rare": 2.35,
+   "covered_away": 2.43,
+   "without_region": 7.19
+  },
+  "regions": {
+   "all": 3.56,
+   "covered": 2.75,
+   "often": 2.81,
+   "rare": 2.63,
+   "covered_away": 2.69,
+   "without_region": 8.73
+  },
+  "regions, planned ahead": {
+   "all": 3.61,
+   "covered": 2.81,
+   "often": 2.89,
+   "rare": 2.63,
+   "covered_away": 2.74,
+   "without_region": 8.82
+  },
+  "points": {
+   "all": 3.06,
+   "covered": 2.44,
+   "often": 2.45,
+   "rare": 2.43,
+   "covered_away": 2.42,
+   "without_region": 7.0
+  },
+  "points, planned ahead": {
+   "all": 3.03,
+   "covered": 2.4,
+   "often": 2.44,
+   "rare": 2.31,
+   "covered_away": 2.38,
+   "without_region": 7.04
+  },
+  "formant regions for vowels": {
+   "all": 3.72,
+   "covered": 2.91,
+   "often": 3.08,
+   "rare": 2.54,
+   "covered_away": 2.8,
+   "without_region": 9.04
+  },
+  "constriction regions": {
+   "all": 3.59,
+   "covered": 2.78,
+   "often": 2.84,
+   "rare": 2.65,
+   "covered_away": 2.7,
+   "without_region": 8.86
+  },
+  "regions, planned ahead, smallest movement of the surface": {
+   "all": 3.28,
+   "covered": 2.6,
+   "often": 2.67,
+   "rare": 2.45,
+   "covered_away": 2.54,
+   "without_region": 7.63
+  },
+  "nearest to the film inside the regions": {
+   "all": 2.05,
+   "covered": 1.47,
+   "often": 1.57,
+   "rare": 1.26,
+   "covered_away": 1.41,
+   "without_region": 5.69
+  },
+  "nearest to the film without regions": {
+   "all": 1.58,
+   "covered": 1.26,
+   "often": 1.32,
+   "rare": 1.15,
+   "covered_away": 1.17,
+   "without_region": 3.58
+  },
+  "regions, cost of a miss grows with time": {
+   "all": 3.54,
+   "covered": 2.74,
+   "often": 2.87,
+   "rare": 2.45,
+   "covered_away": 2.63,
+   "without_region": 8.72
+  },
+  "regions, planned ahead, cost of a miss grows with time": {
+   "all": 3.67,
+   "covered": 2.88,
+   "often": 3.03,
+   "rare": 2.57,
+   "covered_away": 2.78,
+   "without_region": 8.73
+  },
+  "points, planned ahead, cost of a miss grows with time": {
+   "all": 3.15,
+   "covered": 2.51,
+   "often": 2.6,
+   "rare": 2.33,
+   "covered_away": 2.49,
+   "without_region": 7.16
+  },
+  "commands fitted, one per phoneme (from the film)": {
+   "all": 2.1,
+   "covered": 1.71,
+   "often": 1.72,
+   "rare": 1.7,
+   "covered_away": 1.74,
+   "without_region": 4.55
+  },
+  "a command for every segment (from the film)": {
+   "all": 1.68,
+   "covered": 1.36,
+   "often": 1.39,
+   "rare": 1.3,
+   "covered_away": 1.28,
+   "without_region": 3.72
+  },
+  "still tongue": {
+   "all": 4.06,
+   "covered": 3.76,
+   "without_region": 5.86
+  }
+ },
+ "sentence 2": {
+  "frames": {
+   "often": 28,
+   "rare": 35,
+   "none": 44,
+   "pause": 2
+  },
+  "covered, away from uncovered sounds": 41,
+  "sounds without a region": [
+   "aɪ",
+   "j",
+   "l",
+   "oʊ",
+   "v",
+   "ɔ",
+   "ɚ",
+   "ʃ",
+   "ʌ"
+  ],
+  "constant commands": {
+   "all": 3.77,
+   "covered": 3.34,
+   "often": 3.05,
+   "rare": 3.58,
+   "covered_away": 3.42,
+   "without_region": 4.33
+  },
+  "regions": {
+   "all": 3.75,
+   "covered": 3.3,
+   "often": 3.14,
+   "rare": 3.43,
+   "covered_away": 3.3,
+   "without_region": 4.36
+  },
+  "regions, planned ahead": {
+   "all": 3.71,
+   "covered": 3.24,
+   "often": 3.01,
+   "rare": 3.43,
+   "covered_away": 3.28,
+   "without_region": 4.33
+  },
+  "points": {
+   "all": 3.77,
+   "covered": 3.42,
+   "often": 3.27,
+   "rare": 3.54,
+   "covered_away": 3.4,
+   "without_region": 4.24
+  },
+  "points, planned ahead": {
+   "all": 3.78,
+   "covered": 3.42,
+   "often": 3.24,
+   "rare": 3.57,
+   "covered_away": 3.41,
+   "without_region": 4.25
+  },
+  "formant regions for vowels": {
+   "all": 4.06,
+   "covered": 3.74,
+   "often": 3.13,
+   "rare": 4.23,
+   "covered_away": 3.9,
+   "without_region": 4.47
+  },
+  "constriction regions": {
+   "all": 3.84,
+   "covered": 3.4,
+   "often": 3.24,
+   "rare": 3.52,
+   "covered_away": 3.42,
+   "without_region": 4.45
+  },
+  "regions, planned ahead, smallest movement of the surface": {
+   "all": 3.52,
+   "covered": 3.03,
+   "often": 3.0,
+   "rare": 3.05,
+   "covered_away": 3.02,
+   "without_region": 4.17
+  },
+  "nearest to the film inside the regions": {
+   "all": 2.65,
+   "covered": 2.06,
+   "often": 2.15,
+   "rare": 1.99,
+   "covered_away": 1.99,
+   "without_region": 3.45
+  },
+  "nearest to the film without regions": {
+   "all": 2.11,
+   "covered": 1.44,
+   "often": 1.48,
+   "rare": 1.4,
+   "covered_away": 1.34,
+   "without_region": 3.04
+  },
+  "regions, cost of a miss grows with time": {
+   "all": 3.92,
+   "covered": 3.4,
+   "often": 3.3,
+   "rare": 3.47,
+   "covered_away": 3.32,
+   "without_region": 4.62
+  },
+  "regions, planned ahead, cost of a miss grows with time": {
+   "all": 3.8,
+   "covered": 3.31,
+   "often": 3.08,
+   "rare": 3.5,
+   "covered_away": 3.31,
+   "without_region": 4.45
+  },
+  "points, planned ahead, cost of a miss grows with time": {
+   "all": 3.75,
+   "covered": 3.39,
+   "often": 3.31,
+   "rare": 3.45,
+   "covered_away": 3.41,
+   "without_region": 4.22
+  },
+  "commands fitted, one per phoneme (from the film)": {
+   "all": 2.58,
+   "covered": 1.91,
+   "often": 1.94,
+   "rare": 1.89,
+   "covered_away": 1.63,
+   "without_region": 3.5
+  },
+  "a command for every segment (from the film)": {
+   "all": 2.18,
+   "covered": 1.41,
+   "often": 1.51,
+   "rare": 1.33,
+   "covered_away": 1.25,
+   "without_region": 3.25
+  },
+  "still tongue": {
+   "all": 4.75,
+   "covered": 4.79,
+   "without_region": 4.64
+  }
+ }
+}

@@ -1,0 +1,131 @@
+{
+ "items": {
+  "sounds": 88,
+  "stored_command": 3.09,
+  "own_shift": 2.73,
+  "shift of the other sentence": 2.73,
+  "neighbors, weights from the items (before, after)": [
+   [
+    0.01,
+    0.26
+   ],
+   2.81
+  ],
+  "neighbors, weights from the other sentence": [
+   [
+    0.01,
+    0.26
+   ],
+   2.81
+  ],
+  "shift and neighbors of the other sentence": 2.43,
+  "shift, mm: forward and up at root, back, top, blade, tip": [
+   [
+    0.2,
+    -2.9
+   ],
+   [
+    0.4,
+    -2.2
+   ],
+   [
+    -0.7,
+    -0.7
+   ],
+   [
+    -0.4,
+    0.6
+   ],
+   [
+    0.2,
+    0.5
+   ]
+  ]
+ },
+ "sentence 1": {
+  "sounds": 28,
+  "stored_command": 3.46,
+  "own_shift": 3.3,
+  "shift of the other sentence": 3.45,
+  "neighbors, weights from the items (before, after)": [
+   [
+    0.01,
+    0.26
+   ],
+   3.19
+  ],
+  "neighbors, weights from the other sentence": [
+   [
+    0.41,
+    0.19
+   ],
+   3.41
+  ],
+  "shift and neighbors of the other sentence": 3.25,
+  "shift, mm: forward and up at root, back, top, blade, tip": [
+   [
+    -1.1,
+    -0.7
+   ],
+   [
+    -1.7,
+    -0.3
+   ],
+   [
+    -0.8,
+    0.2
+   ],
+   [
+    -0.2,
+    1.3
+   ],
+   [
+    0.5,
+    1.2
+   ]
+  ]
+ },
+ "sentence 2": {
+  "sounds": 15,
+  "stored_command": 4.58,
+  "own_shift": 4.35,
+  "shift of the other sentence": 4.43,
+  "neighbors, weights from the items (before, after)": [
+   [
+    0.01,
+    0.26
+   ],
+   4.31
+  ],
+  "neighbors, weights from the other sentence": [
+   [
+    0.19,
+    0.14
+   ],
+   4.1
+  ],
+  "shift and neighbors of the other sentence": 3.89,
+  "shift, mm: forward and up at root, back, top, blade, tip": [
+   [
+    0.7,
+    -0.6
+   ],
+   [
+    -1.0,
+    -0.1
+   ],
+   [
+    -1.5,
+    1.3
+   ],
+   [
+    -0.5,
+    1.2
+   ],
+   [
+    0.6,
+    1.8
+   ]
+  ]
+ }
+}

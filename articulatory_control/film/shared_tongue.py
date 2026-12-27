@@ -7,6 +7,7 @@ shared_tongue.py learn FOLD (0 to 4, or 5 for all) | sentence 0|1 | report"""
 import sys, pathlib, json, pickle; sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 from film.fit_hydrostat import SH as TS
 from film.shared_targets import *; from film.fit_hydrostat import cm, px, LINE, SE, make, fixed, nearest, OL, MUS as TM, HY, H3; from film.tongue_net import starts
+import os; EFFORT = float(os.environ.get('EFFORT', .15)); TAG = '' if EFFORT == .15 else '_effort'          # weight of the squared activations. With .15 the learned commands peak near 30%; with 3 (EFFORT=3, files with _effort) near the 15% of the fits to single frames
 f4 = lambda v: jnp.array(np.asarray(v), float); NA = len(TM); FPS = 30.005; W0 = f4([28.] * 14); WJ = 24.; TA = .02
 Q = np.load('results/tongue_net.npz'); NET = {k: f4(Q[k]) for k in Q.files}; NL = 3; m_ = make(); NT = len(m_.top)
 XF = np.stack([fixed(m_, k)[[0, 1, 3]].ravel() for k in range(len(LINE))]); U_ = np.arange(70, 1664); X0 = np.median(XF[U_], 0); _u, _s, JV = np.linalg.svd(XF[U_] - X0, full_matrices=False); JV = JV[:4]; JS = _s[:4] / len(U_) ** .5; print('jaw and hyoid, share of movement in four numbers', round(float((_s[:4] ** 2).sum() / (_s ** 2).sum()), 3)) if __name__ == '__main__' else None
@@ -36,7 +37,7 @@ def fit_error(z, j, d, U):
     hub = lambda r: jnp.sqrt(1 + r ** 2) - 1
     def one(i, L, se, jf, cl):
         P = surface(z[i]); T, B = P[:NT], P[NT - 1:]; q, n, k = nearest(T, L[:40]); r = ((T - q) * n).sum(1) / (.08 + se[k]); q2, n2, k2 = nearest(B, L[39:]); r2 = ((B - q2) * n2).sum(1) / (.08 + se[39 + k2]); tip = (P[NT - 1] - L[39]) / (.12 + se[39]); c = cl[0] * jax.nn.relu(gap(P, 12, NT) - .03) + cl[1] * jax.nn.relu(gap(P, 3, 14) - .03); return hub(r).mean() + .4 * hub(r2).mean() + .3 * hub(tip).sum() + .2 * hub((j[i] - jf) * f4(JS) / .1).sum() + 8 * c
-    e = jax.vmap(one)(d['i'].astype(int), d['L'], d['se'], d['j'], d['cl']); return e @ d['w'] / d['w'].sum() + .15 * (U[:, :NA] ** 2).sum(1).mean()
+    e = jax.vmap(one)(d['i'].astype(int), d['L'], d['se'], d['j'], d['cl']); return e @ d['w'] / d['w'].sum() + EFFORT * (U[:, :NA] ** 2).sum(1).mean()
 def measure(z, j, d, c):
     """Distances from the traced surface to the model's (mm, root to tip), jaw and hyoid, closures, and the tip."""
     n = int(d['w'].sum()); i = d['i'][:n].astype(int); D, tips = [], []
@@ -62,7 +63,7 @@ def learn_(f, n=400):
     if f == NF:
         def loss1(q): return jnp.mean(jax.vmap(lambda P, on, co, d, g: (lambda U, z: fit_error(*z, d, U))(*path(P, q['tm'], on, co, g)))(q['P'], ON, CO, D, g0))
         q, _ = jax.jit(lambda q: adam(loss1, q, n, .04))(dict(P=p['P'][J], tm=p['tm'])); z, j = jax.jit(jax.vmap(lambda P, on, co, g: path(P, q['tm'], on, co, g)[1]))(q['P'], ON, CO, g0); res['own'] = [measure(np.array(a), None, e, c) for a, e, c in zip(z, E, I)]
-    mean = lambda R: round(float(np.mean([r['mm'] for r in R])), 2); print(f, 'loss', h[0].round(2), h[-1].round(2), 'timing', (5 * np.exp(res['tm'])).round(0), 'learned mm', mean([R[i] for i in tr]), 'left out', mean([R[i] for i in out_]) if out_ else '', 'own', mean(res['own']) if f == NF else ''); pickle.dump(res, open(f'{DATA}/shared_fe_{f}.pkl', 'wb'))
+    mean = lambda R: round(float(np.mean([r['mm'] for r in R])), 2); print(f, 'loss', h[0].round(2), h[-1].round(2), 'timing', (5 * np.exp(res['tm'])).round(0), 'learned mm', mean([R[i] for i in tr]), 'left out', mean([R[i] for i in out_]) if out_ else '', 'own', mean(res['own']) if f == NF else ''); pickle.dump(res, open(f'{DATA}/shared_fe_{f}{TAG}.pkl', 'wb'))
 def sentence_(si, n=400):
     L = pickle.load(open(f'{DATA}/shared_fe_{NF}.pkl', 'rb')); known, idx = L['known'], {p: i for i, p in enumerate(L['known'])}; c = case([s for s in SEG[si]], LAGS[si], f'sentence {si + 1}'); e = film_case(c, LAGS[si], 130); J, ON, CO = pack([c], known, idx); d = {k: v[0] for k, v in pile([e]).items()}; P, tm = jnp.array(L['P']), jnp.array(L['tm']); j, on, co = J[0], ON[0], CO[0]; T = len(c['y']); g0 = f4(begin(e)); out = {}
     def run(q): Pq = q.get('P', P)[j] + q.get('dP', 0.); U = gates(on, co, T, time_of(q.get('tm', tm)), 12 * jnp.tanh(q['s']) if 's' in q else 0.) @ dec(Pq); return U, play(U, U[0, :NA], g0)

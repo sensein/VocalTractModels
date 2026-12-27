@@ -63,3 +63,12 @@ def test_neck_muscles():
 def test_airway_of_the_deformable_tongue():
     from vt.airway import tract, FIT; from vt.acoustics import formants_from_area as ff; q = np.load('results/tongue_net.npz'); P = jnp.array(q['m0'].reshape(-1, 2)[:21]); f = lambda d: ff(*tract(P + jnp.array([0., d]), .7, 0., jnp.array([1., 0.]))[0])
     a, b = np.array(f(0.)), np.array(f(.3)); assert 250 < a[0] < 900 and a[1] > a[0] + 200 and b[0] < a[0] and np.isfinite(np.array(jax.jacfwd(f)(0.))).all()          # a higher tongue lowers F1
+
+def test_sound_in_time():
+    """A plain tube resonates where it should, a closure stops the sound at the lips and builds up pressure, and its release is loud."""
+    from vt import timedomain as td; from vt.folds import Larynx
+    T = 80; A = np.full((T, 42), 3.); L = np.tile(np.r_[np.full(3, .6), np.full(39, 15.2 / 39)], (T, 1)); an = Larynx(kt=.5, muc=2500., mub=5000., L0=1.8); one = np.ones(T)
+    y, o = td.synth(A, L, 7 * one, .2 * one, .045 * one, 0 * one, an, full=True); from scipy import signal
+    f, P = signal.welch(y[2000:], td.FS, nperseg=512, nfft=4096); H = 10 * np.log10(np.convolve(P, np.hanning(41) / 20, 'same')); w = (f > 900) & (f < 2000); assert abs(f[w][H[w].argmax()] - 1480) < 160
+    A2 = A.copy(); A2[40:60, 34] = 0.; ga = .045 * one; ga[38:66] = .2; y, o = td.synth(A2, L, 7 * one, .2 * one, ga, 0 * one, an, full=True); r = td.SRT * 5 // 1000
+    assert o[52 * r:58 * r, 4].mean() > 4.5 * 980 and abs(o[45 * r:55 * r, 0]).max() < 1. and np.std(y[60 * 80:61 * 80 + 40]) > 5 * np.std(y[50 * 80:56 * 80])

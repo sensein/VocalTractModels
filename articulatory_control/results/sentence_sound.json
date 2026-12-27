@@ -1,0 +1,122 @@
+{
+ "Film rebuilt from pulses, noise, and a filter": {
+  "estoi": [
+   0.828,
+   0.826
+  ],
+  "phones": 100,
+  "vowels": 100,
+  "consonants": 100,
+  "level_low": 3.5,
+  "level_high": 2.7,
+  "dist": [
+   2.38,
+   2.24
+  ]
+ },
+ "New sound, new tongue fitted to the picture and the sound": {
+  "estoi": [
+   0.466,
+   0.499
+  ],
+  "phones": 49,
+  "vowels": 72,
+  "consonants": 36,
+  "level_low": 5.5,
+  "level_high": 8.7,
+  "dist": [
+   6.21,
+   5.8
+  ]
+ },
+ "New sound, new tongue fitted to the sound alone": {
+  "estoi": [
+   0.487,
+   0.512
+  ],
+  "phones": 54,
+  "vowels": 88,
+  "consonants": 33,
+  "level_low": 5.6,
+  "level_high": 8.4,
+  "dist": [
+   6.09,
+   5.78
+  ]
+ },
+ "New sound, new tongue fitted to the picture alone": {
+  "estoi": [
+   0.418,
+   0.369
+  ],
+  "phones": 33,
+  "vowels": 40,
+  "consonants": 29,
+  "level_low": 6.0,
+  "level_high": 8.5,
+  "dist": [
+   6.9,
+   6.43
+  ]
+ },
+ "New sound, target regions from single words": {
+  "estoi": [
+   0.323,
+   0.346
+  ],
+  "phones": 30,
+  "vowels": 32,
+  "consonants": 29,
+  "level_low": 6.6,
+  "level_high": 9.9,
+  "dist": [
+   7.55,
+   6.99
+  ]
+ },
+ "New sound, earlier rigid tongue": {
+  "estoi": [
+   0.445,
+   0.456
+  ],
+  "phones": 51,
+  "vowels": 80,
+  "consonants": 33,
+  "level_low": 5.7,
+  "level_high": 10.3,
+  "dist": [
+   6.42,
+   6.31
+  ]
+ },
+ "Earlier sound, new tongue fitted to the picture": {
+  "estoi": [
+   0.273,
+   0.257
+  ],
+  "phones": 28,
+  "vowels": 36,
+  "consonants": 24,
+  "level_low": 7.4,
+  "level_high": 13.2,
+  "dist": [
+   7.88,
+   8.04
+  ]
+ },
+ "Earlier sound, target regions from single words": {
+  "estoi": [
+   0.192,
+   0.228
+  ],
+  "phones": 21,
+  "vowels": 32,
+  "consonants": 14,
+  "level_low": 8.9,
+  "level_high": 15.0,
+  "dist": [
+   9.29,
+   9.98
+  ]
+ }
+}

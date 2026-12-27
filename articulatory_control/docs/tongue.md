@@ -93,6 +93,37 @@ The widths of the airway are read off the surface of the mesh on the same gridli
 - For the synthesis, the airway counts as closed where the tongue is within 1 mm of the palate, because neither the trace nor the network is better than that.
 - Mean distance between the spectra of the synthesis and the recording: 7.9 and 8.0 dB with commands fitted to the film, against 7.5 and 8.5 dB for the earlier synthesis, whose paths were fitted to the formants as well. With target regions it is 9.3 and 10.0 dB, and with fixed commands 9.8 and 10.2 dB (`results/tongue_sound.json`). Breathing, glottis, soft palate, and lips are the same in all of them. Judged by spectra only: the sound was not listened to.
 
+## Sound of the sentences, corrected (`vt/timedomain.py`, `film/say.py`, `film/tongue_fit_sound.py`)
+A listener found that the sound described above does not sound like the sentences. The mean distance between spectra had hidden closures that leaked, bursts that were missing, an /l/ that turned to noise, too much high frequency, and vowels that sound like other vowels. The checks are now made sound by sound (`film/sound_check.py`):
+
+- *Intelligibility measure* (extended short-time objective intelligibility, [Jensen and Taal, 2016](https://doi.org/10.1109/TASLP.2016.2585878)), 0 to 1, with the film's sound as the reference. Written here from its definition.
+- *Nearest sound*: how often a segment of the model is closest, among all segments of the film's two sentences, to one of the same phoneme.
+- *Level* below and above 3.5 kHz per segment, against the film's.
+
+| | intelligibility measure, sentences 1 and 2 | nearest sound right, vowels and consonants | tongue, mm |
+|---|---|---|---|
+| film rebuilt from pulses, noise, and a filter | .83 .83 | 100% 100% | |
+| before, fitted to the picture | .27 .26 | 36% 24% | 1.6 2.1 |
+| before, target regions | .19 .23 | 32% 14% | 3.6 3.7 |
+| **now, fitted to picture and sound** | **.47 .50** | **72% 36%** | **1.6 1.7** |
+| now, fitted to the sound alone | .49 .51 | 88% 33% | 2.9 3.0 |
+| now, fitted to the picture alone | .42 .37 | 40% 29% | 1.6 2.1 |
+| now, target regions | .32 .35 | 32% 29% | 3.6 3.7 |
+| now, earlier rigid tongue | .45 .46 | 80% 33% | |
+
+The film's own sounds find another token of the same phoneme in 39% of cases, so the last columns are not a scale from 0 to 100. The random parts of the source move them by several points from run to run. No person has rated these sounds yet.
+
+What changed:
+- **The sound is computed in time.** The airway is a chain of tubes with yielding walls and a nasal branch, driven by lung pressure through the three-mass vocal folds, which feel the pressure above them. Pressure behind a closure, bursts, and breath after a release follow from this and are not added by rule.
+- **Closures are set by the film's sound.** The contour is good to about 1 mm, which cannot say whether an airway of a few square millimeters is open. So the closing and opening moments of consonants come from the marked events in the sound, the opening speed from Stevens, *Acoustic Phonetics* (1998; values as recalled, not checked against the book), and the area in fricatives is fixed. This holds for every "now" row, the target regions included.
+- **The commands are fitted to the sound too.** They bring the envelope of the spectrum in vowels, glides, /l/, and nasals to the film's, 150 to 3,600 Hz. The tongue stays as close to the film as before.
+- **Assumed, because a side view cannot show it:** passages beside the tongue in /l/ (0.4 cm^2), the width of the lips (one factor per phoneme and sentence, fitted), a space under the tongue in the r of "her" (fitted), an enlarging throat in voiced stops (130 cm^3 per s), and firmer closing of the folds under oral pressure.
+- **One fixed filter** gives both sentences the film's average spectrum in vowels. It stands for the recording and the voice together.
+
+What it says about control: the fit to the sound alone reaches the sound at least as well, with a tongue 2.9 to 3.0 mm from the film's. So many tongue shapes give nearly the same sound, and the sound does not single out this speaker's. In a DIVA-like controller the auditory target fixes the vowels, and something else has to choose the posture.
+
+What is still off: the vowels lose more than the consonants (film with only the model's vowels put in: .67 and .62; with only its consonants: about .71 and .76). With a perfect envelope this source would reach .78 and .74 for the vowels. /ʌ/, /ɚ/, and the long /u/ are the least exact. The target regions keep their wrong vowels, because the single words do not contain all of the sentences' sounds, and the regions are wide.
+
 ## Target regions instead of fixed commands (`film/regions.py`, `film/region_check.py`)
 In DIVA the target of a sound is a region in auditory and somatosensory space ([Guenther, 1995](https://doi.org/10.1037/0033-295X.102.3.594)), and the commands depend on the region and on the posture before it. One fixed command per phoneme failing in the sentences does not speak against that. So each phoneme got a region from its tokens in the single items: mean and spread of F1 to F3 (vowels), of the degree and place of the constriction at the front, at the body, and in the pharynx, and for stops and nasals a contact force of 1 to 4 kPa cm, which is assumed because the film does not show it. Commands are the smallest change from the command before that brings the tongue into the region. The weights were set beforehand. The regions hold 250 numbers and the fixed commands 256, for the same 16 phonemes. The regions were measured, not fitted to the contour.
 
@@ -123,6 +154,21 @@ The regions are not the main problem. A path inside them, chosen with the film i
 
 Limits of this test: most phonemes have one to seven tokens, and /ə, ɛ, ɑ, t/ more. Regions of rare phonemes borrow their spread from their class. Sounds that the items do not have (/w, ð, v, ʃ, l, ɔ, ʌ/ and the diphthongs among them) have no region, and the tongue passes over them. Lips and larynx height come from the film in every version.
 
+### Which sounds cause the error, and a preferred posture inside a region (`film/region_coverage.py`, `film/posture_choice.py`)
+Sounds that the single words do not have hold 12% of the frames of sentence 1, with errors of 7 to 9 mm, and 41% of sentence 2, with errors near 4.3 mm. In the sounds that they do have, fixed commands are 2.4 and 3.3 mm off, regions 2.8 and 3.3, and the best path inside the regions 1.5 and 2.1. So the conclusion above needs a correction: in sentence 1 the commands from single words carry over nearly as well as to left-out words (2.0 mm), and most of the error comes from sounds that were never learned.
+
+Three simple rules for choosing the posture inside a region, with one to three fitted values each (covered sounds, mm, sentences 1 and 2):
+
+| values learned from | plain regions | stored command | habitual posture | unequal costs |
+|---|---|---|---|---|
+| single words | 2.77 3.22 | 2.59 3.41 | 2.79 3.51 | 2.79 3.88 |
+| sentence 1 (tested on 2) | | 3.22 | 3.61 | 3.53 |
+| sentence 2 (tested on 1) | | 2.62 | 2.88 | 2.71 |
+
+Starting from a stored command, as DIVA's feedforward part does, helps sentence 1 by 6% and not sentence 2 (C1 half held). A habitual posture does not help (C2 held). Unequal costs help the single words by 4 to 5% and nothing else (C3 nearly held). No rule closes half of the gap to the best path inside the regions (C4 held), and values from one sentence hardly help the other (C5 failed). Runs that combine the rules, and runs with words left out, were not finished.
+
+A limit on all such rules: the same sound in the same surroundings differs by 1.4 mm between two tokens, and in other surroundings by 3.1 mm. Any rule that knows only the sound cannot do better than about 2.2 to 2.4 mm (`film/token_spread.py`). In sentence 1 the stored commands are close to that. What is missing is the influence of the neighboring sounds, not a better posture per sound.
+
 ## Pressure on the palate (`experiments/palate_pressure.py`)
 The contour shows where the tongue is, not how hard it pushes. Commands were solved on the mesh itself in two versions, one that presses on the palate with at least 1 kPa cm (about 0.1 N per cm of width) and one that only just touches. The jaw was then lowered in steps of 1 mm with the commands unchanged.
 
@@ -146,6 +192,16 @@ The controller has the region targets, a somatosensory delay of 40 ms, and an au
 - **Its second half failed.** Feedback brings F1 in /i/ from +22 to +19.5% after 600 ms and does nothing in /ɛ/ and /æ/, because the vowel is still inside its region. With region targets, a load that leaves a sound inside its region calls for no correction.
 - **P3 held for /ɛ/** with hearing alone: 20% of an F1 shift of +25% after 0.9 s, starting after 170 ms (rigid tongue: 21% and 175 ms). With somatosensory feedback as well, the response to that shift falls to 1%, because the constriction leaves its region and is pulled back.
 - **The answer depends on where the vowel sits in its region.** In /æ/ and /ʊ/ the produced F1 is below the middle of the region. F1 heard 25% higher gets a response of 4 to 5%, and F1 heard 20% lower one of 20 to 29%. With point targets both directions get a response (16 to 53%). The regions of /æ/ and /ʊ/ rest on one token each, so the sizes are examples. A speaker's own vowels could test this with the browser page for shifted feedback: responses should be smallest for shifts that move a vowel toward the middle of its own range. This has not been compared with recordings.
+
+### What a session with shifted feedback would need to test this
+The prediction needs the speaker's own regions, so a session has to measure them first. Nothing here changes the browser page.
+
+- **Baseline.** At least 30 unshifted trials per vowel, spoken over the whole session and not only at the start, for two vowels with different spread. They give the middle and the spread of F1 and F2. About 30 trials fix the middle to within a fifth of the spread.
+- **Shifts by position.** In each shifted trial, F1 measured in the first 100 ms (before any response is possible) says where in the region the trial started. Shifts go toward the middle and away from it, in random order, with unshifted trials between them.
+- **Two sizes.** One shift smaller than the half-width of the region (about 5% of F1) and one well beyond it (20 to 25%). A point target predicts responses in proportion to the shift. A region predicts almost none to the small shift, and less to a shift toward the middle than to the same shift away from it.
+- **Number.** If single responses scatter by 4% of F1 (assumed) and the two directions differ by 4%, as between the simulated +25 and -20% in /æ/, about 16 trials per condition are enough. For half that difference it takes about 65.
+- **Timing.** Responses are read 0.5 to 0.9 s after onset, so vowels have to be held for a second.
+- **A limit.** A spread measured in single words may be wider than the region that the speaker corrects to. The width should be fitted from the responses as well, and compared with the spread.
 
 ### What is missing
 - The mesh has contact with the palate but not with the teeth, and in /g/ its front lies slightly inside the lower teeth.

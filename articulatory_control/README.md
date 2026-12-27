@@ -73,6 +73,8 @@ Mean difference from the recording in 36 mel bands (dB). Settings were chosen on
 
 These values rose by 0.1 to 0.4 dB when the sound events were marked again and the model refitted, and the settings were not chosen again. Before the first retracing the three newer versions were at 7.0, 6.5, and 7.1 on the items.
 
+**Update, December 27.** The sentences are now computed in time, with pressure, voicing, and noise following from the airway and the vocal folds, and the deformable tongue is fitted to the sound as well as the picture. On an intelligibility measure from 0 to 1 against the film's sound, they went from .27 and .26 to .47 and .50; the film's own sound rebuilt from pulses, noise, and a filter reaches .83. See [docs/tongue.md](docs/tongue.md#sound-of-the-sentences-corrected-vttimedomainpy-filmsaypy-filmtongue_fit_soundpy).
+
 ### From items to sentences
 One command per phoneme, 17 muscle activations or nine positions, was learned from the single items and then used for the two sentences without refitting (`film/shared_targets.py`; predictions T1 to T6 were written first).
 
@@ -135,4 +137,5 @@ Python 3.12 and `pip install -r requirements.txt`. The film is not in this repos
 5. Voice and sound: `film/voice_fit.py`, `film/tune_sound.py`, `film/eval_sound.py 0 1`, `film/transfer.py`, `film/render.py OUT.mp4`, `film/figure2.py OUT.png`
 6. Muscles: `film/muscle_fit.py fit|redundancy|steps`, `film/figure_muscles.py OUT.png`; in the loop: `control/forward.py spread`, `experiments/muscle_control.py film 0|1|2|3 4`, then `join`, `shift`, `adapt`, `load`, and `spread`, `experiments/figure_muscle_control.py OUT.png`
 7. Tongue shape and targets: `film/tongue_shape.py`, `film/spline_tongue.py`, `film/shared_targets.py learn|sentence|report`, `film/fit_hydrostat.py OUT.npz PART PARTS [every]`, `film/hydrostat_report.py`, `film/held_out_part.py`, `film/tongue_net.py sample|press|train`, `film/shared_tongue.py learn|sentence|report`, `film/airway_fit.py`, `film/regions.py items|sentence|report`, `film/region_check.py`, `film/tongue_sound.py`, `film/tongue_video.py`, `experiments/palate_pressure.py`, `experiments/deformable_loads.py`, `film/fit_neck.py`
+   Sound of the sentences, after the tongue: `film/sound_check.py`, `film/tongue_fit_sound.py 0|1 1 3 final` (and `0|1 .05 3 sound` for the sound alone), `film/sentence_versions.py run`, `film/sentence_versions.py write FOLDER`
 8. Talkers: `people/check.py`, `people/recover.py`, `people/public_data.py` (needs `data/public/byTrial_4_23_21.csv` from [blab-lab/postMan](https://github.com/blab-lab/postMan)), `people/session.py FOLDER`
