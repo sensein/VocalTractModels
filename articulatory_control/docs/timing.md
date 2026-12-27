@@ -58,6 +58,8 @@ Sound errors on the 16 practice sentences (pasketti, adult): rule table 16% and 
 
 The voice's own lengths were tried too, on the older planner's movements and scaled to the controller's length for each sentence: 26% and 40%. The rule table at about the same overall pace gives 12% to 18% and 32% to 35%. So natural lengths alone do not make this model clearer. In natural speech weak syllables pass in 50 to 100 ms, and the model's movements do not reach their targets in that time. The movements between sounds have to improve along with the lengths.
 
+With the new weights the controller speaks at 5.3 syllables per second, as the voice does once its pause is left out. Sound errors are 28% and 49%, and CrisperWhisper finds 25 of 53 content words (rule table: 44, 41, and 38 at its three paces). The controller's timing makes the model harder to understand for the recognizers.
+
 ## Movements
 
 In the 16 practice sentences, some weak vowels miss their targets by more than strong ones (/i/, /u/, /ɑ/), others do not (/ɪ/). Shorter vowels do not miss by more in general (r = .15 between length and miss, within vowels, in the wrong direction). Undershoot that grows with pace has therefore not been shown.
