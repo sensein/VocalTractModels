@@ -66,13 +66,16 @@ The small network was trained on pairs of our model's state and the channels SPA
 | Shift, turn, and one scale per articulator | .63 | 76% |
 | Linear, points only | .81 | 52% |
 | Linear, points, velum, larynx, breathing, and airway | .84 | 38% |
-| Small network, points only | .88 | being scored |
-| Small network, everything | .90 | being scored |
+| Small network, points only | .88 | 42% |
+| Small network, airway only | .88 | 42% |
+| Small network, everything | .90 | 30% |
 | SPARC's own reading of the model's sound | | 33% |
 | The same, scrambled in time | | 96% |
 | Movements of another sentence | | 97% |
 
-A linear map learned on the model alone predicts the channels that SPARC reads from the film's two sentences at .78, as well as one learned on the film's other sentence (.79). Errors of 0.5, 1, and 2 mm in the points lower the correlation of the linear map from .81 to .79, .74, and .61. In reverse, SPARC's channels give the model's tongue points to 4.3 mm (their spread is 7.0 mm).
+A linear map learned on the model alone predicts the channels that SPARC reads from the film's two sentences at .78, as well as one learned on the film's other sentence (.79). Errors of 0.5, 1, and 2 mm in the points lower the correlation of the linear map from .81 to .79, .74, and .61, and change its sound errors from 52% to 55%, 53%, and 67%. In reverse, SPARC's channels give the model's tongue points to 4.3 mm (their spread is 7.0 mm).
+
+With velum, larynx, breathing, and airway added, the mapped movements give speech as good as SPARC's own reading of the model's sound. Points alone are enough for a usable map, but lack about 12 points of the errors.
 
 The earlier linear map in the table above was learned on one film sentence only, which explains its 84%.
 
