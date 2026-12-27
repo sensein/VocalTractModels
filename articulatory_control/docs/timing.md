@@ -1,6 +1,6 @@
 # Timing chosen by the controller
 
-State on December 27, 2026: the controller chooses its own timing, but the rule table is still closer to natural lengths and easier for the recognizers. No person has judged the result by ear yet.
+State on December 27, 2026: the controller chooses its own timing, but the rule table is still closer to natural lengths and easier for the recognizers. A listener who knew the words could recognize much in all versions, but found them unnatural and sluggish, the one with the natural voice's lengths too.
 
 `control/choose_time.py` plans the commands of a sentence and the length of every sound together. No sound has a length written in, and all start out at 100 ms. The plan makes one cost small:
 
@@ -86,3 +86,18 @@ With a cost that saturates, skipping a short sound was cheaper than saying it, a
 ## Tool used
 
 Kokoro 82M ([model](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0), package kokoro 0.9.4: a natural voice to compare lengths with. None of its sound is in the model's speech.
+
+## Lengths as a joint pattern
+
+A proposal from the listener: timing follows from a joint distribution over phonotactic context, gated by an overall gain. A first check on the natural voice's lengths (first and last sounds left out; learned on 120 sentences and tested on 100, only on words that were not in the training part; `listen/timing_context_new_words.py`):
+
+| Length predicted from | Variance explained |
+|---|---|
+| The sound alone | 39% |
+| and its neighbors | 54% |
+| and stress, place in the word, and last word | 75% |
+| and joint combinations of these | 73% |
+
+Context carries about as much as the sound itself. When the words are known from training, joint combinations bring it to 90%, so part of the pattern belongs to particular words. Limits: the voice is itself a network that sets lengths from context, so part of this is built in, and it speaks at one pace, so the gain cannot be tested with it. Recordings of people at several paces are needed for both.
+
+Lengths are not all of it, since the version with the voice's own lengths already carries this pattern. On average, the model's spectrum also changes as fast as the voice's (1.17 and 1.15 dB per ms), with faster peaks (2.4 and 2.0). So the sluggishness does not come from slow change overall. When each movement starts and how far it overlaps with its neighbors may belong to the joint pattern as well; this has not been tested.
