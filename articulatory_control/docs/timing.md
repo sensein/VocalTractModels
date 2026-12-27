@@ -24,7 +24,16 @@ Correction, 4:45 PM: an earlier version of this page gave the controller a lead 
 | Controller, kept out, without first and last sounds (211) | .57 | .55 |
 | Rule table, pace .85, same sounds | .62 | .54 |
 
-On the sentences kept out the controller is behind by .10 (.04 to .16 when the sentences are resampled). Its weights were fitted to the uncorrected lengths, and a new fit is needed.
+On the sentences kept out the controller is behind by .10 (.04 to .16 when the sentences are resampled). Its weights had been fitted to the uncorrected lengths.
+
+A new fit on corrected lengths (12 sentences, 9 settings tried, `listen/timing_refit.py`) changed little: .50 and .53 on its own sentences. On 16 more sentences not used before (244 sounds, `listen/timing_held_out_2.py`):
+
+| | Correlation (log) | RMS difference (log) |
+|---|---|---|
+| Controller, new weights | .49 | .54 |
+| Rule table, pace .85 | .59 | .53 |
+
+The controller is again behind, by .11 (.02 to .20). Two of its 244 sounds were shorter than 25 ms. So the costs as written here do not yet explain natural lengths as well as the rule table does.
 
 Median lengths in the same 16 sentences, in ms (the voice's lengths come in steps of 25 ms):
 

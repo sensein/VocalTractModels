@@ -11,7 +11,7 @@ Muscles, jaw, lips, velum, and glottis answer their commands with their own lags
 The form (understanding or parsing, effort, and duration weighed against each other) follows Simko and Cummins (2011); timing outside the units of phonology follows the argument of Turk and Shattuck-Hufnagel (2020)."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 from control.speak import *; import control.speak as CS, os
-WT = dict(TAU=.035, LAM=3., CT=40., WEAK=.6, FINAL=.12, MISS=.3, EFF=.5, KAP=2.5); LAG = dict(lips=.018, velum=.030, glottis=.016); FLOOR_ = .010; MAXP = 40; NTIME = int(os.environ.get('NTIME', 600));         # lags of a critically damped answer, s, assumed; KAP in WT: distance (in units of the target's tolerance) at which the match falls to 1/e
+WT = dict(TAU=.035, LAM=3., CT=40., WEAK=.5, FINAL=.6, MISS=.3, EFF=.5, KAP=2.5); LAG = dict(lips=.018, velum=.030, glottis=.016); FLOOR_ = .010; MAXP = 40; NTIME = int(os.environ.get('NTIME', 600));         # lags of a critically damped answer, s, assumed; KAP in WT: distance (in units of the target's tolerance) at which the match falls to 1/e
 def layout(words):
     """The list of targets of a sentence: name, precision, whether in the last syllable, and the sound it belongs to."""
     o = []; last = len(words) - 1
