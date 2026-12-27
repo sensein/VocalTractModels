@@ -6,7 +6,7 @@
 <meta name="description" content="Interactive viewer for a 1962 x-ray film of speech. Plays 31 short utterances and two sentences with the traced vocal tract, spectrogram, formants, pitch, movement of the jaw, tongue, lips, soft palate, and larynx, and muscle activity estimated by a model, on one timeline. Has guided examples for newcomers to phonetics, a free explorer, and an about page with sources. Dark film frame beside stacked line plots.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=d07c6fa">
+<link rel="stylesheet" href="style.css?v=ea19f82">
 </head>
 <body>
 <header>
@@ -106,10 +106,10 @@
   <ul>
     <li><b>How the activity was found:</b> a program adjusted ten activations every 20 ms until a simple mechanical model followed the traced jaw and tongue, and it preferred solutions with little activity. No recordings from muscles were used. The activity looks specific to each sound because the movement is.</li>
     <li><b>Why it is provisional:</b> the model's tongue is a rigid disk with a separate point for the tip. A real tongue changes shape and keeps its volume. The directions of pull, the stiffness, and the largest forces are assumed values, so the percentages cannot be compared with recordings.</li>
-    <li><b>Least reliable:</b> the two longitudinal muscles and the transverse muscle, which move the tongue tip. The tip was traced too smoothly in fast movements, and the superior longitudinal is above 80% of its limit for about 15% of the time in the sentences. The tongue is being traced again, and a tongue that changes shape will replace the disk.</li>
+    <li><b>Hidden for now:</b> the superior and inferior longitudinal muscles and the transverse muscle, which move the tongue tip. The tip was traced too smoothly in fast movements, and the superior longitudinal was above 80% of its limit for about 15% of the time in the sentences. The tongue is being traced again, and a tongue that changes shape will replace the disk.</li>
     <li><b>Agreement with recordings:</b> in recordings from two to five German speakers (Waltl and Hoole, 2008), the rear genioglossus was most active in high front vowels and the hyoglossus in low and back vowels, as in the model. The styloglossus was most active in high back vowels and the front genioglossus in high front vowels. In the model, both are most active in /ɑ/.</li>
     <li><b>What the movement leaves open:</b> ten muscles move five coordinates, so many combinations give the same movement. Within this model, five solutions from different starting points agreed on the pattern of the tongue muscles (correlations of 0.89 to 0.99), but not on the overall level, and less on the jaw muscles (0.61 and 0.56).</li>
-    <li><b>Two muscle models:</b> "Muscles fitted to the film" works backward from the movement and has ten muscles of the jaw and tongue. "DIVA, muscle commands" is a controller that learned each item by practice and adds seven muscles of the lips. The two agree on most differences between vowels, but the levels differ.</li>
+    <li><b>Two muscle models:</b> "Muscles fitted to the film" works backward from the movement and has ten muscles of the jaw and tongue, of which seven are shown. "DIVA, muscle commands" is a controller that learned each item by practice and adds seven muscles of the lips. The two agree on most differences between vowels, but the levels differ.</li>
     <li><b>What has no muscles yet:</b> the soft palate and the height of the larynx in both models, and the lips in the first model and in the sentences.</li>
     <li><b>What it covers:</b> 26 of the 31 items and both sentences. The five items without a model have /i/ in the first syllable.</li>
   </ul>
@@ -124,13 +124,13 @@
   <p id="stamp"></p>
 </article>
 
-<script src="js/signals.js?v=d07c6fa"></script>
-<script src="js/guide.js?v=d07c6fa"></script>
-<script src="js/refs.js?v=d07c6fa"></script>
-<script src="js/media.js?v=d07c6fa"></script>
-<script src="js/film.js?v=d07c6fa"></script>
-<script src="js/tracks.js?v=d07c6fa"></script>
-<script src="js/sounds.js?v=d07c6fa"></script>
-<script src="js/app.js?v=d07c6fa"></script>
+<script src="js/signals.js?v=ea19f82"></script>
+<script src="js/guide.js?v=ea19f82"></script>
+<script src="js/refs.js?v=ea19f82"></script>
+<script src="js/media.js?v=ea19f82"></script>
+<script src="js/film.js?v=ea19f82"></script>
+<script src="js/tracks.js?v=ea19f82"></script>
+<script src="js/sounds.js?v=ea19f82"></script>
+<script src="js/app.js?v=ea19f82"></script>
 </body>
 </html>
