@@ -171,4 +171,29 @@ New settings (`listen/texture_versions.py`): breath noise a third of the former,
 
 SPARC is therefore not the cause. The learned pattern takes about 1.4 times as long as the voice, its movements are about a fifth smaller, and they run at 31 to 44 units per second against 55 to 69. Slowing the natural movements costs half of the difference in errors. The rest is in the pattern itself, as expected from a squared error that averages over versions.
 
+## Masked prediction, small version (December 27, late evening)
+
+Code in `masked/`. One network (2.4 million parameters) learned from 1,045 random sentences, 29 minutes, by two synthetic voices (Kokoro), about 25 minutes on two processor cores for each loss. It sees the plan, SPARC's twelve channels with pitch and loudness, and a cochleagram, and predicts the parts that are hidden. A second, smaller network does the same for the lengths. Tested on the 16 practice sentences in one of the voices. None of these sentences was in the training, but 91 of their 95 words were, and 60 of 79 pairs of neighboring words.
+
+| From the plan alone, against the voice | Squared error | Flow matching | Earlier joint pattern |
+|---|---|---|---|
+| Movement, correlation | .98 | .94 | .91 |
+| Movement, size | .98 | 1.00 | .84 |
+| Movement, speed | 1.02 | 1.05 | |
+| Pitch, correlation | .89 | .82 | .77 |
+| Hearing, changes slower than 10 ms, correlation and size | .97, .98 | .92, .98 | |
+| Hearing, changes within 10 ms, correlation and size | .31, .39 | .11, .73 | |
+| Sound errors through SPARC in Ken's voice, own lengths (pasketti, adult) | 10%, 16% | 20%, 31% | 33%, 62% |
+
+The voice's own movements, played in the same way, give 10% and 16%. The earlier pattern was spoken 1.4 times slower and tested the same sentences.
+
+Other directions: hearing from movement .96 (squared error) and .88 (flow), movement from hearing .95 and .85, both without the plan. Lengths: one drawn version .94, the average of 24 .96, with the voice's full spread.
+
+What this shows, and what it does not:
+
+- The slow and small movements of the earlier pattern are gone. The squared error did not blur the movements here, contrary to the expectation in issue 17. A synthetic voice says a sound in nearly the same way each time, so there is little to average. Recordings of people vary more, and the comparison has to be made again there.
+- For the fine structure of hearing (single pulses, bursts), the squared error does blur: .39 of the voice's size, against .73 with flow matching. This is where texture sits.
+- The gain over the earlier pattern has several possible sources: five times the data, whole sentences instead of two neighbors, and hearing beside movement. They were not separated.
+- Recognizers and measurements only. A person has not yet judged the sounds.
+
 Tool: PyTorch, for the networks.
