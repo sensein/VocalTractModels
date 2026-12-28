@@ -193,6 +193,7 @@ What this shows, and what it does not:
 
 - The slow and small movements of the earlier pattern are gone. The squared error did not blur the movements here, contrary to the expectation in issue 17. A synthetic voice says a sound in nearly the same way each time, so there is little to average. Recordings of people vary more, and the comparison has to be made again there.
 - For the fine structure of hearing (single pulses, bursts), the squared error does blur: .39 of the voice's size, against .73 with flow matching. This is where texture sits.
+- Most of the slow pace of the earlier pattern was a setting and not learned: it was spoken with a gain of 1.2 (1.36 for words without content), to come nearer to the film's pace.
 - The gain over the earlier pattern has several possible sources: five times the data, whole sentences instead of two neighbors, and hearing beside movement. They were not separated.
 - Recognizers and measurements only. A person has not yet judged the sounds.
 
