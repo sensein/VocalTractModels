@@ -138,6 +138,6 @@ Four practice sentences (12 content words, too few for firm conclusions):
 | The same with learned pitch | 8%, 30% | 10 |
 | Joint pattern in the model: lengths, movements, pitch | 19%, 38% | 8 |
 
-The learned pattern played straight through SPARC in Ken's voice, without the model, gives 33% and 62% and 24 of 53 content words on all 16 sentences. No person has listened to these versions yet.
+The learned pattern played straight through SPARC in Ken's voice, without the model, gives 33% and 62% and 24 of 53 content words on all 16 sentences. A listener found the pattern through SPARC natural in texture but like a drunk speaker, and the three versions from the model alike, distorted, and like a robotic vocoder.
 
 Tool: PyTorch, for the networks.
