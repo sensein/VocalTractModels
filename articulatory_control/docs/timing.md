@@ -115,6 +115,29 @@ The TIMIT sample in NLTK (16 talkers, 160 utterances, 5,151 sounds, marked by ha
 
 SPARC read the same 16 sentences from two natural voices (Kokoro) and from the model, and the movements were lined up sound by sound (`listen/move_natural.py`). The two voices agree at a correlation of .92 over twelve channels, and the model agrees with them at .74. Its front-to-back tongue movements are about a quarter too small and a fifth too slow, their height is about right, and jaw and lips come 10 to 20 ms late.
 
-A network (`listen/joint_pattern.py`) learned lengths and movements together from 220 random sentences of the voice. On the practice sentences, which it had not seen (their words mostly were), it gives lengths at a correlation of .94 and movements at .91. `control/joint.py` lets the controller take these movements as a goal beside Ken's targets, through the linear map from the model's points. The model then hears itself and corrects its aim (`listen/say_joint.py`).
+A network (`listen/joint_pattern.py`) learned lengths, movements, pitch, and loudness together from 220 random sentences of the voice. On the 16 practice sentences, which it had not seen (most of their words it had):
 
-Tool: PyTorch, for the network.
+| | Correlation with the voice | The other natural voice |
+|---|---|---|
+| Lengths, without first and last sounds | .94 | |
+| Movements, twelve channels | .91 | .93 |
+| Pitch | .77 | .72 |
+| Loudness | .77 | .81 |
+
+One gain sets the pace; words without content take 1.7 times the change.
+
+`control/joint.py` lets the controller take the movements as a goal beside Ken's targets, either through a linear map from the model's points or through a network that predicts what the model will hear from its whole state (`listen/hear_itself.py`, .91 on sentences left out). The model then hears itself and corrects its aim (`listen/say_joint.py`). It expects to reach the goal (.80 to .94) but is heard to reach it only at .70 to .72. Against the natural voices' own reading it stays at .76, the same as with the rule table. With one voice's exact movements as the goal it reaches .82. So the pattern can be learned, and the model of the mouth and its sound does not yet carry it.
+
+Pitch: the rule moved over 5 semitones within a sentence, against 9 and 14 in the two voices and 10 in the film. With learned pitch the model reaches about 7.
+
+Four practice sentences (12 content words, too few for firm conclusions):
+
+| Version | Sound errors (pasketti, adult) | Content words of 12 |
+|---|---|---|
+| Rule table, 20% faster | 11%, 25% | 10 |
+| The same with learned pitch | 8%, 30% | 10 |
+| Joint pattern in the model: lengths, movements, pitch | 19%, 38% | 8 |
+
+The learned pattern played straight through SPARC in Ken's voice, without the model, gives 33% and 62% and 24 of 53 content words on all 16 sentences. No person has listened to these versions yet.
+
+Tool: PyTorch, for the networks.

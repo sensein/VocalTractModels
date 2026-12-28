@@ -20,16 +20,21 @@ def lengths(q):
     w=wordsof(q); r,d=ttsdur.matched(q,w); d=d.copy(); s=ttsdur.sounds(q); f=START.get(s[0][0],.037); d[0]+=f; d[-1]=max(d[-1]-.305,.05); return w,d,s[0][1]-f
 class Net(torch.nn.Module):
     """A shared code for each stretch of sounds; one head for the length, one for the movement inside the sound (M moments, 12 channels), which also sees the lengths of the sound and its neighbors."""
-    def __init__(s,d): super().__init__(); s.a=torch.nn.Sequential(torch.nn.Linear(d,128),torch.nn.GELU(),torch.nn.Dropout(.25),torch.nn.Linear(128,96),torch.nn.GELU()); s.d=torch.nn.Linear(96,1); s.m=torch.nn.Sequential(torch.nn.Linear(96+3,192),torch.nn.GELU(),torch.nn.Dropout(.2),torch.nn.Linear(192,M*12)); s.k=torch.nn.Linear(d,1)
-    def forward(s,x,l): c=s.a(x); return (s.d(c)+s.k(x))[:,0],s.m(torch.cat([c,l],1)).reshape(-1,M,12)
+    def __init__(s,d): super().__init__(); s.a=torch.nn.Sequential(torch.nn.Linear(d,128),torch.nn.GELU(),torch.nn.Dropout(.25),torch.nn.Linear(128,96),torch.nn.GELU()); s.d=torch.nn.Linear(96,1); s.m=torch.nn.Sequential(torch.nn.Linear(96+3,192),torch.nn.GELU(),torch.nn.Dropout(.2),torch.nn.Linear(192,M*14)); s.k=torch.nn.Linear(d,1)
+    def forward(s,x,l): c=s.a(x); return (s.d(c)+s.k(x))[:,0],s.m(torch.cat([c,l],1)).reshape(-1,M,14)
 def ctxlen(d): l=np.log(np.maximum(d,.02)); m=l.mean(); q=np.r_[m,l,m]; return np.stack([q[:-2],q[1:-1],q[2:]],1).astype('float32')+2.6
 def moments(e,ed): t=np.concatenate([a+(np.arange(M)+.5)/M*(b-a) for a,b in zip(ed[:-1],ed[1:])]); T=(np.arange(len(e))+.5)*.02; return np.stack([np.interp(t,T,c) for c in e.T],1).reshape(-1,M,12)
+def contour(y,fs,ed):
+    """Pitch in semitones around the sentence's median, joined across the voiceless parts, at the moments of each sound."""
+    from f0 import f0; f=f0(y,fs); t=.0225+np.arange(len(f))*.01; ok=~np.isnan(f)&(t>ed[0])&(t<ed[-1]); st=12*np.log2(f[ok]/np.median(f[ok])); st=np.clip(st,-9,12); from scipy.signal import medfilt; st=medfilt(st,5); u=np.concatenate([a+(np.arange(M)+.5)/M*(b-a) for a,b in zip(ed[:-1],ed[1:])]); return np.interp(u,t[ok],st).reshape(-1,M,1)
+AU={}
 def data():
     D=[]
+    for a in range(3): AU.update({n:y for n,y,_,_ in pickle.load(open(f'/root/tts/audio_{a}.pkl','rb'))})
     for i,q in enumerate(KK):
         k=(q['voice'],q['key']) if 'key' in q else ('ran',i)
         if k not in E: continue
-        w,d,t0=lengths(q); ok=~np.isnan(d); d=np.where(ok,d,.06); ed=t0+np.r_[0,np.cumsum(d)]; e=E[k]['ema']; mv=moments(e,ed); mv=mv-mv.reshape(-1,12).mean(0); D.append(dict(key=q.get('key'),v=q['voice'],w=w,x=feats(w),d=d,ok=ok,mv=mv.astype('float32')))
+        w,d,t0=lengths(q); ok=~np.isnan(d); d=np.where(ok,d,.06); ed=t0+np.r_[0,np.cumsum(d)]; e=E[k]['ema']; mv=moments(e,ed); mv=mv-mv.reshape(-1,12).mean(0); mv=np.concatenate([mv,contour(q['y'] if q.get('y') is not None else AU[i],24000,ed)/3.,np.maximum(moments((lambda l:np.log10(l/np.percentile(l,95)+1e-3))(E[k]['loudness'])[:,None].repeat(12,1),ed)[:,:,:1],-2.5)],2); D.append(dict(key=q.get('key'),v=q['voice'],w=w,x=feats(w),d=d,ok=ok,mv=mv.astype('float32')))
     return D
 def train(D,seeds=3,ep=60):
     X=torch.tensor(np.concatenate([q['x'] for q in D])); Yd=torch.tensor(np.concatenate([np.log(q['d']) for q in D]).astype('float32')); L=torch.tensor(np.concatenate([ctxlen(q['d']) for q in D])); Ym=torch.tensor(np.concatenate([q['mv'] for q in D])); ok=torch.tensor(np.concatenate([q['ok'] for q in D]).astype('float32')); N=[]
@@ -48,7 +53,7 @@ def make(N,words,gain=1.,weak=1.7,d=None):
         m=np.mean([n(x,torch.tensor(ctxlen(d/gain)))[1].numpy() for n in N],0)
     return d,m
 if __name__=='__main__':
-    D=data(); tr=[q for q in D if q['key'] is None]; te=[q for q in D if q['key']]; print('learned on',len(tr),'tested on',len(te)); N=train(tr); torch.save([n.state_dict() for n in N],'/root/prac/gennet.pt'); a=[];b=[];ma=[];mb=[];mo=[]
+    D=data(); tr=[q for q in D if q['key'] is None]; te=[q for q in D if q['key']]; print('learned on',len(tr),'tested on',len(te)); N=train(tr); torch.save([n.state_dict() for n in N],'/root/prac/gennet3.pt'); a=[];b=[];ma=[];mb=[];mo=[]
     T={(q['v'],q['key']):q for q in te}
-    for q in te: d,m=make(N,q['w']); i=q['ok'].copy(); i[[0,-1]]=False; a.append(np.log(d[i])); b.append(np.log(q['d'][i])); d,m=make(N,q['w'],d=q['d']); m=m-m.reshape(-1,12).mean(0); ma.append(m[:-1].reshape(-1,12)); mb.append(q['mv'][:-1].reshape(-1,12)); o=T[('am_fenrir' if q['v']=='am_michael' else 'am_michael',q['key'])]; mo.append(o['mv'][:-1].reshape(-1,12))
-    a,b,ma,mb,mo=map(np.concatenate,(a,b,ma,mb,mo)); print('lengths, practice sentences: r %.2f rms %.2f explained %.0f%%'%(np.corrcoef(a,b)[0,1],np.sqrt(((a-b)**2).mean()),100*(1-((a-b)**2).mean()/b.var()))); c=lambda x:np.mean([np.corrcoef(x[:,j],mb[:,j])[0,1] for j in range(12)]); print('movements: made against the voice %.2f, the other voice %.2f, size %.2f'%(c(ma),c(mo),(ma.std(0)/mb.std(0)).mean()))
+    for q in te: d,m=make(N,q['w']); i=q['ok'].copy(); i[[0,-1]]=False; a.append(np.log(d[i])); b.append(np.log(q['d'][i])); d,m=make(N,q['w'],d=q['d']); ma.append(m[:-1].reshape(-1,14)); mb.append(q['mv'][:-1].reshape(-1,14)); o=T[('am_fenrir' if q['v']=='am_michael' else 'am_michael',q['key'])]; mo.append(o['mv'][:-1].reshape(-1,14))
+    a,b,ma,mb,mo=map(np.concatenate,(a,b,ma,mb,mo)); print('lengths, practice sentences: r %.2f rms %.2f explained %.0f%%'%(np.corrcoef(a,b)[0,1],np.sqrt(((a-b)**2).mean()),100*(1-((a-b)**2).mean()/b.var()))); c=lambda x:np.mean([np.corrcoef(x[:,j],mb[:,j])[0,1] for j in range(12)]); print('movements: made against the voice %.2f, the other voice %.2f, size %.2f'%(c(ma),c(mo),(ma.std(0)/mb.std(0)).mean())); print('pitch: r with the voice %.2f, the other voice %.2f; range 10 to 90%% %.1f, voice %.1f semitones'%(np.corrcoef(ma[:,12],mb[:,12])[0,1],np.corrcoef(mo[:,12],mb[:,12])[0,1],3*np.subtract(*np.percentile(ma[:,12],[90,10])),3*np.subtract(*np.percentile(mb[:,12],[90,10])))); print('loudness r %.2f, other voice %.2f'%(np.corrcoef(ma[:,13],mb[:,13])[0,1],np.corrcoef(mo[:,13],mb[:,13])[0,1]))

@@ -15,3 +15,16 @@ def follow(goal, t0, w=1., weight=1.5, near=1.):
     def f(z, j, L): c, d = jax.vmap(lambda a, b, l: channels(a, b, l, far=True))(z[i], j[i], L[i]); c = c - (c * w[:, None]).sum(0); return weight * ((jnp.sqrt(1 + ((c - goal) / .5) ** 2) - 1).sum(1) * w).sum() + near * (jax.nn.softplus((d - 1.5) * 4) / 4 * w).sum()
     CS.EXTRA[0] = f
 def off(): CS.EXTRA[0] = None
+def heard(H, i, lh, ve, ga, ps):
+    """What the model expects to hear from itself (listen/hear_itself.py), as a function of the state at the moments i."""
+    from listen.hear_itself import run
+    lh, ve, ga, ps = (f4(np.asarray(x)[i]) for x in (lh, ve, ga, ps))
+    def g(z, j, L):
+        def one(z, j, l, h): P = surface(z)[:NT]; (A, Ls), _ = tract(P, jaw(j), h, l); return jnp.concatenate([P[2:].reshape(-1), j, l, jnp.log(jnp.maximum(A, .01)), Ls.sum()[None], h[None]])
+        x = jax.vmap(one)(z[i], j[i], L[i], lh); return run(H, jnp.concatenate([x, ve[:, None], jnp.log(jnp.maximum(ga, .005))[:, None], ps[:, None] / 8], 1))
+    return g
+def follow_heard(H, goal, t0, lh, ve, ga, ps, weight=1.5):
+    """As follow(), but through what the model expects to hear from its whole state rather than through its points alone."""
+    i = np.round((t0 + (np.arange(len(goal)) + .5) * .02) / DT).astype(int); goal = np.asarray(goal, float); goal = f4(goal - goal.mean(0)); g = heard(H, i, lh, ve, ga, ps)
+    def f(z, j, L): c = g(z, j, L); c = c - c.mean(0); return weight * (jnp.sqrt(1 + ((c - goal) / .5) ** 2) - 1).sum(1).mean()
+    CS.EXTRA[0] = f; return g

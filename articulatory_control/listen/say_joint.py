@@ -11,9 +11,9 @@ def segments(words,d):
     return s2,[next(((q0,q1) for (q0,q1),x in zip(new,g) if abs(x[0][1]-a)<1e-6),(a,b)) for a,b in acc],np.array([n[0] for n in new]+[new[-1][1]])
 def job(a):
     q,prev=a; T_,_=learn(); g=speaker(); seg,acc,ed=q['seg'],q['acc'],q['ed']; T=int(np.ceil((seg[-1][2]+.25)/DT/50)*50); t=np.arange(ed[0],ed[-1]-.01,.02); M=q['mv'].shape[1]; tc=np.concatenate([x+(np.arange(M)+.5)/M*(y-x) for x,y in zip(ed[:-1],ed[1:])]); goal=np.stack([np.interp(t+.01,tc,c) for c in q['mv'].reshape(-1,12).T],1); aim=goal if prev is None else prev['aim']
-    off(); follow(aim,t[0],1.,WGT) if WGT else None
+    off(); H_=pickle.load(open('/root/prac/hearnet.pkl','rb')); P_=parts(seg); cc=np.array([.5*(x+y_) for _,x,y_ in P_]); oo=np.argsort(cc); lh_=ndimage.gaussian_filter1d(np.interp(np.arange(T)*DT,cc[oo],np.array([T_[p]['lh'] for p,_,_ in P_])[oo]),8); fx=(lh_,velum(seg,T),folds(seg,T),breath(seg,acc,T)); gg=follow_heard(H_,aim,t[0],*fx,weight=WGT)
     K=practice(seg,T,T_,commands0(T_),g,start=None if prev is None else jax.tree.map(f4,prev['q']),n=300 if prev is None else 130); f0=q.get('f0'); f0=pitch(seg,acc,T) if f0 is None else np.interp(np.arange(T)*DT,q['f0t'],f0); y,o=voice_it(K,seg,acc,T,f0,g,rounds=3); i=np.round((t[0]+(np.arange(len(goal))+.5)*.02)/DT).astype(int)
-    return q['k'],dict(y=finish(y),seg=seg,acc=acc,K={a:b for a,b in K.items() if a!='q'},q=jax.tree.map(np.array,K['q']),goal=goal,aim=aim,t0=t[0],mapped=np.array(jax.vmap(channels)(f4(K['z'][i]),f4(K['j'][i]),f4(K['lips'][i]))))
+    return q['k'],dict(y=finish(y),seg=seg,acc=acc,K={a:b for a,b in K.items() if a!='q'},q=jax.tree.map(np.array,K['q']),goal=goal,aim=aim,t0=t[0],mapped=np.array(gg(f4(K['z']),f4(K['j']),f4(K['lips']))))
 def rounds(p,Q,out,n_=ROUNDS_):
     R=None; c0=lambda x:x-x.mean(0)
     for n in range(n_):
@@ -24,8 +24,8 @@ def rounds(p,Q,out,n_=ROUNDS_):
     return R
 if __name__=='__main__':
     from multiprocessing import get_context
-    import gennet,draw_v,torch; TX=json.load(open('/root/prac/sentences.json')); N=[]
-    for s in torch.load('/root/prac/gennet.pt'): n=gennet.Net(5*len(gennet.PH)+24); n.load_state_dict(s); n.eval(); N.append(n)
+    import gennet2 as gennet,draw_v,torch; TX=json.load(open('/root/prac/sentences.json')); N=[]
+    for s in torch.load('/root/prac/gennet2.pt'): n=gennet.Net(5*len(gennet.PH)+24); n.load_state_dict(s); n.eval(); N.append(n)
     Q=[]
-    for k in os.environ.get('KS','d2,d7,E,H').split(','): w=draw_v.words(TX[k]); d,m=gennet.make(N,w,gain=GAIN_); seg,acc,ed=segments(w,d); Q.append(dict(k=k,seg=seg,acc=acc,ed=ed,mv=m)); print(k,' '.join(f'{p}:{1000*(b-a):.0f}' for p,a,b in seg))
+    for k in os.environ.get('KS','d2,d7,E,H').split(','): w=draw_v.words(TX[k]); d,m=gennet.make(N,w,gain=GAIN_); seg,acc,ed=segments(w,d); Q.append(dict(k=k,seg=seg,acc=acc,ed=ed,mv=m[:,:,:12],**({} if os.environ.get('PITCH')=='rule' else dict(f0t=np.concatenate([a+(np.arange(gennet.M)+.5)/gennet.M*(b-a) for a,b in zip(ed[:-1],ed[1:])]),f0=106*2**(ndimage.gaussian_filter1d(m[:,:,12].reshape(-1)*3,3)/12))))); print(k,' '.join(f'{p}:{1000*(b-a):.0f}' for p,a,b in seg))
     with get_context('spawn').Pool(4) as p: rounds(p,Q,OUTFILE_)
