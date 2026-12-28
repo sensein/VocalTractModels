@@ -140,4 +140,35 @@ Four practice sentences (12 content words, too few for firm conclusions):
 
 The learned pattern played straight through SPARC in Ken's voice, without the model, gives 33% and 62% and 24 of 53 content words on all 16 sentences. A listener found the pattern through SPARC natural in texture but like a drunk speaker, and the three versions from the model alike, distorted, and like a robotic vocoder.
 
+## Texture and pace (December 27, evening)
+
+A listener called the model of the mouth distorted and like a robotic vocoder, and the learned pattern through SPARC natural in texture but like a drunk speaker. Two checks followed, on four practice sentences. An AI system ran them, and a person has not yet judged the new sounds.
+
+**Texture.** `listen/texture.py` measures recordings and the model in the same way. People: 8 men of the TIMIT sample in NLTK. Medians within a sentence, then averaged.
+
+| | 8 men | Film | SPARC | Model before | Model, new settings |
+|---|---|---|---|---|---|
+| Change of period from cycle to cycle, % | .75 | .78 | 1.15 | .69 | .82 |
+| Change of strength from cycle to cycle, % | 2.6 | 2.0 | 2.7 | 1.0 | 3.1 |
+| Likeness of neighboring cycles, 2.5 to 4.5 kHz | .77 | .70 | .60 | .35 | .53 |
+| First harmonic above the second, dB | -6.5 | -.2 | .5 | 9.0 | 3.2 |
+| Fall of the level between pulses, 80 to 1000 Hz, dB | 14.5 | 15.8 | 16.7 | 26.8 | 21.9 |
+
+So the model was too noisy between 2.5 and 4.5 kHz, too even in strength, too strong in its first harmonic, and its level fell too far between pulses. Variation of the period was about right already, and firing motor units (`vary`) changed little. The filter at 4.5 kHz was not a cause: without it the model is much brighter than people. Lower wall, friction, or contact losses did not change the fall between pulses, which is still unexplained in part.
+
+New settings (`listen/texture_versions.py`): breath noise a third of the former, lung pressure .7 times, thyroarytenoid .4 instead of .2, lateral cricoarytenoid .65 instead of .6, firing motor units on, and uneven pressure under the folds (`puff`, 3%, assumed). Afterward a filter lowers the first harmonic by 7 dB, and a weak room tail (.2 s, 10 dB below the direct sound, assumed) is added. The last two describe a recording and not a speaker. They repair the numbers, not the cause. Sound errors are about the same (10% and 30%, against 8% and 22%).
+
+**Pace and size.** The movements that SPARC reads from a natural voice were played by SPARC with Ken's speaker code.
+
+| Played by SPARC in Ken's voice | Sound errors (pasketti, adult) |
+|---|---|
+| First natural voice's own movements, pitch, and loudness | 6%, 14% |
+| Second natural voice's | 10%, 17% |
+| First voice's, slowed to the pace of the learned pattern | 14%, 30% |
+| Learned pattern | 25%, 43% |
+| Learned pattern at the natural pace | 21%, 67% |
+| Learned pattern at the natural pace and size | 25%, 38% |
+
+SPARC is therefore not the cause. The learned pattern takes about 1.4 times as long as the voice, its movements are about a fifth smaller, and they run at 31 to 44 units per second against 55 to 69. Slowing the natural movements costs half of the difference in errors. The rest is in the pattern itself, as expected from a squared error that averages over versions.
+
 Tool: PyTorch, for the networks.

@@ -122,13 +122,14 @@ def practice(seg, T, targets, U0, g, corr=None, start=None, n=350, sharp=1.):
     (A, Ls), _ = jax.jit(jax.vmap(lambda z, j, l, h: tract(surface(z)[:NT], jaw(j), h, l)))(z, j, L, lh_t); A = jax.vmap(lambda a, r: extra(a, 0., jnp.where(r > 1.5, UNDER, jnp.minimum(r, 1.) * 4 * jax.nn.sigmoid(q['sb'])), G))(A, ur)
     return dict(q=q, z=np.array(z), j=np.array(j), V=np.array(V), lips=np.array(L), lh=np.array(lh_t), A=np.array(A), L=np.array(Ls), F=Fm, S=S, parts=P, h=np.array(h))
 BITE = 1.2; OUT = signal.butter(2, 4500, fs=FS, output='sos'); EQ2 = signal.firwin2(257, np.r_[0, np.array([150, 300, 476, 700, 952, 1200, 1511, 1904, 2400, 3023, 3809]) / 8000, 1.], 10 ** (np.r_[0, 0, 1.5, 0, -4, -1.6, .7, 4, 6.5, 2.5, 3.7, 0, 0] / 20))          # the film's average spectrum up to 3.8 kHz, without its dull upper end
-def finish(y): return signal.fftconvolve(signal.sosfilt(OUT, y), EQ2, 'same')
+CUT = [True]; TDPAR = {}          # the output filter at 4.5 kHz, and further settings of the synthesizer
+def finish(y, cut=None): return signal.fftconvolve(y, EQ2, 'same') if not (CUT[0] if cut is None else cut) else signal.fftconvolve(signal.sosfilt(OUT, y), EQ2, 'same')
 def register(seg, T): Q_.append(dict(t0=0., x=np.zeros((T, 13)))); SEG.append(seg); return len(SEG) - 1          # so that film/say.py's rules for consonants apply to new speech too
 def voice_it(K, seg, acc, T, f0, g, rounds=4, ps=None, ga=None, seed=0, side=.4):
     """Sound from the plan. The tension of the folds is corrected until the pitch that comes out follows the intended one."""
     si = register(seg, T); A = SAY.constrict(K['A'], si, side); ex = SAY.push(si, SAY.PUSH); _, vf, nose = constants(f4(g)); vel = velum(seg, T) * float(vf); ga = folds(seg, T) if ga is None else ga; ps = breath(seg, acc, T) if ps is None else ps; c = np.full(T, .25); tk = np.arange(T) * .005; sm = np.hanning(15); sm /= sm.sum()
     for r in range(rounds + 1):
-        y, o = td.synth(A, K['L'], ps, c, ga, vel, ANL, TA, LC, par=dict(bite=BITE), seed=seed, full=True, grow=ex, nose=(np.array(nose), td.NOSE_L)); t, f1 = td.cycles(o[:, 5])
+        y, o = td.synth(A, K['L'], ps, c, ga, vel, ANL, TA, LC, par={**dict(bite=BITE), **TDPAR}, seed=seed, full=True, grow=ex, nose=(np.array(nose), td.NOSE_L)); t, f1 = td.cycles(o[:, 5])
         if r == rounds: break
         fm = np.interp(tk, t, signal.medfilt(f1, 5)); w = np.array([np.min(abs(t - x)) < .012 for x in tk]).astype(float) * (ga < .06); ef = np.clip(np.log(f0 / fm), -.3, .3); s = np.convolve(ef * w, sm, 'same') / np.maximum(np.convolve(w, sm, 'same'), 1e-3); c = np.clip(c + .8 * np.interp(tk, tk[w > 0], s[w > 0]), 0, .8)
     return y, dict(o=o, c=c, ps=ps, A=A, si=si)
