@@ -31,8 +31,11 @@ def pitch(y, lo=60, hi=400):
         r = np.fft.irfft(abs(np.fft.rfft((z - z.mean()) * w, 2048)) ** 2); r = r / r[0] / (Rw / Rw[0] + 1e-9); a, b = FS // hi, FS // lo; c = r[a:b] - .02 * np.log2(np.arange(a, b) / a); k = a + int(c.argmax())
         if r[k] > .5 and a < k < b - 1: d = .5 * (r[k - 1] - r[k + 1]) / (r[k - 1] - 2 * r[k] + r[k + 1]); T.append(i * .01 + .0225); F.append(FS / (k + d))
     return np.array(T), np.array(F)
-def item(words, ed, y, ema, loud, spk=None, name=None):
-    """words, ed: sounds and their edges (s). y: 16 kHz sound. ema, loud: SPARC's reading at 50 per second. Only the part from 80 ms before to 100 ms after the sounds is kept."""
-    z = min(len(ema), len(loud)); ema, loud = ema[:z], loud[:z]; a = max(0., ed[0] - .08); k = int(round(a * 50)); a = k / 50; y = y[int(a * FS):int((ed[-1] + .1) * FS)]; ema = ema[k:]; loud = loud[k:]; ed = np.asarray(ed) - a; n = min(len(y) // 160, 2 * len(ema)); T = (np.arange(len(ema)) + .5) * .02; t = (np.arange(n) + .5) * .01; e = np.stack([np.interp(t, T, c) for c in ema.T], 1); e -= e.mean(0); tf, f = pitch(y); med = np.median(f) if len(f) else np.nan
-    st = np.interp(t, tf, signal.medfilt(np.clip(12 * np.log2(f / med), -9, 12), 5)) / 3 if len(f) > 5 else np.zeros(n); l = np.maximum(np.interp(t, T, np.log10(loud / np.percentile(loud, 95) + 1e-3)), -2.5)
+def loudness(y, t):
+    """Mean of the absolute sound in the 20 ms around each time, as SPARC measures it."""
+    c = np.r_[0., np.cumsum(abs(np.asarray(y, float)))]; a = np.clip(np.round((t - .01) * FS).astype(int), 0, len(c) - 1); b = np.clip(np.round((t + .01) * FS).astype(int), 0, len(c) - 1); return (c[b] - c[a]) / 320
+def item(words, ed, y, ema, loud=None, spk=None, name=None):
+    """words, ed: sounds and their edges (s). y: 16 kHz sound. ema: SPARC's reading at 50 per second. loud is no longer used: loudness is measured here, at each 10 ms. Only the part from 80 ms before to 100 ms after the sounds is kept."""
+    a = max(0., ed[0] - .08); k = int(round(a * 50)); a = k / 50; y = y[int(a * FS):int((ed[-1] + .1) * FS)]; ema = ema[k:]; ed = np.asarray(ed) - a; n = min(len(y) // 160, 2 * len(ema)); T = (np.arange(len(ema)) + .5) * .02; t = (np.arange(n) + .5) * .01; e = np.stack([np.interp(t, T, c) for c in ema.T], 1); e -= e.mean(0); tf, f = pitch(y); med = np.median(f) if len(f) else np.nan
+    st = np.interp(t, tf, signal.medfilt(np.clip(12 * np.log2(f / med), -9, 12), 5)) / 3 if len(f) > 5 else np.zeros(n); l = loudness(y, t); l = np.maximum(np.log10(l / np.percentile(l, 95) + 1e-3), -2.5)
     return dict(name=name, spk=None if spk is None else spk.astype('float32'), words=words, ed=ed, d=np.diff(ed), plan=plan(words, ed, n).astype('float16'), m=np.concatenate([e, st[:, None], l[:, None]], 1).astype('float32'), h=cochleagram(y)[:n * 10].reshape(n, 10 * NB).astype('float16'), f0=med)
