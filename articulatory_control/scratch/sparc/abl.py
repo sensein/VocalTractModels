@@ -1,0 +1,13 @@
+"""What each step between SPARC's reading and our decoding costs: on the film's own sound, where the rebuild is good, and on the synthetic voice."""
+import sys; sys.argv=['x']; exec(open('/root/sp/enc.py').read().split("if __name__")[0]); torch.set_num_threads(4); from scipy import signal
+sys.path.insert(0,'/root/ac'); sys.path.insert(0,'/root/ac/masked'); import data as MD
+FW=pickle.load(open('/root/sp/filmwin.sp','rb')); spk=np.mean([c['spk_emb'] for _,c,_ in FW],0).astype('float32'); FX=[x for _,x,_ in pickle.load(open('/root/cw/filmwin.in','rb'))]; OWN=pickle.load(open('/root/sp/own.out','rb')); OX={k:x for k,x,_ in pickle.load(open('/root/sp/own.in','rb'))}; nat=np.mean([c['ema'].mean(0) for k,c in pickle.load(open('/root/sp/ran.out','rb'))],0); kq=np.mean([np.percentile(c['loudness'],95) for _,c,_ in FW]); km=np.concatenate([c['ema'] for _,c,_ in FW]).mean(0)
+def myf(x,n): t,f=MD.pitch(np.asarray(x,float)); st=signal.medfilt(np.clip(12*np.log2(f/np.median(f)),-9,12),5); return np.median(f)*2**(np.interp((np.arange(n)+.5)*.02,t,st)/12)
+def myl(x,n): return np.array([np.sqrt(np.mean(np.asarray(x[max(0,i*320-160):i*320+480],float)**2)+1e-12) for i in range(n)])
+def dec(e,f,l,s): n=min(len(e),len(f),len(l)); return np.asarray(m.decode(e[:n].astype('float32'),f[:n,None].astype('float32'),l[:n,None].astype('float32'),s.astype('float32')),float)
+O={}
+for i,(k,c,_) in enumerate(FW):
+    x=FX[i]; e=c['ema']; f=c['pitch'][:,0]; l=c['loudness'][:,0]; n=len(e); mf=myf(x,n); ml=myl(x,n); ml=ml*np.percentile(l,95)/np.percentile(ml,95); K=('film',i); O[(K,'original')]=np.asarray(x,float); s=c['spk_emb']; O[(K,'rebuild')]=dec(e,f,l,s); O[(K,'joined pitch')]=dec(e,mf,l,s); O[(K,'rms loudness')]=dec(e,f,ml,s); O[(K,'both')]=dec(e,mf,ml,s); O[(K,'centered, Kokoro mean')]=dec(e-e.mean(0)+nat,f,l,s); O[(K,'all three')]=dec(e-e.mean(0)+nat,mf,ml,s)
+for k,c in OWN.items():
+    x=OX[k]; e=c['ema']; f=c['pitch'].ravel(); l=c['loudness'].ravel(); n=len(e); mf=myf(x,n); ml=myl(x,n); ml=ml*np.percentile(l,95)/np.percentile(ml,95); K=('voice',k); s=c['spk_emb']; O[(K,'original')]=np.asarray(x,float); O[(K,'rebuild')]=dec(e,f,l,s); O[(K,'joined pitch')]=dec(e,mf,l,s); O[(K,'rms loudness')]=dec(e,f,ml,s); O[(K,'both')]=dec(e,mf,ml,s); r=106/np.median(mf); lk=kq/np.percentile(l,95); O[(K,"Ken's code only")]=dec(e,f,l,spk); O[(K,"Ken's code, pitch, level")]=dec(e,f*r,l*lk,spk); O[(K,"  the same with both (file 1)")]=dec(e-e.mean(0)+nat,mf*r,ml*lk,spk)
+pickle.dump(O,open('/root/sp/abl.pkl','wb')); c=FW[0][1]; print(np.c_[c['pitch'][20:60,0].round(),c['periodicity'][20:60,0].round(2),c['loudness'][20:60,0].round(2)][::3].tolist()); print('loudness 95%',kq,[np.percentile(q['loudness'],95).round(2) for q in OWN.values()])

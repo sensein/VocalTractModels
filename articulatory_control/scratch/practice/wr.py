@@ -1,0 +1,5 @@
+import sys; sys.path.insert(0,'/root/prac'); import pickle,wave,numpy as np
+O='/mnt/project-files/ken-stevens-film/synthesizer comparison/'; k1,V1=pickle.load(open('/root/prac/v1.pkl','rb')); k2,V2,_=pickle.load(open('/root/sp/re1.pkl','rb')); k3,V3=pickle.load(open('/root/prac/vst.pkl','rb')); FW=pickle.load(open('/root/sp/filmwin.sp','rb')); S=[('prac',c) for c in 'EGB']; get=lambda k,v:[v[k.index(s)] for s in S]
+Z={'1 Ours':get(k1,V1['ours']),'2 VTsynth, same airways':get(k1,V1['VTsynth']),"3 SPARC, driven by our model's movements, Ken's voice":get(k3,V3['state']),"4 SPARC, from the sound of ours, Ken's voice":get(k2,V2['ours, revoiced']),'5 Film sentences rebuilt by SPARC':[y for _,_,y in FW]}
+for n,L in Z.items():
+    y=np.concatenate([np.r_[l/np.sqrt((np.asarray(l,float)**2).mean())*.07,np.zeros(9600)] for l in L]); y=y*min(1,.97/abs(y).max()); w=wave.open(O+n+'.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes((y*32767).astype('<i2').tobytes()); w.close(); print(n,round(len(y)/16000,1),round(abs(y).max(),2))

@@ -1,0 +1,6 @@
+import sys; sys.path.insert(0,'/root/ac'); sys.path.insert(0,'/root/prac'); sys.argv=['x']; import pickle,numpy as np; from control.speak import finish; from scipy import signal; import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; from scipy.io import wavfile
+y,o,seg=pickle.load(open('/root/prac/puls.pkl','rb')); O=o['o']; z=finish(y,True); fig,ax=plt.subplots(5,1,figsize=(11,11)); a=.90; w=.035; t=np.arange(int(a*144000),int((a+w)*144000))
+ax[0].plot(t/144,O[t,5]);ax[0].set_ylabel('area'); ax[1].plot(t/144,O[t,3]); ax[1].set_ylabel('U glottis'); s=np.arange(int(a*16000),int((a+w)*16000)); ax[2].plot(s/16,y[s]); ax[2].set_ylabel('raw'); ax[3].plot(s/16,z[s]); ax[3].set_ylabel('finished')
+fs,q=wavfile.read(sorted(__import__('glob').glob('/root/timit/d/timit/*-mrwa0/s*.wav')+__import__('glob').glob('/root/timit/d/timit/*-m*/s*.wav'))[0]); from f0 import f0; import glob
+f=sorted(glob.glob('/root/timit/d/timit/*-m*/s*.wav'))[0]; ph=[l.split() for l in open(f.replace('.wav','.phn'))]; v=[p for p in ph if p[2] in ('aa','ae','ao')][0]; b=(int(v[0])+int(v[1]))//2; fs,q=wavfile.read(f); ax[4].plot(q[b:b+560]); ax[4].set_ylabel('person '+v[2]); plt.savefig('/root/prac/puls.png',dpi=60)
+c=O[t,5]; print('area min max',c.min(),c.max(),'open share',(c>c.min()+.1*(c.max()-c.min())).mean(),'U min max',O[t,3].min(),O[t,3].max())
