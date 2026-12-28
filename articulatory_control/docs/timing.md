@@ -101,3 +101,20 @@ A proposal from the listener: timing follows from a joint distribution over phon
 Context carries about as much as the sound itself. When the words are known from training, joint combinations bring it to 90%, so part of the pattern belongs to particular words. Limits: the voice is itself a network that sets lengths from context, so part of this is built in, and it speaks at one pace, so the gain cannot be tested with it. Recordings of people at several paces are needed for both.
 
 Lengths are not all of it, since the version with the voice's own lengths already carries this pattern. On average, the model's spectrum also changes as fast as the voice's (1.17 and 1.15 dB per ms), with faster peaks (2.4 and 2.0). So the sluggishness does not come from slow change overall. When each movement starts and how far it overlaps with its neighbors may belong to the joint pattern as well; this has not been tested.
+
+### In people
+
+The TIMIT sample in NLTK (16 talkers, 160 utterances, 5,151 sounds, marked by hand; non-commercial license) was used to test both parts (`listen/people_lengths.py`, `listen/people_gain.py`).
+
+- Context: in talkers left out, the sound alone explains 43% of the variance of log length, and the sound with its neighbors, place in the word, and phrase end 57%. Stress is not marked in the sample. After that, neighboring sounds have nothing left in common (r = -.02).
+- Shared pattern: when all 16 talkers read the same two sentences, one shared pattern explains 83% and 85% of the variation in word lengths.
+- Gain: overall pace differs by 9% between talkers. One gain per talker explains a quarter of the differences that remain.
+- The gain does not act evenly. Words without content ("in", "me", "to") stretch about twice as much as pace alone, and content words less.
+
+## Movements against a natural voice (in progress)
+
+SPARC read the same 16 sentences from two natural voices (Kokoro) and from the model, and the movements were lined up sound by sound (`listen/move_natural.py`). The two voices agree at a correlation of .92 over twelve channels, and the model agrees with them at .74. Its front-to-back tongue movements are about a quarter too small and a fifth too slow, their height is about right, and jaw and lips come 10 to 20 ms late.
+
+A network (`listen/joint_pattern.py`) learned lengths and movements together from 220 random sentences of the voice. On the practice sentences, which it had not seen (their words mostly were), it gives lengths at a correlation of .94 and movements at .91. `control/joint.py` lets the controller take these movements as a goal beside Ken's targets, through the linear map from the model's points. The model then hears itself and corrects its aim (`listen/say_joint.py`).
+
+Tool: PyTorch, for the network.

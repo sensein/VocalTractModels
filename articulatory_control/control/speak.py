@@ -93,6 +93,7 @@ def commands0(T_, leave=()):
                 if nm not in U and not p.endswith('+'): U[nm] = K['V'][(t >= a + x * (b - a)) & (t <= a + y * (b - a))].mean(0)
     return lambda p: U.get(p, U['ə'])
 def speaker(leave=()): return np.mean([pickle.load(open(f'{DATA}/fitsound_v3_{i}.pkl', 'rb'))['g'] for i in (0, 1) if f's{i}' not in leave], 0)
+EXTRA = [None]          # a further goal for the movements: a function of tongue state, jaw, and lips over time (control/joint.py)
 def practice(seg, T, targets, U0, g, corr=None, start=None, n=350, sharp=1.):
     """Commands for the whole sentence. corr: what to aim beside the target in each part, from what was heard."""
     P = parts(seg); t = np.arange(T) * DT; m = len(P); corr = np.zeros((m, 3)) if corr is None else corr; nk = T // KN + 2; tk = np.arange(T) / KN; i0 = tk.astype(int); fr = f4(tk - i0)[:, None]; W = np.zeros((T, m)); Wm = np.zeros((T, m))
@@ -116,7 +117,7 @@ def practice(seg, T, targets, U0, g, corr=None, start=None, n=350, sharp=1.):
         P_ = surface(z)[:NT]; s = senses(P_, jaw(j), l, h)[3:9]; (A, L), _ = tract(P_, jaw(j), h, l); A = extra(A, 0., jnp.where(r > 1.5, UNDER, jnp.minimum(r, 1.) * 4 * jax.nn.sigmoid(sb)), G) - .006; A = .22 + .05 * jax.nn.softplus((A - .22) / .05); return jnp.concatenate([jnp.log(formants_from_area(A, L)), s])
     def loss(q):
         V, (z, j), L = path(q); S = jax.vmap(lambda z, j, l, h, r: feel(z, j, l, h, r, q['sb']))(z[s2], j[s2], L[s2], lh_t[s2], ur[s2]); ef = (hub((S[:, None, :3] - F) / (TF / sharp)).sum(-1) * hasF * W[s2]).sum() / W[s2].sum(); es = (hub((S[:, None, 3:] - som) * wS).sum(-1) * Wm[s2]).sum() / Wm[s2].sum(); el = (hub((L[s2][:, None] - lip) * wL).sum(-1) * Wm[s2]).sum() / Wm[s2].sum()
-        return ef + es + el + 3. * (V[:, :NA] ** 2).sum(1).mean() + SMOOTH * (jnp.diff(q['P'], axis=0) ** 2).sum(1).mean() + 2. * (jnp.diff(q['L'], 2, axis=0) ** 2).mean() + .3 * (jnp.diff(q['L'], axis=0) ** 2).mean()
+        return ef + es + el + 3. * (V[:, :NA] ** 2).sum(1).mean() + SMOOTH * (jnp.diff(q['P'], axis=0) ** 2).sum(1).mean() + 2. * (jnp.diff(q['L'], 2, axis=0) ** 2).mean() + .3 * (jnp.diff(q['L'], axis=0) ** 2).mean() + (0. if EXTRA[0] is None else EXTRA[0](z, j, L))
     q, h = jax.jit(lambda q: adam(loss, q, n, .04))(q0); V, (z, j), L = jax.jit(path)(q); S = np.array(jax.jit(jax.vmap(lambda z, j, l, h, r: feel(z, j, l, h, r, q['sb'])))(z, j, L, lh_t, ur)); w = np.array(W); Fm = (w.T @ S[:, :3]) / np.maximum(w.sum(0)[:, None], 1e-6)
     (A, Ls), _ = jax.jit(jax.vmap(lambda z, j, l, h: tract(surface(z)[:NT], jaw(j), h, l)))(z, j, L, lh_t); A = jax.vmap(lambda a, r: extra(a, 0., jnp.where(r > 1.5, UNDER, jnp.minimum(r, 1.) * 4 * jax.nn.sigmoid(q['sb'])), G))(A, ur)
     return dict(q=q, z=np.array(z), j=np.array(j), V=np.array(V), lips=np.array(L), lh=np.array(lh_t), A=np.array(A), L=np.array(Ls), F=Fm, S=S, parts=P, h=np.array(h))
