@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditory perturbation of speech</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Auditory perturbation of speech</h1>
+  <p id="line">Audio is off</p>
+  <button id="panic" class="stop" disabled>Mute (Esc)</button>
+  <p id="msg" role="alert" hidden></p>
+</header>
+<nav id="steps" aria-label="Steps">
+  <button data-step="setup" aria-current="true">Setup</button><button data-step="design">Design</button><button data-step="voice">Voice</button><button data-step="run">Run</button><button data-step="data">Results</button><button data-step="listen">Listen</button>
+</nav>
+<main>
+<p id="testing"><strong>Research tool in testing.</strong> Use it with closed headphones at a low level. Sound is processed and stored on this device only. <a href="https://github.com/sensein/VocalTractModels/tree/browser-perturbation/browser-perturbation">Code and documentation</a></p>
+
+<section id="setup">
+  <h2>Audio</h2>
+  <div class="fields">
+    <label>Microphone <select id="input"><option value="">Default</option></select></label>
+    <label>Headphones <select id="output"><option value="">Default</option></select></label>
+  </div>
+  <label class="tick"><input type="checkbox" id="phones"> I am using closed, wired headphones. Loudspeakers would feed the voice back into the microphone, and Bluetooth adds too much delay.</label>
+  <div class="row"><button id="start" class="main" disabled>Start audio</button><span id="why" class="note">Tick the box above to start audio.</span></div>
+  <div id="devinfo" class="facts" hidden></div>
+
+  <h2>Sound level</h2>
+  <p><strong>1. Microphone.</strong> Place it about 5 cm from the corner of the mouth and put the headphones on. The page records 1.5 seconds of silence and 5 seconds of speech. Speak as in the experiment.</p>
+  <div class="row"><button id="check" disabled>Check my voice</button><span id="checkprompt" role="status"></span></div>
+  <div class="bar wide" id="checkbar"><i></i></div>
+  <p id="checkout" class="out" role="status"></p>
+  <div class="meter" data-meter></div>
+  <p><strong>2. Level of the page.</strong> Press Hear my voice, speak, and raise the level in small steps until your voice is clear and comfortable. The output starts low.</p>
+  <div class="row"><button id="hearme" disabled>Hear my voice</button><button id="down" disabled>Lower</button><output id="gain">-30 dB</output><button id="up" disabled>Raise</button></div>
+  <p id="heardout" class="out"></p>
+  <p id="limited" class="out" role="status"></p>
+  <p><strong>3. System volume.</strong> If you still hear your own voice through the bones of the head more than through the headphones, raise the system volume in small steps while you listen. Stop when it is no longer comfortable. Noise in all trials can cover the rest (Design).</p>
+  <label class="tick"><input type="checkbox" id="gaps" checked> Lower the sound by 20 dB between words, so that amplified background noise is less audible. It returns within 1 ms when the voice starts. This needs the check above.</label>
+  <details>
+    <summary>Calibration with a sound level meter (optional)</summary>
+    <p>Without it, levels are known only relative to full scale. Place the meter at the earpiece, play the noise, and enter the reading. The page then limits its output to the level below.</p>
+    <div class="fields"><button id="calnoise" disabled>Play noise for 6 s</button><label>Reading, dB(A) <input id="spl" type="number" min="20" max="110" step="0.5"></label><label>Largest level allowed, dB(A) <input id="splmax" type="number" min="50" max="90" value="85"></label></div>
+    <p id="splout" class="out"></p>
+  </details>
+
+  <h2>Delay and gain</h2>
+  <p>Do this last, after the sound level is set, and do not change the system volume or the microphone level afterward. Take the headphones off. Hold one earpiece against the microphone, or connect output to input with a cable, then start. The page plays short sweeps.</p>
+  <div class="fields"><label>Connection <select id="loop"><option value="ear">Earpiece at the microphone</option><option value="cable">Cable</option></select></label></div>
+  <div class="row"><button id="delay" disabled>Measure delay and gain</button><button id="short" disabled>Find the shortest delay</button><button id="leak" disabled>Check for leakage</button></div>
+  <p id="delayout" class="out" role="status"></p>
+  <table id="tests" class="data" hidden><thead><tr><th scope="col">Measure</th><th scope="col">Result</th><th scope="col">Assessment</th></tr></thead><tbody></tbody></table>
+  <p class="note">The gain is relative and is not a sound pressure level. It changes with the seal of the earpiece. Measure again if the volume, the microphone, or the headphones change. For the leakage check, wear the headphones as in the experiment.</p>
+  <details id="where"><summary>Where the delay arises, and how to shorten it</summary>
+    <table id="parts" class="data"><tbody></tbody></table>
+    <ul class="plain">
+      <li>The page adds no delay to formant shifts. Pitch shifts add the time shown above.</li>
+      <li>Chrome keeps microphone sound in a queue. Its length differs from one start to the next and then stays. The search above reconnects the microphone until the queue is short. Firefox has no such queue, so the search rarely helps there, and what remains comes from the devices and their drivers.</li>
+      <li>Use one device for microphone and headphones, such as a wired headset or an audio interface. Separate devices run on separate clocks and need more buffering.</li>
+      <li>Compare browsers. In a published test on one laptop, Firefox had a shorter round trip than Chrome (14 and 19 ms).</li>
+      <li>On a Mac, set both devices to 48 kHz in Audio MIDI Setup. On Windows, turn off audio enhancements.</li>
+      <li>Close other programs and browser tabs that use audio.</li>
+    </ul>
+    <table id="tries" class="data" hidden><caption>Search for the shortest delay</caption><thead><tr><th scope="col">Connection</th><th scope="col">Sampling rate</th><th scope="col">Round trip</th><th scope="col">Lost sound</th></tr></thead><tbody></tbody></table>
+  </details>
+</section>
+
+<section id="design" hidden>
+  <h2>Design</h2>
+  <div class="fields"><label>Start from <select id="preset"></select></label><label>Design file <input id="dfile" type="file" accept=".json,application/json"></label></div>
+  <div class="fields" id="dform"></div>
+  <p id="dsum" class="out"></p>
+  <div id="strip" aria-hidden="true"></div>
+  <button id="dsave">Save design file</button>
+</section>
+
+<section id="voice" hidden>
+  <h2>Settings for this speaker</h2>
+  <p>The page records two seconds of silence and then eight seconds of speech. It sets the level threshold, the pitch range, and the formant tracker from them.</p>
+  <div class="fields">
+    <label>Participant code <input id="who" maxlength="20" autocomplete="off" placeholder="for example 01"></label>
+    <label>Voice <select id="kind"></select></label>
+  </div>
+  <div class="panel"><p id="calprompt" class="prompt small" role="status"></p><div class="bar" id="calbar"><i></i></div></div>
+  <div class="row"><button id="cal" class="main" disabled>Record</button><span class="note needs">Start audio first (Setup).</span></div>
+  <div class="meter" data-meter></div>
+  <p id="calout" class="out" role="status"></p>
+  <div id="vowels" hidden>
+    <h2>Vowels of this speaker</h2>
+    <p>This design shifts F1 and F2 together from the vowel in "bed" toward the vowels in "bad" and "bid". The page needs all three from this speaker. It shows each four times, for about 30 seconds in total.</p>
+    <div class="panel"><p id="vowprompt" class="prompt small" role="status"></p><p id="vowhint" class="note"></p><div class="bar" id="vowbar"><i></i></div></div>
+    <button id="recvow" class="main" disabled>Record vowels</button>
+    <p id="vowout" class="out" role="status"></p>
+    <table id="vowtable" class="data" hidden><thead><tr><th scope="col">Vowel</th><th scope="col">F1</th><th scope="col">F2</th><th scope="col">Distance from "bed"</th><th scope="col">Shift</th></tr></thead><tbody></tbody></table>
+  </div>
+  <details id="advanced"><summary>Tracker settings</summary>
+    <div class="fields" id="cfg"></div>
+    <button id="apply" disabled>Use these values</button>
+  </details>
+</section>
+
+<section id="run" hidden>
+  <p id="plan" class="out"></p>
+  <div id="stage"><p id="phase"></p><p class="prompt" id="prompt" aria-live="assertive"></p><p id="cue"></p><div class="bar" id="bar"><i></i></div><p id="hint" role="status"></p></div>
+  <div class="row"><button id="go" class="main" disabled>Start</button><button id="pause" disabled>Pause</button><label class="tick"><input type="checkbox" id="auto" checked> Continue automatically</label><button id="end" disabled>End session</button><button id="toresults" hidden>Show results</button></div>
+  <p id="ready" class="out"></p>
+  <div class="meter" data-meter></div>
+</section>
+
+<section id="data" hidden>
+  <h2>Sessions on this device</h2>
+  <p>Sessions are kept only in this browser until they are deleted. Download each one after the session. A download is one ZIP file with the produced and heard sound, the measurements, and all settings, and <code>analysis/analyze.py</code> reads it. A download without sound is far smaller. It holds the results, but formants cannot be measured again from it.</p>
+  <div id="sessions"></div>
+  <div id="results" hidden></div>
+</section>
+
+<section id="listen" hidden>
+  <h2>Listen (demonstration)</h2>
+  <p>Speak and move the controls. This does not record. Do not use it with a participant before a session.</p>
+  <div class="fields sliders">
+    <div><label for="s1">F1</label> <output id="o1" for="s1">0%</output><input id="s1" type="range" min="-40" max="50" step="1" value="0"></div>
+    <div><label for="s2">F2</label> <output id="o2" for="s2">0%</output><input id="s2" type="range" min="-30" max="30" step="1" value="0"></div>
+    <div><label for="s3">Pitch</label> <output id="o3" for="s3">0 cents</output><input id="s3" type="range" min="-400" max="400" step="10" value="0"></div>
+    <label>Headphone signal <select id="hear"><option value="voice">Voice</option><option value="voice+noise">Voice with noise</option><option value="noise">Noise only</option><option value="speech-noise">Noise that follows the voice</option><option value="silent">Silence</option></select></label>
+  </div>
+  <div class="row"><button id="hearon" class="main" disabled>Start listening</button><button id="zero">No shift</button><span class="note needs">Start audio first (Setup).</span></div>
+  <div class="meter" data-meter></div>
+  <canvas id="plot" height="320" role="img" aria-label="Produced and heard formants and pitch over the last five seconds"></canvas>
+  <p class="key"><span class="k1">Produced</span> <span class="k2">Heard</span> <span class="k3">Pitch, right scale</span></p>
+</section>
+</main>
+<script type="module" src="app/main.js"></script>
+</body>
+</html>
