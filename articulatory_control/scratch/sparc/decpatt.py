@@ -1,0 +1,3 @@
+import sys; sys.argv=['x']; exec(open('/root/sp/enc.py').read().split("if __name__")[0]); FW=pickle.load(open('/root/sp/filmwin.sp','rb')); spk=np.mean([c['spk_emb'] for _,c,_ in FW],0).astype('float32'); q95=np.mean([np.percentile(c['loudness'],95) for _,c,_ in FW]); mu=np.mean([c['ema'].mean(0) for _,c,_ in FW],0); nat=np.mean([c['ema'].mean(0) for k,c in pickle.load(open('/root/sp/ran.out','rb'))],0); O={}
+for k,p in pickle.load(open('/root/sp/patt.pkl','rb')).items(): y=m.decode((p['ema']+nat).astype('float32'),p['f0'][:,None].astype('float32'),(p['l']*q95)[:,None].astype('float32'),spk); O[k]=dict(y=np.asarray(y,float),seg=[('x',float(a),float(b)) for a,b in zip(p['ed'][:-1],p['ed'][1:])])
+pickle.dump(O,open('/root/prac/pt.pkl','wb')); print(len(O))

@@ -1,0 +1,551 @@
+{
+ "folds": [
+  [
+   2,
+   28,
+   3,
+   13,
+   22
+  ],
+  [
+   11,
+   16,
+   29,
+   7,
+   27
+  ],
+  [
+   26,
+   23,
+   8,
+   5,
+   24
+  ],
+  [
+   10,
+   6,
+   0,
+   17,
+   1
+  ],
+  [
+   4,
+   25,
+   12,
+   14,
+   15
+  ]
+ ],
+ "items, still tongue": {
+  "rms_median_cm": [
+   0.291,
+   0.343,
+   0.42,
+   0.234,
+   0.448,
+   0.107,
+   0.199,
+   0.156,
+   0.246
+  ],
+  "mean_articulator_mm": 2.84,
+  "F": [
+   9.9,
+   16.3,
+   4.5
+  ],
+  "closures": 0.0
+ },
+ "muscles": {
+  "learned on all items": {
+   "rms_median_cm": [
+    0.134,
+    0.199,
+    0.194,
+    0.179,
+    0.22,
+    0.063,
+    0.138,
+    0.07,
+    0.168
+   ],
+   "mean_articulator_mm": 1.51,
+   "F": [
+    9.2,
+    3.4,
+    5.2
+   ],
+   "closures": 1.0
+  },
+  "own commands for each item": {
+   "rms_median_cm": [
+    0.078,
+    0.104,
+    0.151,
+    0.128,
+    0.163,
+    0.034,
+    0.099,
+    0.041,
+    0.089
+   ],
+   "mean_articulator_mm": 1.04,
+   "F": [
+    8.3,
+    3.9,
+    5.4
+   ],
+   "closures": 1.0
+  },
+  "items left out": {
+   "rms_median_cm": [
+    0.156,
+    0.263,
+    0.229,
+    0.199,
+    0.228,
+    0.073,
+    0.152,
+    0.077,
+    0.179
+   ],
+   "mean_articulator_mm": 1.71,
+   "F": [
+    9.2,
+    4.1,
+    5.3
+   ],
+   "closures": 1.0
+  },
+  "items left out, still tongue": {
+   "rms_median_cm": [
+    0.291,
+    0.39,
+    0.537,
+    0.231,
+    0.488,
+    0.108,
+    0.198,
+    0.151,
+    0.249
+   ],
+   "mean_articulator_mm": 2.92,
+   "F": [
+    9.2,
+    19.2,
+    5.3
+   ],
+   "closures": 0.0
+  },
+  "timing ms: consonant lead, consonant shift, vowel lead, vowel shift": [
+   114.0,
+   52.0,
+   69.0,
+   68.0
+  ],
+  "sentence 1": {
+   "still tongue": {
+    "mm": 3.55
+   },
+   "shared commands": {
+    "mm": 2.91,
+    "F_percent": [
+     14.13,
+     6.44,
+     5.66
+    ],
+    "closures": 0.92
+   },
+   "timing fitted": {
+    "mm": 2.8,
+    "F_percent": [
+     10.79,
+     5.04,
+     5.41
+    ],
+    "closures": 1.0
+   },
+   "commands fitted, one per phoneme": {
+    "mm": 2.06,
+    "F_percent": [
+     11.31,
+     4.57,
+     5.75
+    ],
+    "closures": 1.0
+   },
+   "commands and timing fitted": {
+    "mm": 1.85,
+    "F_percent": [
+     8.0,
+     4.84,
+     5.43
+    ],
+    "closures": 0.92
+   },
+   "a command for every segment": {
+    "mm": 1.57,
+    "F_percent": [
+     8.59,
+     4.4,
+     5.62
+    ],
+    "closures": 1.0
+   },
+   "shared commands, mm by kind of sound": {
+    "learned": [
+     2.26,
+     0.85
+    ],
+    "not learned": [
+     5.13,
+     0.13
+    ]
+   },
+   "learned vowels: jaw opening beyond the film mm, tongue body excursion from rest over the film, correlation of each with duration": [
+    0.52,
+    0.82,
+    -0.47,
+    0.5,
+    12
+   ],
+   "back closures: tongue body too far forward, mm": [
+    [
+     "k",
+     -5.8
+    ],
+    [
+     "g",
+     -0.4
+    ],
+    [
+     "k",
+     -3.0
+    ]
+   ]
+  },
+  "sentence 2": {
+   "still tongue": {
+    "mm": 3.96
+   },
+   "shared commands": {
+    "mm": 3.73,
+    "F_percent": [
+     22.25,
+     11.23,
+     13.19
+    ],
+    "closures": 0.88
+   },
+   "timing fitted": {
+    "mm": 3.38,
+    "F_percent": [
+     16.66,
+     12.97,
+     14.28
+    ],
+    "closures": 1.0
+   },
+   "commands fitted, one per phoneme": {
+    "mm": 2.6,
+    "F_percent": [
+     11.82,
+     6.88,
+     14.77
+    ],
+    "closures": 0.88
+   },
+   "commands and timing fitted": {
+    "mm": 2.11,
+    "F_percent": [
+     7.29,
+     6.78,
+     14.05
+    ],
+    "closures": 0.88
+   },
+   "a command for every segment": {
+    "mm": 2.12,
+    "F_percent": [
+     11.18,
+     5.01,
+     14.3
+    ],
+    "closures": 0.88
+   },
+   "shared commands, mm by kind of sound": {
+    "learned": [
+     3.23,
+     0.59
+    ],
+    "not learned": [
+     4.3,
+     0.28
+    ],
+    "l or r": [
+     4.17,
+     0.1
+    ]
+   },
+   "learned vowels: jaw opening beyond the film mm, tongue body excursion from rest over the film, correlation of each with duration": [
+    -0.49,
+    0.73,
+    -0.04,
+    -0.02,
+    6
+   ],
+   "back closures: tongue body too far forward, mm": [
+    [
+     "k",
+     -4.3
+    ]
+   ]
+  }
+ },
+ "positions": {
+  "learned on all items": {
+   "rms_median_cm": [
+    0.14,
+    0.2,
+    0.197,
+    0.176,
+    0.218,
+    0.062,
+    0.136,
+    0.067,
+    0.165
+   ],
+   "mean_articulator_mm": 1.52,
+   "F": [
+    8.8,
+    3.9,
+    5.5
+   ],
+   "closures": 1.0
+  },
+  "own commands for each item": {
+   "rms_median_cm": [
+    0.086,
+    0.12,
+    0.151,
+    0.124,
+    0.161,
+    0.037,
+    0.102,
+    0.04,
+    0.087
+   ],
+   "mean_articulator_mm": 1.1,
+   "F": [
+    7.4,
+    3.8,
+    5.4
+   ],
+   "closures": 1.0
+  },
+  "items left out": {
+   "rms_median_cm": [
+    0.156,
+    0.253,
+    0.234,
+    0.188,
+    0.203,
+    0.069,
+    0.154,
+    0.072,
+    0.179
+   ],
+   "mean_articulator_mm": 1.71,
+   "F": [
+    9.3,
+    4.1,
+    5.8
+   ],
+   "closures": 1.0
+  },
+  "items left out, still tongue": {
+   "rms_median_cm": [
+    0.291,
+    0.39,
+    0.537,
+    0.231,
+    0.488,
+    0.108,
+    0.198,
+    0.151,
+    0.249
+   ],
+   "mean_articulator_mm": 2.92,
+   "F": [
+    9.2,
+    19.2,
+    5.3
+   ],
+   "closures": 0.0
+  },
+  "timing ms: consonant lead, consonant shift, vowel lead, vowel shift": [
+   100.0,
+   33.0,
+   44.0,
+   43.0
+  ],
+  "sentence 1": {
+   "still tongue": {
+    "mm": 3.55
+   },
+   "shared commands": {
+    "mm": 2.84,
+    "F_percent": [
+     12.97,
+     6.67,
+     5.11
+    ],
+    "closures": 0.92
+   },
+   "timing fitted": {
+    "mm": 2.76,
+    "F_percent": [
+     9.83,
+     5.06,
+     5.02
+    ],
+    "closures": 1.0
+   },
+   "commands fitted, one per phoneme": {
+    "mm": 2.15,
+    "F_percent": [
+     13.67,
+     5.17,
+     5.66
+    ],
+    "closures": 0.92
+   },
+   "commands and timing fitted": {
+    "mm": 2.05,
+    "F_percent": [
+     9.3,
+     6.09,
+     4.52
+    ],
+    "closures": 0.92
+   },
+   "a command for every segment": {
+    "mm": 1.63,
+    "F_percent": [
+     10.14,
+     4.4,
+     5.46
+    ],
+    "closures": 1.0
+   },
+   "shared commands, mm by kind of sound": {
+    "learned": [
+     2.25,
+     0.85
+    ],
+    "not learned": [
+     4.93,
+     0.13
+    ]
+   },
+   "learned vowels: jaw opening beyond the film mm, tongue body excursion from rest over the film, correlation of each with duration": [
+    0.65,
+    0.72,
+    -0.47,
+    0.51,
+    12
+   ],
+   "back closures: tongue body too far forward, mm": [
+    [
+     "k",
+     -6.3
+    ],
+    [
+     "g",
+     6.7
+    ],
+    [
+     "k",
+     -3.4
+    ]
+   ]
+  },
+  "sentence 2": {
+   "still tongue": {
+    "mm": 3.96
+   },
+   "shared commands": {
+    "mm": 3.75,
+    "F_percent": [
+     23.35,
+     12.01,
+     14.37
+    ],
+    "closures": 0.88
+   },
+   "timing fitted": {
+    "mm": 3.39,
+    "F_percent": [
+     15.54,
+     15.48,
+     14.86
+    ],
+    "closures": 1.0
+   },
+   "commands fitted, one per phoneme": {
+    "mm": 2.72,
+    "F_percent": [
+     10.65,
+     7.7,
+     12.99
+    ],
+    "closures": 0.88
+   },
+   "commands and timing fitted": {
+    "mm": 2.23,
+    "F_percent": [
+     7.45,
+     8.04,
+     14.11
+    ],
+    "closures": 0.88
+   },
+   "a command for every segment": {
+    "mm": 2.21,
+    "F_percent": [
+     10.63,
+     6.26,
+     14.03
+    ],
+    "closures": 0.88
+   },
+   "shared commands, mm by kind of sound": {
+    "learned": [
+     3.28,
+     0.59
+    ],
+    "not learned": [
+     4.3,
+     0.28
+    ],
+    "l or r": [
+     4.13,
+     0.1
+    ]
+   },
+   "learned vowels: jaw opening beyond the film mm, tongue body excursion from rest over the film, correlation of each with duration": [
+    -0.5,
+    0.68,
+    -0.06,
+    -0.02,
+    6
+   ],
+   "back closures: tongue body too far forward, mm": [
+    [
+     "k",
+     -4.5
+    ]
+   ]
+  }
+ }
+}

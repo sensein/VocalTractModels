@@ -1,0 +1,64 @@
+{
+ "sentence 1": {
+  "first_vowel_s": 47.12,
+  "last_vowel_s": 50.79,
+  "formants": {
+   "line_s": [
+    0.045,
+    -0.015
+   ],
+   "line_cost": 0.079,
+   "constant_s": 0.025,
+   "constant_cost": 0.089
+  },
+  "contacts": {
+   "line_s": [
+    0.02,
+    -0.035
+   ],
+   "line_cost": 0.046,
+   "constant_s": -0.015,
+   "constant_cost": 0.048
+  },
+  "both": {
+   "line_s": [
+    0.04,
+    -0.02
+   ],
+   "line_cost": 0.128,
+   "constant_s": 0.015,
+   "constant_cost": 0.146
+  }
+ },
+ "sentence 2": {
+  "first_vowel_s": 52.16,
+  "last_vowel_s": 55.4,
+  "formants": {
+   "line_s": [
+    -0.045,
+    -0.155
+   ],
+   "line_cost": 0.105,
+   "constant_s": -0.09,
+   "constant_cost": 0.121
+  },
+  "contacts": {
+   "line_s": [
+    -0.075,
+    -0.06
+   ],
+   "line_cost": 0.041,
+   "constant_s": -0.075,
+   "constant_cost": 0.041
+  },
+  "both": {
+   "line_s": [
+    -0.045,
+    -0.155
+   ],
+   "line_cost": 0.147,
+   "constant_s": -0.08,
+   "constant_cost": 0.164
+  }
+ }
+}

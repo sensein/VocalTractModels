@@ -1,0 +1,9 @@
+numpy
+scipy
+numba
+jax
+matplotlib
+soundfile
+opencv-python-headless
+scikit-image
+pytest

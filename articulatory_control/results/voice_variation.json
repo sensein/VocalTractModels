@@ -1,0 +1,83 @@
+{
+ "none": {
+  "f0": 115.144,
+  "jitter": 0.06,
+  "shimmer": 0.121,
+  "f0_cv": 0.04,
+  "lag1": -0.379,
+  "slow_share": 0.046,
+  "amp_cv": 0.077
+ },
+ "cricothyroid units": {
+  "f0": 115.115,
+  "jitter": 0.163,
+  "shimmer": 0.099,
+  "f0_cv": 0.282,
+  "lag1": 0.741,
+  "slow_share": 0.764,
+  "amp_cv": 0.194
+ },
+ "thyroarytenoid units": {
+  "f0": 115.119,
+  "jitter": 0.074,
+  "shimmer": 0.059,
+  "f0_cv": 0.106,
+  "lag1": 0.628,
+  "slow_share": 0.735,
+  "amp_cv": 0.07
+ },
+ "all three muscles": {
+  "f0": 115.109,
+  "jitter": 0.174,
+  "shimmer": 0.101,
+  "f0_cv": 0.303,
+  "lag1": 0.744,
+  "slow_share": 0.788,
+  "amp_cv": 0.196
+ },
+ "all three, twice as irregular": {
+  "f0": 115.069,
+  "jitter": 0.192,
+  "shimmer": 0.12,
+  "f0_cv": 0.486,
+  "lag1": 0.866,
+  "slow_share": 0.891,
+  "amp_cv": 0.331
+ },
+ "airflow noise 2% of lung pressure": {
+  "f0": 115.139,
+  "jitter": 0.214,
+  "shimmer": 0.42,
+  "f0_cv": 0.156,
+  "lag1": -0.507,
+  "slow_share": 0.063,
+  "amp_cv": 0.364
+ },
+ "airflow noise 5%": {
+  "f0": 115.128,
+  "jitter": 0.526,
+  "shimmer": 0.905,
+  "f0_cv": 0.379,
+  "lag1": -0.514,
+  "slow_share": 0.06,
+  "amp_cv": 0.794
+ },
+ "all three and airflow 5%": {
+  "f0": 115.102,
+  "jitter": 0.526,
+  "shimmer": 0.92,
+  "f0_cv": 0.475,
+  "lag1": 0.061,
+  "slow_share": 0.425,
+  "amp_cv": 0.834
+ },
+ "all three, 5 cm H2O": {
+  "f0": 111.921,
+  "jitter": 0.185,
+  "shimmer": 0.137,
+  "f0_cv": 0.326,
+  "lag1": 0.756,
+  "slow_share": 0.793,
+  "amp_cv": 0.251
+ }
+}

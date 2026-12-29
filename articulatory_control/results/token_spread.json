@@ -1,0 +1,50 @@
+{
+ "items, other surroundings": {
+  "pairs": 342,
+  "sounds": 11,
+  "distance_mm": 3.08,
+  "limit_mm": 2.18
+ },
+ "items, same before and after": {
+  "pairs": 60,
+  "sounds": 5,
+  "distance_mm": 1.36,
+  "limit_mm": 0.96
+ },
+ "items, same next sound": {
+  "pairs": 49,
+  "sounds": 6,
+  "distance_mm": 1.79,
+  "limit_mm": 1.26
+ },
+ "items and sentences, other surroundings": {
+  "pairs": 273,
+  "sounds": 16,
+  "distance_mm": 3.36,
+  "limit_mm": 2.38
+ },
+ "items and sentences, same before and after": {
+  "pairs": 3,
+  "sounds": 2,
+  "distance_mm": 1.62,
+  "limit_mm": 1.14
+ },
+ "items and sentences, same next sound": {
+  "pairs": 19,
+  "sounds": 9,
+  "distance_mm": 2.69,
+  "limit_mm": 1.9
+ },
+ "sentences, other surroundings": {
+  "pairs": 49,
+  "sounds": 12,
+  "distance_mm": 2.95,
+  "limit_mm": 2.08
+ },
+ "sentences, same next sound": {
+  "pairs": 2,
+  "sounds": 2,
+  "distance_mm": 2.44,
+  "limit_mm": 1.72
+ }
+}

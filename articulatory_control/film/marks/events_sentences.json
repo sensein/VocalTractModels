@@ -1,0 +1,642 @@
+[
+{
+"sentence": 1,
+"segment": 2,
+"phone": "d",
+"cue": "closure",
+"first": 47.35,
+"second": [
+47.3458,
+47.3458,
+47.3458
+]
+},
+{
+"sentence": 1,
+"segment": 2,
+"phone": "d",
+"cue": "release",
+"first": 47.405,
+"second": [
+47.4104,
+47.4074,
+47.4144
+]
+},
+{
+"sentence": 1,
+"segment": 4,
+"phone": "d",
+"cue": "closure",
+"first": 47.54,
+"second": [
+47.5483,
+47.5423,
+47.5583
+]
+},
+{
+"sentence": 1,
+"segment": 6,
+"phone": "k+",
+"cue": "release",
+"first": 47.635,
+"second": [
+47.6404,
+47.6154,
+47.6404
+]
+},
+{
+"sentence": 1,
+"segment": 7,
+"phone": "ɛ",
+"cue": "voicing onset",
+"first": 47.695,
+"second": [
+47.6969,
+47.6969,
+47.7079
+]
+},
+{
+"sentence": 1,
+"segment": 8,
+"phone": "n",
+"cue": "nasal closure",
+"first": 47.89,
+"second": [
+47.9001,
+47.8931,
+47.9031
+]
+},
+{
+"sentence": 1,
+"segment": 9,
+"phone": "s",
+"cue": "constriction",
+"first": 48.055,
+"second": [
+48.0656,
+48.0596,
+48.0696
+]
+},
+{
+"sentence": 1,
+"segment": 10,
+"phone": "ɛ",
+"cue": "voicing onset",
+"first": 48.215,
+"second": [
+48.2155,
+48.2155,
+48.2155
+]
+},
+{
+"sentence": 1,
+"segment": 11,
+"phone": "t",
+"cue": "closure",
+"first": 48.335,
+"second": [
+48.3352,
+48.3172,
+48.3372
+]
+},
+{
+"sentence": 1,
+"segment": 12,
+"phone": "ð",
+"cue": "constriction",
+"first": 48.5,
+"second": [
+48.4964,
+48.4964,
+48.4964
+]
+},
+{
+"sentence": 1,
+"segment": 11,
+"phone": "t",
+"cue": "release",
+"first": 48.5,
+"second": [
+48.4961,
+48.4961,
+48.4961
+]
+},
+{
+"sentence": 1,
+"segment": 14,
+"phone": "s",
+"cue": "constriction",
+"first": 48.565,
+"second": [
+48.5699,
+48.5619,
+48.5709
+]
+},
+{
+"sentence": 1,
+"segment": 15,
+"phone": "ɑ",
+"cue": "voicing onset",
+"first": 48.72,
+"second": [
+48.7298,
+48.7298,
+48.7298
+]
+},
+{
+"sentence": 1,
+"segment": 16,
+"phone": "g",
+"cue": "closure",
+"first": 48.905,
+"second": [
+48.9116,
+48.9096,
+48.9156
+]
+},
+{
+"sentence": 1,
+"segment": 16,
+"phone": "g",
+"cue": "release",
+"first": 48.98,
+"second": [
+48.9844,
+48.9844,
+48.9844
+]
+},
+{
+"sentence": 1,
+"segment": 18,
+"phone": "n",
+"cue": "nasal closure",
+"first": 49.1,
+"second": [
+49.1094,
+49.1094,
+49.1094
+]
+},
+{
+"sentence": 1,
+"segment": 18,
+"phone": "n",
+"cue": "nasal release",
+"first": 49.235,
+"second": [
+49.244,
+49.232,
+49.245
+]
+},
+{
+"sentence": 1,
+"segment": 20,
+"phone": "t",
+"cue": "closure",
+"first": 49.4,
+"second": [
+49.4037,
+49.3977,
+49.4057
+]
+},
+{
+"sentence": 1,
+"segment": 21,
+"phone": "t+",
+"cue": "release",
+"first": 49.47,
+"second": [
+49.464,
+49.464,
+49.464
+]
+},
+{
+"sentence": 1,
+"segment": 22,
+"phone": "ə",
+"cue": "voicing onset",
+"first": 49.53,
+"second": [
+49.5886,
+49.5886,
+49.5886
+]
+},
+{
+"sentence": 1,
+"segment": 24,
+"phone": "n",
+"cue": "nasal closure",
+"first": 49.795,
+"second": [
+49.788,
+49.784,
+49.791
+]
+},
+{
+"sentence": 1,
+"segment": 25,
+"phone": "t",
+"cue": "closure",
+"first": 49.865,
+"second": [
+49.8727,
+49.8687,
+49.8787
+]
+},
+{
+"sentence": 1,
+"segment": 26,
+"phone": "t+",
+"cue": "release",
+"first": 49.915,
+"second": [
+49.9209,
+49.9209,
+49.9209
+]
+},
+{
+"sentence": 1,
+"segment": 27,
+"phone": "ɑ",
+"cue": "voicing onset",
+"first": 49.95,
+"second": [
+49.9544,
+49.9544,
+49.9544
+]
+},
+{
+"sentence": 1,
+"segment": 28,
+"phone": "p",
+"cue": "closure",
+"first": 50.09,
+"second": [
+50.0929,
+50.0929,
+50.0929
+]
+},
+{
+"sentence": 1,
+"segment": 28,
+"phone": "p",
+"cue": "release",
+"first": 50.18,
+"second": [
+50.1871,
+50.1861,
+50.1941
+]
+},
+{
+"sentence": 1,
+"segment": 29,
+"phone": "ə",
+"cue": "voicing onset",
+"first": 50.18,
+"second": [
+50.1877,
+50.1877,
+50.1947
+]
+},
+{
+"sentence": 1,
+"segment": 30,
+"phone": "v",
+"cue": "constriction",
+"first": 50.27,
+"second": [
+50.2611,
+50.2591,
+50.2711
+]
+},
+{
+"sentence": 1,
+"segment": 32,
+"phone": "z",
+"cue": "constriction",
+"first": 50.46,
+"second": [
+50.476,
+50.472,
+50.478
+]
+},
+{
+"sentence": 1,
+"segment": 33,
+"phone": "d",
+"cue": "closure",
+"first": 50.535,
+"second": [
+50.5189,
+50.5139,
+50.5239
+]
+},
+{
+"sentence": 1,
+"segment": 34,
+"phone": "d+",
+"cue": "release",
+"first": 50.625,
+"second": [
+50.6294,
+50.6294,
+50.6294
+]
+},
+{
+"sentence": 1,
+"segment": 36,
+"phone": "k",
+"cue": "closure",
+"first": 50.805,
+"second": [
+50.7939,
+50.7899,
+50.7979
+]
+},
+{
+"sentence": 1,
+"segment": 37,
+"phone": "k+",
+"cue": "release",
+"first": 50.96,
+"second": [
+50.9635,
+50.9635,
+50.9635
+]
+},
+{
+"sentence": 2,
+"segment": 2,
+"phone": "v",
+"cue": "constriction",
+"first": 52.405,
+"second": [
+52.4011,
+52.3811,
+52.4051
+]
+},
+{
+"sentence": 2,
+"segment": 3,
+"phone": "p",
+"cue": "closure",
+"first": 52.475,
+"second": [
+52.4614,
+52.4524,
+52.4704
+]
+},
+{
+"sentence": 2,
+"segment": 4,
+"phone": "p+",
+"cue": "release",
+"first": 52.53,
+"second": [
+52.5356,
+52.5336,
+52.5386
+]
+},
+{
+"sentence": 2,
+"segment": 5,
+"phone": "ʊ",
+"cue": "voicing onset",
+"first": 52.585,
+"second": [
+52.5881,
+52.5881,
+52.5881
+]
+},
+{
+"sentence": 2,
+"segment": 6,
+"phone": "t",
+"cue": "closure",
+"first": 52.67,
+"second": [
+52.6613,
+52.6613,
+52.6613
+]
+},
+{
+"sentence": 2,
+"segment": 7,
+"phone": "b",
+"cue": "release",
+"first": 52.855,
+"second": [
+52.8588,
+52.8588,
+52.8588
+]
+},
+{
+"sentence": 2,
+"segment": 10,
+"phone": "d",
+"cue": "closure",
+"first": 53.095,
+"second": [
+53.0964,
+53.0904,
+53.1024
+]
+},
+{
+"sentence": 2,
+"segment": 10,
+"phone": "d",
+"cue": "release",
+"first": 53.135,
+"second": [
+53.1276,
+53.1276,
+53.1276
+]
+},
+{
+"sentence": 2,
+"segment": 12,
+"phone": "n",
+"cue": "nasal closure",
+"first": 53.28,
+"second": [
+53.2716,
+53.2676,
+53.2736
+]
+},
+{
+"sentence": 2,
+"segment": 12,
+"phone": "n",
+"cue": "nasal release",
+"first": 53.355,
+"second": null
+},
+{
+"sentence": 2,
+"segment": 14,
+"phone": "t",
+"cue": "closure",
+"first": 53.58,
+"second": [
+53.5646,
+53.5606,
+53.5666
+]
+},
+{
+"sentence": 2,
+"segment": 15,
+"phone": "t+",
+"cue": "release",
+"first": 53.68,
+"second": [
+53.6827,
+53.6827,
+53.6827
+]
+},
+{
+"sentence": 2,
+"segment": 16,
+"phone": "u",
+"cue": "voicing onset",
+"first": 53.765,
+"second": [
+53.7751,
+53.7751,
+53.7751
+]
+},
+{
+"sentence": 2,
+"segment": 17,
+"phone": "k",
+"cue": "closure",
+"first": 53.94,
+"second": [
+53.9388,
+53.9318,
+53.9428
+]
+},
+{
+"sentence": 2,
+"segment": 18,
+"phone": "k+",
+"cue": "release",
+"first": 54.03,
+"second": [
+54.0218,
+54.0218,
+54.0218
+]
+},
+{
+"sentence": 2,
+"segment": 19,
+"phone": "l",
+"cue": "voicing onset",
+"first": 54.095,
+"second": [
+54.1007,
+54.1007,
+54.1007
+]
+},
+{
+"sentence": 2,
+"segment": 21,
+"phone": "n",
+"cue": "nasal closure",
+"first": 54.245,
+"second": null
+},
+{
+"sentence": 2,
+"segment": 21,
+"phone": "n",
+"cue": "nasal release",
+"first": 54.425,
+"second": [
+54.4261,
+54.4221,
+54.4361
+]
+},
+{
+"sentence": 2,
+"segment": 26,
+"phone": "ʃ",
+"cue": "constriction",
+"first": 54.86,
+"second": [
+54.8722,
+54.8642,
+54.8762
+]
+},
+{
+"sentence": 2,
+"segment": 27,
+"phone": "u",
+"cue": "voicing onset",
+"first": 55.045,
+"second": [
+55.051,
+55.051,
+55.059
+]
+},
+{
+"sentence": 2,
+"segment": 28,
+"phone": "z",
+"cue": "constriction",
+"first": 55.42,
+"second": [
+55.4118,
+55.3988,
+55.4358
+]
+}
+]

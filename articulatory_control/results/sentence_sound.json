@@ -1,0 +1,137 @@
+{
+ "Film rebuilt from pulses, noise, and a filter": {
+  "estoi": [
+   0.828,
+   0.826
+  ],
+  "phones": 100,
+  "vowels": 100,
+  "consonants": 100,
+  "level_low": 3.5,
+  "level_high": 2.7,
+  "dist": [
+   2.38,
+   2.24
+  ]
+ },
+ "New sound, new tongue fitted to the picture and the sound": {
+  "estoi": [
+   0.502,
+   0.507
+  ],
+  "phones": 54,
+  "vowels": 80,
+  "consonants": 38,
+  "level_low": 5.0,
+  "level_high": 9.0,
+  "dist": [
+   6.02,
+   5.8
+  ]
+ },
+ "New sound, new tongue fitted to the sound alone": {
+  "estoi": [
+   0.512,
+   0.496
+  ],
+  "phones": 55,
+  "vowels": 84,
+  "consonants": 38,
+  "level_low": 4.8,
+  "level_high": 8.6,
+  "dist": [
+   6.1,
+   5.8
+  ]
+ },
+ "New sound, new tongue fitted to the picture alone": {
+  "estoi": [
+   0.45,
+   0.454
+  ],
+  "phones": 48,
+  "vowels": 60,
+  "consonants": 40,
+  "level_low": 5.1,
+  "level_high": 8.6,
+  "dist": [
+   6.48,
+   6.42
+  ]
+ },
+ "New sound, new tongue fitted to the picture alone, one command per sound": {
+  "estoi": [
+   0.434,
+   0.399
+  ],
+  "phones": 33,
+  "vowels": 40,
+  "consonants": 29,
+  "level_low": 5.3,
+  "level_high": 9.0,
+  "dist": [
+   6.84,
+   6.49
+  ]
+ },
+ "New sound, target regions from single words": {
+  "estoi": [
+   0.347,
+   0.361
+  ],
+  "phones": 33,
+  "vowels": 32,
+  "consonants": 33,
+  "level_low": 5.9,
+  "level_high": 10.4,
+  "dist": [
+   7.59,
+   7.17
+  ]
+ },
+ "New sound, earlier rigid tongue": {
+  "estoi": [
+   0.481,
+   0.48
+  ],
+  "phones": 55,
+  "vowels": 84,
+  "consonants": 38,
+  "level_low": 5.6,
+  "level_high": 10.9,
+  "dist": [
+   6.33,
+   6.24
+  ]
+ },
+ "Earlier sound, new tongue fitted to the picture": {
+  "estoi": [
+   0.273,
+   0.257
+  ],
+  "phones": 28,
+  "vowels": 36,
+  "consonants": 24,
+  "level_low": 7.4,
+  "level_high": 13.2,
+  "dist": [
+   7.88,
+   8.04
+  ]
+ },
+ "Earlier sound, target regions from single words": {
+  "estoi": [
+   0.192,
+   0.228
+  ],
+  "phones": 21,
+  "vowels": 32,
+  "consonants": 14,
+  "level_low": 8.9,
+  "level_high": 15.0,
+  "dist": [
+   9.29,
+   9.98
+  ]
+ }
+}

@@ -1,0 +1,366 @@
+{
+ "skull 2": {
+  "all": [
+   0.95,
+   2.88
+  ],
+  "closures": [
+   1.37,
+   3.65
+  ],
+  "blade_and_tip_in_closures": [
+   1.15,
+   2.61
+  ],
+  "fast": [
+   1.05,
+   3.18
+  ],
+  "kept": 0.71
+ },
+ "skull 3": {
+  "all": [
+   0.7,
+   2.26
+  ],
+  "closures": [
+   0.98,
+   2.79
+  ],
+  "blade_and_tip_in_closures": [
+   0.74,
+   1.97
+  ],
+  "fast": [
+   0.75,
+   2.5
+  ],
+  "kept": 0.84
+ },
+ "skull 4": {
+  "all": [
+   0.47,
+   1.52
+  ],
+  "closures": [
+   0.55,
+   1.71
+  ],
+  "blade_and_tip_in_closures": [
+   0.39,
+   1.46
+  ],
+  "fast": [
+   0.53,
+   1.67
+  ],
+  "kept": 0.93
+ },
+ "skull 5": {
+  "all": [
+   0.4,
+   1.31
+  ],
+  "closures": [
+   0.46,
+   1.57
+  ],
+  "blade_and_tip_in_closures": [
+   0.28,
+   1.06
+  ],
+  "fast": [
+   0.44,
+   1.47
+  ],
+  "kept": 0.94
+ },
+ "skull 6": {
+  "all": [
+   0.31,
+   1.03
+  ],
+  "closures": [
+   0.34,
+   1.22
+  ],
+  "blade_and_tip_in_closures": [
+   0.2,
+   0.61
+  ],
+  "fast": [
+   0.32,
+   1.11
+  ],
+  "kept": 0.96
+ },
+ "skull 8": {
+  "all": [
+   0.17,
+   0.54
+  ],
+  "closures": [
+   0.16,
+   0.49
+  ],
+  "blade_and_tip_in_closures": [
+   0.15,
+   0.4
+  ],
+  "fast": [
+   0.18,
+   0.58
+  ],
+  "kept": 0.99
+ },
+ "skull 10": {
+  "all": [
+   0.09,
+   0.29
+  ],
+  "closures": [
+   0.1,
+   0.32
+  ],
+  "blade_and_tip_in_closures": [
+   0.11,
+   0.34
+  ],
+  "fast": [
+   0.1,
+   0.32
+  ],
+  "kept": 1.0
+ },
+ "skull 14": {
+  "all": [
+   0.02,
+   0.04
+  ],
+  "closures": [
+   0.02,
+   0.04
+  ],
+  "blade_and_tip_in_closures": [
+   0.02,
+   0.04
+  ],
+  "fast": [
+   0.02,
+   0.04
+  ],
+  "kept": 1.0
+ },
+ "jaw 2": {
+  "all": [
+   1.01,
+   2.8
+  ],
+  "closures": [
+   1.45,
+   3.37
+  ],
+  "blade_and_tip_in_closures": [
+   1.35,
+   3.38
+  ],
+  "fast": [
+   1.07,
+   3.0
+  ],
+  "kept": 0.52
+ },
+ "jaw 3": {
+  "all": [
+   0.66,
+   2.09
+  ],
+  "closures": [
+   0.87,
+   2.5
+  ],
+  "blade_and_tip_in_closures": [
+   0.68,
+   1.81
+  ],
+  "fast": [
+   0.69,
+   2.18
+  ],
+  "kept": 0.87
+ },
+ "jaw 4": {
+  "all": [
+   0.5,
+   1.58
+  ],
+  "closures": [
+   0.58,
+   1.76
+  ],
+  "blade_and_tip_in_closures": [
+   0.45,
+   1.64
+  ],
+  "fast": [
+   0.53,
+   1.69
+  ],
+  "kept": 0.93
+ },
+ "jaw 5": {
+  "all": [
+   0.41,
+   1.34
+  ],
+  "closures": [
+   0.47,
+   1.57
+  ],
+  "blade_and_tip_in_closures": [
+   0.32,
+   1.07
+  ],
+  "fast": [
+   0.43,
+   1.43
+  ],
+  "kept": 0.95
+ },
+ "jaw 6": {
+  "all": [
+   0.32,
+   1.01
+  ],
+  "closures": [
+   0.37,
+   1.18
+  ],
+  "blade_and_tip_in_closures": [
+   0.28,
+   0.87
+  ],
+  "fast": [
+   0.33,
+   1.08
+  ],
+  "kept": 0.97
+ },
+ "jaw 8": {
+  "all": [
+   0.18,
+   0.56
+  ],
+  "closures": [
+   0.18,
+   0.55
+  ],
+  "blade_and_tip_in_closures": [
+   0.16,
+   0.44
+  ],
+  "fast": [
+   0.19,
+   0.59
+  ],
+  "kept": 0.99
+ },
+ "jaw 10": {
+  "all": [
+   0.1,
+   0.29
+  ],
+  "closures": [
+   0.09,
+   0.29
+  ],
+  "blade_and_tip_in_closures": [
+   0.11,
+   0.32
+  ],
+  "fast": [
+   0.1,
+   0.32
+  ],
+  "kept": 1.0
+ },
+ "jaw 14": {
+  "all": [
+   0.03,
+   0.06
+  ],
+  "closures": [
+   0.03,
+   0.06
+  ],
+  "blade_and_tip_in_closures": [
+   0.03,
+   0.05
+  ],
+  "fast": [
+   0.03,
+   0.06
+  ],
+  "kept": 1.0
+ },
+ "spline even 6": [
+  0.4,
+  1.36,
+  2.57
+ ],
+ "spline even 8": [
+  0.28,
+  0.85,
+  1.84
+ ],
+ "spline even 10": [
+  0.13,
+  0.4,
+  0.92
+ ],
+ "spline even 12": [
+  0.07,
+  0.22,
+  0.9
+ ],
+ "spline even 16": [
+  0.04,
+  0.11,
+  0.7
+ ],
+ "spline even 20": [
+  0.03,
+  0.09,
+  0.41
+ ],
+ "spline uneven 6": [
+  0.93,
+  1.99,
+  3.12
+ ],
+ "spline uneven 8": [
+  0.39,
+  1.18,
+  1.91
+ ],
+ "spline uneven 10": [
+  0.33,
+  1.09,
+  1.73
+ ],
+ "spline uneven 12": [
+  0.2,
+  0.54,
+  1.0
+ ],
+ "spline uneven 16": [
+  0.12,
+  0.3,
+  0.49
+ ],
+ "spline uneven 20": [
+  0.08,
+  0.23,
+  0.36
+ ]
+}

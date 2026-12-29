@@ -1,0 +1,148 @@
+{
+ "coordinates": [
+  "Soft palate",
+  "Hyoid front-back",
+  "Hyoid height",
+  "Larynx height",
+  "Pharyngeal wall"
+ ],
+ "movement_sd_mm": [
+  3.55,
+  2.03,
+  2.47,
+  2.59,
+  0.13
+ ],
+ "wall_movement_explained_by_the_neck": 0.99,
+ "sentence 1": {
+  "error_mm": [
+   0.08,
+   0.07,
+   0.09,
+   0.05,
+   0.03
+  ],
+  "movement_sd_mm": [
+   1.62,
+   2.22,
+   2.6,
+   2.33,
+   0.14
+  ],
+  "share_at_limit": 0.0
+ },
+ "sentence 2": {
+  "error_mm": [
+   0.08,
+   0.06,
+   0.09,
+   0.03,
+   0.06
+  ],
+  "movement_sd_mm": [
+   1.6,
+   2.65,
+   2.75,
+   1.67,
+   0.12
+  ],
+  "share_at_limit": 0.0
+ },
+ "pattern by sound, percent": {
+  "ɛ": {
+   "LVP": 24,
+   "TH": 22,
+   "SH": 14,
+   "ABD": 9,
+   "MPC": 3
+  },
+  "p": {
+   "LVP": 29,
+   "STT": 7,
+   "SH": 3,
+   "ABD": 3
+  },
+  "t": {
+   "LVP": 30,
+   "SH": 14,
+   "ABD": 12,
+   "GH": 7,
+   "STT": 4
+  },
+  "k": {
+   "LVP": 30,
+   "SH": 15,
+   "ABD": 13,
+   "GH": 8,
+   "STT": 6
+  },
+  "ɑ": {
+   "LVP": 30,
+   "SH": 23,
+   "TH": 23,
+   "ABD": 5,
+   "MPC": 4
+  },
+  "d": {
+   "LVP": 30,
+   "STT": 13,
+   "GH": 5,
+   "SPC": 3,
+   "STH": 2
+  },
+  "n": {
+   "GH": 6,
+   "STH": 6,
+   "STT": 4,
+   "SPC": 3,
+   "PG": 3
+  },
+  "i": {
+   "LVP": 29,
+   "TH": 26,
+   "STH": 9,
+   "SH": 5,
+   "MPC": 4
+  },
+  "ɪ": {
+   "LVP": 14,
+   "TH": 10,
+   "SH": 7,
+   "MPC": 3,
+   "ABD": 2
+  },
+  "æ": {
+   "TH": 37,
+   "LVP": 30,
+   "SH": 26,
+   "ABD": 7,
+   "MPC": 3
+  },
+  "ʊ": {
+   "LVP": 12,
+   "SH": 8,
+   "STH": 6,
+   "TH": 6,
+   "MPC": 3
+  },
+  "u": {
+   "LVP": 28,
+   "STH": 17,
+   "STT": 4,
+   "MPC": 2
+  }
+ },
+ "open range of each activation at a fixed posture, percent": {
+  "LVP": 75,
+  "PG": 100,
+  "PPH": 23,
+  "SPC": 6,
+  "MPC": 7,
+  "GH": 59,
+  "ABD": 100,
+  "SH": 94,
+  "STH": 89,
+  "TH": 93,
+  "STT": 86
+ }
+}

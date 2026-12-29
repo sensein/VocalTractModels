@@ -19,6 +19,12 @@ to g++ on Linux to compile correctly.
 
 Please contact Satrajit Ghosh for any clarifications or questions.
 
+# Articulatory control experiments
+
+`articulatory_control/` holds a Python model of speech motor control: a DIVA-type controller with
+separate feedforward and feedback pathways, breathing, vocal folds, airflow, and a vocal tract fitted
+to the 1962 x-ray film of Kenneth Stevens. See its README for results and how to run it.
+
 # LICENSE
 
 Licensed under the Apache License, Version 2.0 (the "License");

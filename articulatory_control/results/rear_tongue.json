@@ -1,0 +1,358 @@
+{
+ "test": {
+  "dorsum, above row 100": {
+   "old": [
+    0.44,
+    1.31
+   ],
+   "new": [
+    0.57,
+    2.04
+   ]
+  },
+  "middle": {
+   "old": [
+    0.41,
+    1.03
+   ],
+   "new": [
+    0.47,
+    1.07
+   ]
+  },
+  "root, below row 150": {
+   "old": [
+    2.16,
+    9.05
+   ],
+   "new": [
+    0.73,
+    2.17
+   ]
+  },
+  "epiglottis": {
+   "new": [
+    1.11,
+    2.38
+   ]
+  }
+ },
+ "tune": {
+  "dorsum, above row 100": {
+   "old": [
+    0.43,
+    1.11
+   ],
+   "new": [
+    0.51,
+    0.99
+   ]
+  },
+  "middle": {
+   "old": [
+    0.36,
+    1.06
+   ],
+   "new": [
+    0.3,
+    0.92
+   ]
+  },
+  "root, below row 150": {
+   "old": [
+    2.67,
+    8.49
+   ],
+   "new": [
+    0.82,
+    2.07
+   ]
+  },
+  "epiglottis": {
+   "new": [
+    0.47,
+    1.26
+   ]
+  }
+ },
+ "all": {
+  "dorsum, above row 100": {
+   "old": [
+    0.44,
+    1.29
+   ],
+   "new": [
+    0.56,
+    1.56
+   ]
+  },
+  "middle": {
+   "old": [
+    0.38,
+    1.05
+   ],
+   "new": [
+    0.35,
+    1.0
+   ]
+  },
+  "root, below row 150": {
+   "old": [
+    2.28,
+    8.89
+   ],
+   "new": [
+    0.76,
+    2.14
+   ]
+  },
+  "epiglottis": {
+   "new": [
+    0.66,
+    1.94
+   ]
+  }
+ },
+ "frames": {
+  "197": {
+   "name": "həkɛ clo",
+   "set": "test",
+   "root_old": 2.1,
+   "root_new": 0.4,
+   "max_old": 9.2,
+   "max_new": 1.2
+  },
+  "675": {
+   "name": "hɑp vowel",
+   "set": "test",
+   "root_old": 5.5,
+   "root_new": 0.7,
+   "max_old": 9.2,
+   "max_new": 1.8
+  },
+  "754": {
+   "name": "hɑk clo2",
+   "set": "test",
+   "root_old": 0.5,
+   "root_new": 0.4,
+   "max_old": 1.7,
+   "max_new": 4.1
+  },
+  "798": {
+   "name": "həti vowel",
+   "set": "test",
+   "root_old": 4.2,
+   "root_new": 0.2,
+   "max_old": 12.5,
+   "max_new": 4.6
+  },
+  "833": {
+   "name": "hətɪ vowel",
+   "set": "test",
+   "root_old": 2.1,
+   "root_new": 0.8,
+   "max_old": 6.3,
+   "max_new": 1.3
+  },
+  "1037": {
+   "name": "hətɑt vowel",
+   "set": "test",
+   "root_old": 5.2,
+   "root_new": 1.0,
+   "max_old": 8.7,
+   "max_new": 1.4
+  },
+  "1082": {
+   "name": "hətɛk clo2",
+   "set": "test",
+   "root_old": 0.3,
+   "root_new": 0.5,
+   "max_old": 2.2,
+   "max_new": 3.1
+  },
+  "1171": {
+   "name": "hidi vowel",
+   "set": "test",
+   "root_old": 5.7,
+   "root_new": 1.6,
+   "max_old": 13.4,
+   "max_new": 4.0
+  },
+  "1465": {
+   "name": "s1 ɑ",
+   "set": "test",
+   "root_old": 3.4,
+   "root_new": 1.7,
+   "max_old": 4.5,
+   "max_new": 4.0
+  },
+  "1469": {
+   "name": "s1 g",
+   "set": "test",
+   "root_old": 0.4,
+   "root_new": 0.4,
+   "max_old": 3.8,
+   "max_new": 3.7
+  },
+  "1527": {
+   "name": "s1 k",
+   "set": "test",
+   "root_old": 0.4,
+   "root_new": 0.2,
+   "max_old": 4.3,
+   "max_new": 2.5
+  },
+  "1621": {
+   "name": "s2 k",
+   "set": "test",
+   "root_old": 6.8,
+   "root_new": 1.1,
+   "max_old": 11.1,
+   "max_new": 1.8
+  },
+  "1641": {
+   "name": "s2 l",
+   "set": "test",
+   "root_old": 0.6,
+   "root_new": 0.5,
+   "max_old": 1.3,
+   "max_new": 2.3
+  },
+  "1645": {
+   "name": "s2 oʊ",
+   "set": "test",
+   "root_old": 0.6,
+   "root_new": 0.7,
+   "max_old": 5.0,
+   "max_new": 2.5
+  },
+  "1659": {
+   "name": "s2 u",
+   "set": "test",
+   "root_old": 4.6,
+   "root_new": 0.2,
+   "max_old": 10.9,
+   "max_new": 1.7
+  },
+  "249": {
+   "name": "həpɑ vowel",
+   "set": "tune",
+   "root_old": 6.0,
+   "root_new": 1.3,
+   "max_old": 9.5,
+   "max_new": 1.7
+  },
+  "317": {
+   "name": "həkɑ clo",
+   "set": "tune",
+   "root_old": 0.5,
+   "root_new": 0.2,
+   "max_old": 6.1,
+   "max_new": 1.4
+  },
+  "446": {
+   "name": "həsɛ vowel",
+   "set": "tune",
+   "root_old": 1.6,
+   "root_new": 0.6,
+   "max_old": 6.9,
+   "max_new": 1.5
+  },
+  "594": {
+   "name": "hɛt vowel",
+   "set": "tune",
+   "root_old": 2.2,
+   "root_new": 1.6,
+   "max_old": 4.4,
+   "max_new": 3.5
+  },
+  "750": {
+   "name": "hɑk vowel",
+   "set": "tune",
+   "root_old": 7.1,
+   "root_new": 1.8,
+   "max_old": 8.3,
+   "max_new": 2.3
+  },
+  "877": {
+   "name": "hətæ vowel",
+   "set": "tune",
+   "root_old": 1.4,
+   "root_new": 1.5,
+   "max_old": 3.2,
+   "max_new": 2.2
+  },
+  "915": {
+   "name": "hətʊ vowel",
+   "set": "tune",
+   "root_old": 0.4,
+   "root_new": 0.4,
+   "max_old": 3.2,
+   "max_new": 1.1
+  },
+  "958": {
+   "name": "hətu vowel",
+   "set": "tune",
+   "root_old": 3.0,
+   "root_new": 0.3,
+   "max_old": 11.4,
+   "max_new": 0.8
+  },
+  "1203": {
+   "name": "hidɑ clo",
+   "set": "tune",
+   "root_old": 2.4,
+   "root_new": 1.0,
+   "max_old": 9.3,
+   "max_new": 1.3
+  },
+  "1249": {
+   "name": "higi clo",
+   "set": "tune",
+   "root_old": 5.8,
+   "root_new": 0.4,
+   "max_old": 14.7,
+   "max_new": 0.7
+  },
+  "1293": {
+   "name": "higɑ clo",
+   "set": "tune",
+   "root_old": 3.9,
+   "root_new": 2.0,
+   "max_old": 9.1,
+   "max_new": 3.0
+  },
+  "1303": {
+   "name": "higɑ vowel",
+   "set": "tune",
+   "root_old": 7.2,
+   "root_new": 1.9,
+   "max_old": 9.5,
+   "max_new": 2.2
+  },
+  "1429": {
+   "name": "s1 k",
+   "set": "tune",
+   "root_old": 1.1,
+   "root_new": 0.6,
+   "max_old": 5.8,
+   "max_new": 2.4
+  },
+  "1592": {
+   "name": "s2 ʌ",
+   "set": "tune",
+   "root_old": 0.3,
+   "root_new": 0.2,
+   "max_old": 1.5,
+   "max_new": 1.2
+  },
+  "1598": {
+   "name": "s2 ɔ",
+   "set": "tune",
+   "root_old": 6.5,
+   "root_new": 0.7,
+   "max_old": 6.7,
+   "max_new": 1.4
+  }
+ }
+}
